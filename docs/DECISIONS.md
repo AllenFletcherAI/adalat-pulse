@@ -533,3 +533,21 @@
 
 
 
+
+
+---
+
+## ADR-033: Cockpit Modernization & Multimodal Audit Implementation
+* **Date:** November 2026
+* **Decision:** Implement exhaustive modernization of the Adalat Pulse cockpit based on multimodal video/audio audit, user directives, and operational telemetry standards:
+  1. *Expandable Top Navbar Verify Action:* Transformed `#btn-run-diagnostic` into a compact, high-contrast green shield icon button at rest in the top navigation header. On hover or focus, the button smoothly expands horizontally into the full pill with `<kbd class="kbd-unified">↵ Enter</kbd>` keycap and collapses on mouse leave.
+  2. *Strict Cross-Theme KBD Typography Consistency:* Unified `.kbd-unified` keycap styling (font-family, size, weight, padding, border, and background) so light and dark modes are 100% visually consistent. Eradicated all robotic AI monospace styling.
+  3. *Permanent Verdict Banner Dismissal:* Removed the 5-7 second auto-dismiss timer (`verdictAutoDismissTimer`). The verdict banner persists indefinitely on screen until the user explicitly clicks `[X]` or triggers a new diagnostic run.
+  4. *Smooth Incident Feed Scrolling & Dynamic Filtering:* Fixed container heights and overflow to ensure all 6+ incidents and all 11 state cards scroll smoothly without row clipping. Added multi-dimensional time filters (`1H`, `2H`, `6H`, `24H`, `ALL`) and dynamic incident counter updating the table header.
+  5. *Expansive Compliance Donut & Full-Screen Drill-Down Modal:* Scaled the ASR Quality Gates Donut Chart to fill the full square tile. Removed crowded side legends. Slices pop out on hover, updating the center readouts (`98% OPTIMAL`, `4/4 PASS`). Clicking opens `#gates-drilldown-modal` (full-screen modal with deep telemetry metrics for Acoustic SNR, Uplink RTT, Packet Loss, and Jitter Buffer) with a prominent `[Back to Dashboard]` button.
+  6. *Living 16-Band Reactive Spectral Equalizer:* Purged static text labels and subtexts. Sized a 16-band reactive equalizer canvas filling the full tile with peak hold indicators and interactive analysis modes (`Live EQ`, `Voice Solo`, `Peak Hold`).
+  7. *Living Streaming Packet Flow:* Purged static green bricks. Rendered an animated streaming packet flow on `#packet-stream-canvas` with jitter wave, frame buffer health, and hover telemetry tooltips.
+  8. *Network Route Telemetry & Timeline Scrubber:* Added an active route status badge (`#telemetry-route-badge`), an interactive timeline scrubber on `#network-strip-chart` (hover displays point-in-time RTT and jitter), and dynamic curve reconfiguration upon uplink baseline selection.
+* **Why:** The Associate, CTO's Office candidate must deliver an institutional-grade, responsive, and intuitive telemetry dashboard capable of verifying live acoustics and network uplinks for Koyal Indic ASR without visual clutter, clipped text, or ephemeral UI feedback.
+* **Rejected Alternative:** Static non-animated visualizations, auto-dismissing critical test verdicts, cramped table heights, and unstyled raw keyboard tags.
+* **When to Reconsider:** Never.

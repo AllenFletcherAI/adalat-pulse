@@ -358,6 +358,20 @@ let incidentsCache = [
         linear_issue_id: "ALL-1",
         created_at: new Date(Date.now() - 3600000 * 3.0).toISOString(),
         isNew: false
+    },
+    {
+        id: "INC-KL-HC-ERN01-261122-101530",
+        courtroom_id: "KL-HC-ERN01",
+        state: "KL",
+        severity: "DEGRADED",
+        verdict: "DEGRADED",
+        title: "[Telemetry Warning] KL-HC-ERN01 (KL) - Uplink Latency Jitter Spikes",
+        details: "Fiber uplink rerouted via Kochi backup loop; latency increased to 92ms with 18ms jitter.",
+        slack_status: "DELIVERED",
+        linear_status: "RESOLVED_ALL-5",
+        linear_issue_id: "ALL-5",
+        created_at: new Date(Date.now() - 3600000 * 6.5).toISOString(),
+        isNew: false
     }
 ];
 
@@ -942,6 +956,10 @@ function startIdleAudioVisualizer() {
             else waveCtx.lineTo(p.x, p.y);
         });
         waveCtx.stroke();
+
+        // Animate Living Analytics Deck
+        drawLivingSpectralEqualizer(tick);
+        drawLivingPacketStream(tick);
     }
 
     renderIdleFrame();
@@ -1024,6 +1042,10 @@ function drawRealTimeAudioVisualizers() {
         const snrEl = document.getElementById('live-snr-db');
         if (snrEl) snrEl.textContent = `${currentSnrDb.toFixed(1)} dB`;
         updateAcousticBadges();
+
+        // Animate Living Analytics Deck with real microphone frequency data
+        drawLivingSpectralEqualizer(performance.now() / 1000, freqData);
+        drawLivingPacketStream(performance.now() / 1000);
     }
 
     renderFrame();
@@ -1247,6 +1269,16 @@ function drawNetworkStripChart() {
         const y = canvas.height - (clampedJit / 30.0 * (canvas.height / 2));
         ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
     });
+
+    // Time Indicators along baseline
+    ctx.fillStyle = labelMuted;
+    ctx.font = '8px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('-60s', 4, canvas.height - 3);
+    ctx.textAlign = 'center';
+    ctx.fillText('-30s', canvas.width / 2, canvas.height - 3);
+    ctx.textAlign = 'right';
+    ctx.fillText('Live (0s)', canvas.width - 4, canvas.height - 3);
 }
 
 // -------------------------------------------------------------
@@ -1272,6 +1304,17 @@ function autoPairGoldenProfile(courtroomId) {
 
     if (profileSelect) profileSelect.value = pairedProfile;
     if (tierBadge) tierBadge.textContent = tierText;
+
+    const routeBadge = document.getElementById('telemetry-route-badge');
+    if (routeBadge) {
+        if (pairedProfile === 'GOLDEN-HC-FIBER') {
+            routeBadge.textContent = "HC Fiber Leased Line (35ms SLA)";
+        } else if (pairedProfile === 'GOLDEN-DC-HYBRID') {
+            routeBadge.textContent = "DC Dual-ISP Hybrid (70ms) • Active-Standby";
+        } else if (pairedProfile === 'GOLDEN-TL-EDGE') {
+            routeBadge.textContent = "Taluka Edge 4G (110ms) • Mobile Uplink";
+        }
+    }
 
     if (!isOverrideMode) {
         const targets = GOLDEN_TARGETS[pairedProfile];
@@ -1452,52 +1495,17 @@ function updateLiveVisualFigures() {
 }
 
 let activePieHoverGate = null;
+let spectralMode = 0; // 0 = Full EQ, 1 = Voice Solo, 2 = Peak Hold
+let spectralPeakHeights = new Array(16).fill(0);
+let hoveredPacketIndex = null;
+const spectralModes = [
+    { name: "Live EQ", label: "Clear Voice Band (300Hz-3.4kHz)" },
+    { name: "Voice Solo", label: "Koyal Speech Isolation (300Hz-3.4kHz)" },
+    { name: "Peak Hold", label: "Peak dBFS Retention Inspector" }
+];
 
 function initPieChartInteractions() {
-    const slices = [
-        { id: 'pie-slice-snr', gate: 'snr', label: 'SNR FLOOR', val: () => `${currentSnrDb.toFixed(1)} dB`, limit: 'LIMIT > 24 dB', legendId: 'legend-snr' },
-        { id: 'pie-slice-latency', gate: 'latency', label: 'UPLINK RTT', val: () => `${(parseFloat(document.getElementById('in-latency').value) || 35.0).toFixed(1)} ms`, limit: 'LIMIT < 120 ms', legendId: 'legend-latency' },
-        { id: 'pie-slice-loss', gate: 'loss', label: 'PACKET LOSS', val: () => `${(parseFloat(document.getElementById('in-loss').value) || 0.0).toFixed(1)}%`, limit: 'LIMIT < 1.0%', legendId: 'legend-loss' },
-        { id: 'pie-slice-jitter', gate: 'jitter', label: 'JITTER BUFFER', val: () => `${(parseFloat(document.getElementById('in-jitter').value) || 4.5).toFixed(1)} ms`, limit: 'LIMIT < 15 ms', legendId: 'legend-jitter' }
-    ];
-
-    slices.forEach(s => {
-        const sliceEl = document.getElementById(s.id);
-        const legendEl = document.getElementById(s.legendId);
-
-        const onHover = () => {
-            activePieHoverGate = s.gate;
-            const lbl = document.getElementById('pie-center-label');
-            const val = document.getElementById('pie-center-val');
-            const st = document.getElementById('pie-center-status');
-            if (lbl) lbl.textContent = s.label;
-            if (val) val.textContent = s.val();
-            if (st) {
-                st.textContent = s.limit;
-                st.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400';
-            }
-            if (sliceEl) sliceEl.style.transform = 'scale(1.09)';
-        };
-
-        const onLeave = () => {
-            activePieHoverGate = null;
-            if (sliceEl) sliceEl.style.transform = '';
-            const lat = parseFloat(document.getElementById('in-latency').value) || 35.0;
-            const loss = parseFloat(document.getElementById('in-loss').value) || 0.0;
-            const jit = parseFloat(document.getElementById('in-jitter').value) || 4.5;
-            const rtt = parseFloat(document.getElementById('in-ws-rtt').value) || 42.0;
-            updateVisualAnalyticsDeck(lat, loss, jit, rtt);
-        };
-
-        if (sliceEl) {
-            sliceEl.addEventListener('mouseenter', onHover);
-            sliceEl.addEventListener('mouseleave', onLeave);
-        }
-        if (legendEl) {
-            legendEl.addEventListener('mouseenter', onHover);
-            legendEl.addEventListener('mouseleave', onLeave);
-        }
-    });
+    initLivingVisualizers();
 }
 
 function updateVisualAnalyticsDeck(lat, loss, jit, rtt) {
@@ -1526,156 +1534,400 @@ function updateVisualAnalyticsDeck(lat, loss, jit, rtt) {
     if (passedCount === 4) compositeScorePct = 98;
 
     if (!activePieHoverGate) {
-        const centerLbl = document.getElementById('pie-center-label');
         const centerVal = document.getElementById('pie-center-val');
         const centerSt = document.getElementById('pie-center-status');
-        if (centerLbl) centerLbl.textContent = 'ASR GATES';
         if (centerVal) centerVal.textContent = `${compositeScorePct}%`;
         if (centerSt) {
             centerSt.textContent = isCritical ? 'FAIL' : (isPassing ? 'OPTIMAL' : 'DEGRADED');
-            centerSt.className = `text-xs font-bold ${isCritical ? 'text-rose-600 dark:text-rose-400' : (isPassing ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400')}`;
+            centerSt.className = `text-[11px] font-bold ${isCritical ? 'text-rose-600 dark:text-rose-400' : (isPassing ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400')} mt-1`;
         }
     }
 
-    const pillScore = document.getElementById('pie-score-pill');
-    if (pillScore) {
-        pillScore.textContent = `${passedCount}/4 PASS`;
-        pillScore.className = `px-1.5 py-0.2 rounded text-xs font-bold ${passedCount === 4 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' : (passedCount >= 2 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30')}`;
+    // Update Drilldown Modal elements if open
+    const valSnr = document.getElementById('drilldown-snr-val');
+    const badgeSnr = document.getElementById('drilldown-snr-badge');
+    if (valSnr) valSnr.textContent = `${currentSnrDb.toFixed(1)} dB`;
+    if (badgeSnr) {
+        badgeSnr.textContent = `${currentSnrDb.toFixed(1)} dB [${isSnrPass ? 'PASS' : 'FAIL'}]`;
+        badgeSnr.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isSnrPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
     }
 
-    // High-Contrast Legend Values
-    const legSnr = document.getElementById('legend-snr-val');
-    if (legSnr) legSnr.textContent = `${currentSnrDb.toFixed(1)}dB`;
-    const legLat = document.getElementById('legend-latency-val');
-    if (legLat) legLat.textContent = `${lat.toFixed(1)}ms`;
-    const legLoss = document.getElementById('legend-loss-val');
-    if (legLoss) legLoss.textContent = `${loss.toFixed(1)}%`;
-    const legJit = document.getElementById('legend-jitter-val');
-    if (legJit) legJit.textContent = `${jit.toFixed(1)}ms`;
-
-    // 2. Frequency Bar Profile (6 Reactive EQ Bands)
-    const bar80 = document.getElementById('freq-bar-80');
-    const bar250 = document.getElementById('freq-bar-250');
-    const bar500 = document.getElementById('freq-bar-500');
-    const bar1200 = document.getElementById('freq-bar-1200');
-    const bar2500 = document.getElementById('freq-bar-2500');
-    const bar5000 = document.getElementById('freq-bar-5000');
-    const energyLabel = document.getElementById('spectral-energy-label');
-
-    const val80 = document.getElementById('freq-val-80');
-    const val250 = document.getElementById('freq-val-250');
-    const val500 = document.getElementById('freq-val-500');
-    const val1200 = document.getElementById('freq-val-1200');
-    const val2500 = document.getElementById('freq-val-2500');
-    const val5000 = document.getElementById('freq-val-5000');
-
-    const isFanNoisy = isCritical || (loss > 1.0);
-    if (bar80) {
-        bar80.style.height = isFanNoisy ? '92%' : '22%';
-        bar80.className = `w-full transition-all duration-300 ${isFanNoisy ? 'bg-amber-500' : 'bg-emerald-500/50 group-hover:bg-emerald-400'}`;
-        if (val80) val80.textContent = isFanNoisy ? '-12' : '-34';
-    }
-    if (bar250) {
-        bar250.style.height = isFanNoisy ? '65%' : '42%';
-        if (val250) val250.textContent = isFanNoisy ? '-20' : '-28';
-    }
-    if (bar500) {
-        bar500.style.height = isFanNoisy ? '48%' : '78%';
-        if (val500) val500.textContent = isFanNoisy ? '-26' : '-18';
-    }
-    if (bar1200) {
-        bar1200.style.height = isFanNoisy ? '52%' : '92%';
-        if (val1200) val1200.textContent = isFanNoisy ? '-24' : '-14';
-    }
-    if (bar2500) {
-        bar2500.style.height = isFanNoisy ? '40%' : '68%';
-        if (val2500) val2500.textContent = isFanNoisy ? '-28' : '-22';
-    }
-    if (bar5000) {
-        bar5000.style.height = isFanNoisy ? '30%' : '30%';
-        if (val5000) val5000.textContent = isFanNoisy ? '-34' : '-32';
-    }
-    if (energyLabel) {
-        energyLabel.textContent = isFanNoisy ? 'HVAC Noise Dominant' : 'Clear Voice Band';
-        energyLabel.className = `text-xs font-bold px-2 py-0.5 rounded ${isFanNoisy ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'}`;
+    const valLat = document.getElementById('drilldown-latency-val');
+    const badgeLat = document.getElementById('drilldown-latency-badge');
+    if (valLat) valLat.textContent = `${lat.toFixed(1)} ms`;
+    if (badgeLat) {
+        badgeLat.textContent = `${lat.toFixed(1)} ms [${isLatPass ? 'PASS' : 'FAIL'}]`;
+        badgeLat.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isLatPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
     }
 
-    // 3. Packet Delivery Distribution (32 segments)
-    const segContainer = document.getElementById('packet-delivery-segments');
+    const valLoss = document.getElementById('drilldown-loss-val');
+    const badgeLoss = document.getElementById('drilldown-loss-badge');
+    if (valLoss) valLoss.textContent = `${loss.toFixed(1)}%`;
+    if (badgeLoss) {
+        badgeLoss.textContent = `${loss.toFixed(1)}% LOSS [${isLossPass ? 'PASS' : 'FAIL'}]`;
+        badgeLoss.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isLossPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+    }
+
+    const valJit = document.getElementById('drilldown-jitter-val');
+    const badgeJit = document.getElementById('drilldown-jitter-badge');
+    if (valJit) valJit.textContent = `${jit.toFixed(1)} ms`;
+    if (badgeJit) {
+        badgeJit.textContent = `${jit.toFixed(1)} ms [${isJitPass ? 'PASS' : 'FAIL'}]`;
+        badgeJit.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isJitPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+    }
+
+    // Living packet stats
     const rateEl = document.getElementById('packet-stability-rating');
     const lossStat = document.getElementById('packet-loss-stat');
     const jitStat = document.getElementById('packet-jitter-stat');
-
-    if (lossStat) lossStat.textContent = `${loss.toFixed(1)}% Loss`;
+    if (lossStat) lossStat.textContent = `${loss.toFixed(1)}% Frame Loss`;
     if (jitStat) jitStat.textContent = `${jit.toFixed(1)} ms`;
-
-    if (segContainer) {
-        if (segContainer.children.length !== 32) {
-            segContainer.innerHTML = '';
-            for (let i = 0; i < 32; i++) {
-                const seg = document.createElement('div');
-                seg.className = 'h-3 rounded-xs packet-stream-active transition-all cursor-pointer hover:scale-110 hover:brightness-125 bg-emerald-500';
-                seg.dataset.index = (i + 1).toString();
-                seg.addEventListener('mouseenter', () => {
-                    seg.classList.add('ring-2', 'ring-emerald-400');
-                    if (rateEl) rateEl.textContent = `PKT #${i + 1}: ${(lat + Math.sin(i) * jit).toFixed(1)}ms`;
-                });
-                seg.addEventListener('mouseleave', () => {
-                    seg.classList.remove('ring-2', 'ring-emerald-400');
-                    if (rateEl) rateEl.textContent = isCritical ? 'CRITICAL' : (isPassing ? '32/32 PASS' : 'DEGRADED');
-                });
-                segContainer.appendChild(seg);
-            }
-        }
-        const segs = segContainer.children;
-        const droppedCount = isCritical ? 6 : (loss > 0 ? 3 : 0);
-        for (let i = 0; i < segs.length; i++) {
-            const isDropped = (i === 4 || i === 11 || i === 17 || i === 21 || i === 26 || i === 30) && (droppedCount > 0 && i < (droppedCount * 5));
-            segs[i].className = `h-3 rounded-xs packet-stream-active transition-all cursor-pointer hover:scale-110 hover:brightness-125 ${isDropped ? 'bg-rose-500' : 'bg-emerald-500'}`;
-            if (isDropped) {
-                segs[i].title = `Packet #${i + 1}: TIMEOUT (Packet Loss Detected)`;
-            } else {
-                segs[i].title = `Packet #${i + 1}: ${(lat + (Math.sin(i) * jit)).toFixed(1)} ms ACK`;
-            }
-        }
-    }
     if (rateEl) {
-        rateEl.textContent = isCritical ? 'CRITICAL' : (isPassing ? '32/32 PASS' : 'DEGRADED');
-        rateEl.className = `text-xs font-bold px-2 py-0.5 rounded ${isCritical ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20' : (isPassing ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20')}`;
+        rateEl.textContent = isCritical ? 'CRITICAL [LOSS DETECTED]' : (isPassing ? '50 pkts/s • 0% Loss' : 'DEGRADED [BUFFER JITTER]');
+        rateEl.className = `text-[10px] font-bold px-1.5 py-0.2 rounded ${isCritical ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20' : (isPassing ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20')}`;
     }
 
-    // 4. Pre-Flight Clearance Strip in Action Dock
-    const pillClrSnr = document.getElementById('clearance-pill-snr');
-    if (pillClrSnr) {
-        pillClrSnr.innerHTML = `
-            <svg class="w-3 h-3 ${isSnrPass ? 'text-emerald-500' : 'text-amber-500'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                ${isSnrPass ? '<polyline points="20 6 9 17 4 12"/>' : '<polygon points="12 2 1 21 23 21 12 2"/><line x1="12" y1="9" x2="12" y2="13"/>'}
-            </svg>
-            <span>Acoustics ${currentSnrDb.toFixed(0)}dB</span>
-        `;
-        pillClrSnr.className = `px-2 py-0.5 rounded text-xs font-semibold flex items-center space-x-1 ${isSnrPass ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'}`;
+    drawLivingSpectralEqualizer(performance.now() / 1000);
+    drawLivingPacketStream(performance.now() / 1000);
+}
+
+function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
+    const canvas = document.getElementById('spectral-equalizer-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const isLight = document.documentElement.classList.contains('light');
+    const bg = isLight ? '#F8FAFC' : '#0A0D14';
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const barCount = 16;
+    const gap = 3;
+    const padding = 6;
+    const barWidth = (canvas.width - padding * 2 - (barCount - 1) * gap) / barCount;
+    const maxHeight = canvas.height - 20;
+
+    const isVoiceBand = (idx) => idx >= 3 && idx <= 11; // 400Hz to 3.1kHz
+
+    let peakMaxVal = -40;
+
+    for (let i = 0; i < barCount; i++) {
+        let h = 0;
+        if (liveFreqData && liveFreqData.length > 0) {
+            const dataIdx = Math.floor((i / barCount) * Math.min(liveFreqData.length, 128));
+            h = (liveFreqData[dataIdx] / 255.0) * maxHeight;
+        } else {
+            const baseShape = isVoiceBand(i) ? 0.75 : (i < 3 ? 0.25 : 0.35);
+            const wave = Math.sin(timeSec * 2.2 + i * 0.45) * 0.18 + Math.cos(timeSec * 1.4 - i * 0.25) * 0.10;
+            h = Math.max(8, (baseShape + wave) * maxHeight);
+        }
+
+        let alpha = 1.0;
+        if (spectralMode === 1 && !isVoiceBand(i)) {
+            alpha = 0.20;
+            h *= 0.35;
+        }
+
+        if (h > spectralPeakHeights[i]) {
+            spectralPeakHeights[i] = h;
+        } else {
+            spectralPeakHeights[i] = Math.max(h, spectralPeakHeights[i] - 0.4);
+        }
+
+        const x = padding + i * (barWidth + gap);
+        const y = canvas.height - 10 - h;
+
+        const grad = ctx.createLinearGradient(0, y, 0, canvas.height - 10);
+        if (isLight) {
+            grad.addColorStop(0, `rgba(5, 150, 105, ${0.9 * alpha})`);
+            grad.addColorStop(1, `rgba(5, 150, 105, ${0.2 * alpha})`);
+        } else {
+            grad.addColorStop(0, `rgba(16, 185, 129, ${0.95 * alpha})`);
+            grad.addColorStop(1, `rgba(16, 185, 129, ${0.2 * alpha})`);
+        }
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, barWidth, h);
+
+        const peakY = canvas.height - 10 - spectralPeakHeights[i];
+        ctx.fillStyle = isLight ? `rgba(4, 120, 87, ${alpha})` : `rgba(52, 211, 153, ${alpha})`;
+        ctx.fillRect(x, peakY - 1, barWidth, 2);
+
+        const dbfs = Math.round(-38 + (h / maxHeight) * 26);
+        if (dbfs > peakMaxVal) peakMaxVal = dbfs;
+
+        if (spectralMode === 2 && i % 2 === 0) {
+            ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.7)' : 'rgba(248, 250, 252, 0.7)';
+            ctx.font = '8px "IBM Plex Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${dbfs}`, x + barWidth / 2, Math.max(9, peakY - 3));
+        }
     }
 
-    const pillClrLat = document.getElementById('clearance-pill-latency');
-    if (pillClrLat) {
-        pillClrLat.innerHTML = `
-            <svg class="w-3 h-3 ${isLatPass ? 'text-emerald-500' : 'text-amber-500'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                ${isLatPass ? '<polyline points="20 6 9 17 4 12"/>' : '<polygon points="12 2 1 21 23 21 12 2"/><line x1="12" y1="9" x2="12" y2="13"/>'}
-            </svg>
-            <span>Latency ${lat.toFixed(0)}ms</span>
-        `;
-        pillClrLat.className = `px-2 py-0.5 rounded text-xs font-semibold flex items-center space-x-1 ${isLatPass ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'}`;
+    ctx.strokeStyle = isLight ? 'rgba(0, 0, 0, 0.1)' : 'rgba(255, 255, 255, 0.1)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padding, canvas.height - 10);
+    ctx.lineTo(canvas.width - padding, canvas.height - 10);
+    ctx.stroke();
+
+    const peakEl = document.getElementById('spectral-peak-dbfs');
+    if (peakEl) peakEl.textContent = `${peakMaxVal} dBFS Peak`;
+}
+
+function drawLivingPacketStream(timeSec) {
+    const canvas = document.getElementById('packet-stream-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const isLight = document.documentElement.classList.contains('light');
+    const bg = isLight ? '#F8FAFC' : '#0A0D14';
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const lat = parseFloat(document.getElementById('in-latency')?.value) || 35.0;
+    const loss = parseFloat(document.getElementById('in-loss')?.value) || 0.0;
+    const jit = parseFloat(document.getElementById('in-jitter')?.value) || 4.5;
+    const isCritical = loss >= 2.0 || lat >= 350;
+
+    ctx.strokeStyle = isLight ? 'rgba(5, 150, 105, 0.12)' : 'rgba(16, 185, 129, 0.10)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let x = 0; x < canvas.width; x += 5) {
+        const y = (canvas.height / 2) + Math.sin(timeSec * 3.0 + x * 0.04) * (jit * 1.5);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const packetCount = 18;
+    const totalW = canvas.width - 24;
+    const step = totalW / (packetCount - 1);
+    const startX = 12;
+
+    for (let i = 0; i < packetCount; i++) {
+        const x = startX + i * step;
+        const waveY = Math.sin(timeSec * 2.5 + i * 0.6) * Math.min(10, jit * 1.2);
+        const y = (canvas.height / 2 - 8) + waveY;
+
+        const isDropped = (isCritical && (i === 3 || i === 8 || i === 14)) || (loss > 0 && i === 7);
+        const isHovered = (hoveredPacketIndex === i);
+
+        const pWidth = isHovered ? 14 : 10;
+        const pHeight = isHovered ? 20 : 16;
+        const pX = x - pWidth / 2;
+        const pY = y - pHeight / 2;
+
+        ctx.beginPath();
+        if (ctx.roundRect) {
+            ctx.roundRect(pX, pY, pWidth, pHeight, 3);
+        } else {
+            ctx.rect(pX, pY, pWidth, pHeight);
+        }
+
+        if (isDropped) {
+            ctx.fillStyle = '#EF4444';
+            ctx.shadowColor = 'rgba(239, 68, 68, 0.6)';
+            ctx.shadowBlur = 6;
+        } else {
+            ctx.fillStyle = isLight ? '#059669' : '#10B981';
+            ctx.shadowColor = isLight ? 'rgba(5, 150, 105, 0.4)' : 'rgba(16, 185, 129, 0.5)';
+            ctx.shadowBlur = isHovered ? 10 : 4;
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.fillRect(pX + 2, pY + 2, pWidth - 4, 2);
+
+        if (isHovered) {
+            const seq = 1000 + i * 4;
+            const pktLat = isDropped ? 'DROPPED' : `${(lat + Math.sin(i) * jit).toFixed(1)}ms`;
+            ctx.fillStyle = isLight ? '#0F172A' : '#FFFFFF';
+            ctx.font = 'bold 9px "IBM Plex Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`#${seq}: ${pktLat}`, x, pY - 6);
+        }
     }
 
-    const pillClrLoss = document.getElementById('clearance-pill-loss');
-    if (pillClrLoss) {
-        pillClrLoss.innerHTML = `
-            <svg class="w-3 h-3 ${isLossPass ? 'text-emerald-500' : 'text-rose-500'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                ${isLossPass ? '<polyline points="20 6 9 17 4 12"/>' : '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>'}
-            </svg>
-            <span>Loss ${loss.toFixed(1)}%</span>
-        `;
-        pillClrLoss.className = `px-2 py-0.5 rounded text-xs font-semibold flex items-center space-x-1 ${isLossPass ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'}`;
+    const bufY = canvas.height - 12;
+    ctx.fillStyle = isLight ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.06)';
+    ctx.fillRect(12, bufY, canvas.width - 24, 4);
+
+    const bufFillW = Math.max(20, (canvas.width - 24) * 0.65);
+    ctx.fillStyle = isCritical ? '#EF4444' : (isLight ? '#059669' : '#10B981');
+    ctx.fillRect(12, bufY, bufFillW, 4);
+
+    ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.6)' : 'rgba(248, 250, 252, 0.5)';
+    ctx.font = '8px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('STREAM: 16kHz PCM (50 pkts/s)', 12, bufY - 4);
+    ctx.textAlign = 'right';
+    ctx.fillText('BUFFER: 40ms [SYNC]', canvas.width - 12, bufY - 4);
+}
+
+function initLivingVisualizers() {
+    const tileSpectral = document.getElementById('tile-spectral-visualizer');
+    if (tileSpectral) {
+        tileSpectral.addEventListener('click', () => {
+            spectralMode = (spectralMode + 1) % spectralModes.length;
+            const badge = document.getElementById('spectral-mode-badge');
+            const lbl = document.getElementById('spectral-energy-label');
+            if (badge) badge.textContent = spectralModes[spectralMode].name;
+            if (lbl) lbl.textContent = spectralModes[spectralMode].label;
+            drawLivingSpectralEqualizer(performance.now() / 1000);
+        });
+    }
+
+    const packetCanvas = document.getElementById('packet-stream-canvas');
+    if (packetCanvas) {
+        packetCanvas.addEventListener('mousemove', (e) => {
+            const rect = packetCanvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const packetCount = 18;
+            const totalW = packetCanvas.width - 24;
+            const step = totalW / (packetCount - 1);
+            let closest = null;
+            let minDist = 15;
+            for (let i = 0; i < packetCount; i++) {
+                const px = 12 + i * step;
+                const d = Math.abs(mouseX - px);
+                if (d < minDist) {
+                    minDist = d;
+                    closest = i;
+                }
+            }
+            hoveredPacketIndex = closest;
+            drawLivingPacketStream(performance.now() / 1000);
+        });
+        packetCanvas.addEventListener('mouseleave', () => {
+            hoveredPacketIndex = null;
+            drawLivingPacketStream(performance.now() / 1000);
+        });
+    }
+
+    const donutTile = document.getElementById('tile-compliance-donut');
+    const gatesModal = document.getElementById('gates-drilldown-modal');
+    const btnCloseGates = document.getElementById('btn-close-gates-drilldown');
+    const btnDismissGates = document.getElementById('btn-dismiss-gates-drilldown');
+
+    const openGatesModal = () => {
+        if (!gatesModal) return;
+        const lat = parseFloat(document.getElementById('in-latency')?.value) || 35.0;
+        const loss = parseFloat(document.getElementById('in-loss')?.value) || 0.0;
+        const jit = parseFloat(document.getElementById('in-jitter')?.value) || 4.5;
+        const snr = currentSnrDb || 28.0;
+
+        const valSnr = document.getElementById('drilldown-snr-val');
+        const badgeSnr = document.getElementById('drilldown-snr-badge');
+        if (valSnr) valSnr.textContent = `${snr.toFixed(1)} dB`;
+        if (badgeSnr) {
+            badgeSnr.textContent = `${snr.toFixed(1)} dB [${snr >= 22.0 ? 'PASS' : 'FAIL'}]`;
+            badgeSnr.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${snr >= 22.0 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+        }
+
+        const valLat = document.getElementById('drilldown-latency-val');
+        const badgeLat = document.getElementById('drilldown-latency-badge');
+        if (valLat) valLat.textContent = `${lat.toFixed(1)} ms`;
+        if (badgeLat) {
+            badgeLat.textContent = `${lat.toFixed(1)} ms [${lat < 120.0 ? 'PASS' : 'FAIL'}]`;
+            badgeLat.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${lat < 120.0 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+        }
+
+        const valLoss = document.getElementById('drilldown-loss-val');
+        const badgeLoss = document.getElementById('drilldown-loss-badge');
+        if (valLoss) valLoss.textContent = `${loss.toFixed(1)}%`;
+        if (badgeLoss) {
+            badgeLoss.textContent = `${loss.toFixed(1)}% LOSS [${loss < 1.0 ? 'PASS' : 'FAIL'}]`;
+            badgeLoss.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${loss < 1.0 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+        }
+
+        const valJit = document.getElementById('drilldown-jitter-val');
+        const badgeJit = document.getElementById('drilldown-jitter-badge');
+        if (valJit) valJit.textContent = `${jit.toFixed(1)} ms`;
+        if (badgeJit) {
+            badgeJit.textContent = `${jit.toFixed(1)} ms [${jit < 15.0 ? 'PASS' : 'FAIL'}]`;
+            badgeJit.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${jit < 15.0 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+        }
+
+        gatesModal.classList.remove('hidden');
+    };
+
+    const closeGatesModal = () => {
+        if (gatesModal) gatesModal.classList.add('hidden');
+    };
+
+    donutTile?.addEventListener('click', openGatesModal);
+    btnCloseGates?.addEventListener('click', closeGatesModal);
+    btnDismissGates?.addEventListener('click', closeGatesModal);
+    gatesModal?.addEventListener('click', (e) => {
+        if (e.target === gatesModal) closeGatesModal();
+    });
+
+    const stripCanvas = document.getElementById('network-strip-chart');
+    const hoverMarker = document.getElementById('chart-hover-marker');
+    const hoverTag = document.getElementById('chart-hover-tag');
+    const scrubIndicator = document.getElementById('network-scrub-indicator');
+    const scrubRttVal = document.getElementById('scrub-rtt-val');
+    const scrubTimeVal = document.getElementById('scrub-time-val');
+
+    if (stripCanvas) {
+        stripCanvas.addEventListener('mousemove', (e) => {
+            if (networkHistory.length < 2) return;
+            const rect = stripCanvas.getBoundingClientRect();
+            const mouseX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+            const frac = mouseX / rect.width;
+            const idx = Math.min(networkHistory.length - 1, Math.max(0, Math.round(frac * (networkHistory.length - 1))));
+            const sample = networkHistory[idx];
+
+            if (hoverMarker && hoverTag && sample) {
+                hoverMarker.style.left = `${mouseX}px`;
+                hoverMarker.classList.remove('hidden');
+                hoverTag.textContent = `${sample.rtt.toFixed(1)} ms`;
+
+                if (scrubIndicator && scrubRttVal && scrubTimeVal) {
+                    const secAgo = ((networkHistory.length - 1 - idx) * 1.5).toFixed(1);
+                    scrubRttVal.textContent = `${sample.rtt.toFixed(1)}ms`;
+                    scrubTimeVal.textContent = idx === networkHistory.length - 1 ? 'Live' : `-${secAgo}s`;
+                    scrubIndicator.classList.remove('hidden');
+                }
+            }
+        });
+
+        stripCanvas.addEventListener('mouseleave', () => {
+            if (hoverMarker) hoverMarker.classList.add('hidden');
+            if (scrubIndicator) scrubIndicator.classList.add('hidden');
+        });
+    }
+
+    const selectUplink = document.getElementById('select-golden-profile');
+    const routeBadge = document.getElementById('telemetry-route-badge');
+    if (selectUplink) {
+        selectUplink.addEventListener('change', () => {
+            const val = selectUplink.value;
+            let targetRtt = 35.0;
+            let targetJitter = 4.5;
+            let badgeText = "HC Fiber Leased Line (35ms SLA)";
+
+            if (val === 'GOLDEN-DC-HYBRID') {
+                targetRtt = 70.0;
+                targetJitter = 12.0;
+                badgeText = "DC Dual-ISP Hybrid (70ms) • Active-Standby";
+            } else if (val === 'GOLDEN-TL-EDGE') {
+                targetRtt = 110.0;
+                targetJitter = 18.0;
+                badgeText = "Taluka Edge 4G (110ms) • Mobile Uplink";
+            }
+
+            if (routeBadge) routeBadge.textContent = badgeText;
+
+            networkHistory = [];
+            for (let k = 0; k < 50; k++) {
+                const waveRtt = targetRtt + Math.sin(k * 0.4) * (targetJitter * 1.2) + (Math.random() - 0.5) * targetJitter;
+                networkHistory.push({ rtt: Math.max(10, waveRtt), jitter: targetJitter });
+            }
+            drawNetworkStripChart();
+        });
     }
 }
 
@@ -2020,10 +2272,6 @@ function renderVerdictResult(data) {
 
         const audioRate = Math.round((currentSampleRate || 48000) / 1000);
         summaryText.textContent = `Audio: ${audioRate} kHz (SNR ${currentSnrDb.toFixed(1)} dB) | Uplink: Low-Jitter Leased Line | Session Ready`;
-
-        verdictAutoDismissTimer = setTimeout(() => {
-            banner.classList.add('hidden');
-        }, 7000);
     } else if (verdict === 'DEGRADED') {
         banner.classList.add('border-l-amber-500');
         const breachCount = reasonCodes.length > 0 ? reasonCodes.length : 1;
@@ -2636,11 +2884,17 @@ function renderIncidentsTable(incidents) {
     // 4. Time Window filter
     if (incidentFilters.timeWindow !== 'ALL') {
         const now = Date.now();
-        const maxAgeMs = incidentFilters.timeWindow === '2H' ? 2 * 3600 * 1000 : (incidentFilters.timeWindow === '6H' ? 6 * 3600 * 1000 : 24 * 3600 * 1000);
+        const hoursMap = { '1H': 1, '2H': 2, '6H': 6, '24H': 24 };
+        const maxAgeMs = (hoursMap[incidentFilters.timeWindow] || 24) * 3600 * 1000;
         list = list.filter(i => {
             const t = new Date(i.created_at || 0).getTime();
             return (now - t) <= maxAgeMs;
         });
+    }
+
+    const headerCount = document.getElementById('incident-header-count');
+    if (headerCount) {
+        headerCount.textContent = list.length === incidents.length ? `${list.length} Logged` : `${list.length} of ${incidents.length}`;
     }
 
     if (incidentSortConfig.column) {

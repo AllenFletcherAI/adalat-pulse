@@ -8,6 +8,15 @@
 ---
 
 ## 1. What Is Done
+- **Cockpit Modernization & Multimodal Audit Implementation (ADR-033):**
+  - **Expandable Top Navbar Action:** Transformed `#btn-run-diagnostic` into a compact green shield icon button at rest in the top navigation header. On hover/focus, the button smoothly expands horizontally into the full pill with `<kbd class="kbd-unified">↵ Enter</kbd>` keycap and collapses on mouse leave.
+  - **Cross-Theme KBD Typography Consistency:** Unified `.kbd-unified` keycap styling across light and dark themes so font size, weight, borders, and shadows are 100% consistent with zero robotic AI monospace styling.
+  - **Permanent Verdict Banner Dismissal:** Permanently removed the 5-7 second auto-dismiss timer. The verdict banner persists indefinitely until explicit user dismissal via `[X]` or a new diagnostic run.
+  - **Smooth Incident Feed Scrolling & Dynamic Filtering:** Fixed container heights and overflow to ensure all 6+ incidents and all 11 state cards scroll smoothly without row clipping. Added multi-dimensional time filters (`1H`, `2H`, `6H`, `24H`, `ALL`) and dynamic incident counter updating the table header.
+  - **Full-Tile Compliance Donut & Full-Screen Drill-Down Modal:** Sized the ASR Quality Gates Donut Chart to fill the full square tile. Slices pop out on hover, updating the center readouts (`98% OPTIMAL`, `4/4 PASS`). Clicking opens `#gates-drilldown-modal` (full-screen modal with deep telemetry metrics for Acoustic SNR, Uplink RTT, Packet Loss, and Jitter Buffer) with a prominent `[Back to Dashboard]` button.
+  - **Living 16-Band Reactive Spectral Equalizer:** Sized a 16-band reactive equalizer canvas filling the full tile with peak hold indicators and interactive analysis modes (`Live EQ`, `Voice Solo`, `Peak Hold`).
+  - **Living Streaming Packet Flow:** Rendered an animated streaming packet flow on `#packet-stream-canvas` with jitter wave, frame buffer health, and hover telemetry tooltips.
+  - **Network Route Telemetry & Timeline Scrubber:** Added an active route status badge (`#telemetry-route-badge`), an interactive timeline scrubber on `#network-strip-chart` (hover displays point-in-time RTT and jitter), and dynamic baseline updates on uplink selection.
 - **Top Navbar Action Relocation, Expansive Visual Suite, 12px Font Minimum & Modal Filters (ADR-032):**
   - **Relocated Verify Courtroom Action:** Moved `#btn-run-diagnostic` (`[Verify Courtroom ↵ Enter]`) directly into `<header>` immediately to the left of Search. Installed a hairline burst telemetry progress bar (`#progress-container`) and a slide-down executive verdict notification banner (`#verdict-banner`).
   - **Acoustic Scope Cleanup:** Removed redundant acoustic badges (`#acoustic-snr-badge` and `#acoustic-rate-badge`), scaled micro-headers (`Frequency Spectrum • 32 FFT Bands` and `Live Audio Oscilloscope • 48 kHz PCM`) to `text-xs font-semibold` (12px), made the microphone selector full width, and tightened vertical spacing with top dropdowns.
