@@ -8,6 +8,15 @@
 ---
 
 ## 1. What Is Done
+- **Visual-First Dashboard Overhaul, Alignment Normalization & Eradication of Hardcoded Artifacts (ADR-035):**
+  - **Top Dropdown Character Alignment:** Applied `pl-2.5` (`10px`) left padding to `Courtroom Bench`, `Uplink Baseline`, and `Language Model` labels. The starting character of each label aligns on the left vertical axis with the first character inside the select/input dropdown below it.
+  - **Metric Card Delta Left Alignment:** Removed `ml-auto` from `#delta-latency`, `#delta-loss`, `#delta-jitter`, and `#delta-ws-rtt`. Delta indicators align flush to the left directly beneath primary numeric measurements (`35.0`, `0.0%`, `5.0`, `45.0`), eliminating front-loaded dead space.
+  - **Network Strip Chart Typography Normalization:** Removed canvas `fillText` time stamps (`-60s`, `-30s`, `Live (0s)`) from the drawing canvas. Relocated baseline indicators to clean HTML DOM elements below the canvas in Swiss typography matching the rest of the application.
+  - **Tile 1 (ASR Quality Gates) Donut Expansion:** Removed static `Hardware Verified` string and duplicate `Inspect [Click]` trigger. Sized the Donut SVG to 155px (`w-[155px] h-[155px]`) to fill vertical card space. Retained clean hover scale and on-demand quadrant breakdown.
+  - **Tile 2 (Spectral Equalizer) Visual Expansion:** Removed broken multi-line text footer (`Koyal Speech Isolation (300Hz- 3.4kHz)`). Expanded equalizer canvas to fill the full card height (290px). Added real-time floating frequency/dBFS HUD on canvas hover.
+  - **Tile 3 (Packet Stream) Dynamic Telemetry:** Removed cluttered multi-line text footer. Expanded packet flow canvas to full height (290px). Replaced static badge with dynamic, color-coded status pill (`Live Stream • 0.0% Loss`, `Jitter • Xms`, `Packet Loss • X%`) updating on every WebSocket packet arrival.
+  - **Live Incident Feed Badge Visibility:** Upgraded `#incident-header-count` (`6 Logged`) from muted 10px font to bold 12px font (`text-xs font-bold`) with high-contrast emerald badge styling (`bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30`).
+  - **Strict 12px Font Minimum:** Eradicated all remaining sub-12px classes across HTML and JavaScript. 100% of labels, badges, and modals meet or exceed 12px.
 - **Multimodal Video Audit Refinements, In-Tile Donut Drill-Down & 43-Bench Registry Modal (ADR-034):**
   - **Verify Button Keycap Expansion:** Widened `#verify-pill-container:hover #btn-run-diagnostic` to `13.5rem` and `#verify-pill-expanded` to `11.5rem` with `pr-3` padding. Completely eliminated letter 'r' truncation on `<kbd class="kbd-unified">↵ Enter</kbd>`.
   - **43 Benches vs. 6 Monitored Distinction:**

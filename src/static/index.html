@@ -562,7 +562,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <!-- Courtroom Bench Input -->
                     <div class="space-y-1 relative">
-                        <label class="block text-xs font-semibold text-label-contrast">Courtroom Bench</label>
+                        <label class="block text-xs font-semibold text-label-contrast pl-2.5">Courtroom Bench</label>
                         <div class="relative flex items-center">
                             <input id="input-courtroom-id" type="text" value="DL-HC-CRT04" autocomplete="one-time-code" role="combobox" aria-expanded="false" class="clean-input w-full h-[30px] px-2.5 pr-7 text-xs font-semibold text-[var(--text-primary)]" placeholder="Courtroom ID...">
                             <button id="btn-combo-toggle" type="button" aria-label="Toggle bench dropdown" class="absolute right-1.5 h-5 w-5 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hit-slot pressable">
@@ -574,7 +574,7 @@
 
                     <!-- Uplink Baseline Select -->
                     <div class="space-y-1">
-                        <label class="block text-xs font-semibold text-label-contrast">Uplink Baseline</label>
+                        <label class="block text-xs font-semibold text-label-contrast pl-2.5">Uplink Baseline</label>
                         <div class="custom-select-wrapper relative flex items-center">
                             <select id="select-golden-profile" class="clean-input w-full h-[30px] px-2.5 pr-7 text-xs text-[var(--text-primary)] font-medium cursor-pointer truncate">
                                 <option value="GOLDEN-HC-FIBER" selected>HC Leased Line (35ms)</option>
@@ -589,7 +589,7 @@
 
                     <!-- Language Model Select -->
                     <div class="space-y-1">
-                        <label class="block text-xs font-semibold text-label-contrast">Language Model</label>
+                        <label class="block text-xs font-semibold text-label-contrast pl-2.5">Language Model</label>
                         <div class="custom-select-wrapper relative flex items-center">
                             <select id="select-koyal-language" class="clean-input w-full h-[30px] px-2.5 pr-7 text-xs text-[var(--text-primary)] font-medium cursor-pointer truncate">
                                 <option value="hi-en" selected>Hindi-English Hybrid</option>
@@ -681,11 +681,16 @@
                 </div>
 
                 <!-- Rolling Strip Chart Canvas with Hover Tooltip Scrubber -->
-                <div class="h-[60px] w-full p-1 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-alpha)] relative group cursor-crosshair">
-                    <canvas id="network-strip-chart" width="600" height="56" class="w-full h-full block rounded" title="Live WebSocket RTT Timeline (Hover to scrub)"></canvas>
+                <div class="h-[52px] w-full p-1 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-alpha)] relative group cursor-crosshair">
+                    <canvas id="network-strip-chart" width="600" height="48" class="w-full h-full block rounded" title="Live WebSocket RTT Timeline (Hover to scrub)"></canvas>
                     <div id="chart-hover-marker" class="hidden absolute top-1 bottom-1 w-px bg-emerald-500/80 pointer-events-none">
                         <div id="chart-hover-tag" class="absolute -top-6 left-1/2 -translate-x-1/2 bg-[var(--bg-surface)] border border-emerald-500/40 text-xs font-bold text-[var(--text-primary)] px-2 py-0.5 rounded shadow-md whitespace-nowrap">-- ms</div>
                     </div>
+                </div>
+                <div class="flex items-center justify-between px-1 text-xs font-medium text-[var(--text-muted)] select-none -mt-0.5">
+                    <span>-60s</span>
+                    <span>-30s</span>
+                    <span>Live (0s)</span>
                 </div>
 
                 <!-- 4 High-Density Metric Health Cards -->
@@ -701,9 +706,9 @@
                             <input id="in-latency" type="text" value="35.0" class="clean-input w-14 h-5 px-1 text-xs font-bold tabular-nums text-center font-mono hidden">
                             <span class="text-xs font-bold text-slate-700 dark:text-slate-200">ms</span>
                         </div>
-                        <div class="flex items-center justify-between text-xs font-mono">
-                            <span id="warn-latency" class="hidden text-amber-500 font-semibold">Approaching limit</span>
-                            <span id="delta-latency" class="text-emerald-600 dark:text-emerald-400 font-bold ml-auto">+0.0 ms</span>
+                        <div class="flex items-center text-xs font-mono">
+                            <span id="warn-latency" class="hidden text-amber-500 font-semibold mr-1">Approaching limit</span>
+                            <span id="delta-latency" class="text-emerald-600 dark:text-emerald-400 font-bold">+0.0 ms</span>
                         </div>
                         <div class="w-full bg-[var(--bg-canvas)] h-1 rounded-full overflow-hidden mt-0.5 border border-[var(--border-alpha)]">
                             <div id="bar-latency-fill" class="h-full bg-emerald-500 meter-fill w-full" style="transform: scaleX(0.175);"></div>
@@ -721,9 +726,9 @@
                             <input id="in-loss" type="text" value="0.0" class="clean-input w-14 h-5 px-1 text-xs font-bold tabular-nums text-center font-mono hidden">
                             <span class="text-xs font-bold text-slate-700 dark:text-slate-200">%</span>
                         </div>
-                        <div class="flex items-center justify-between text-xs font-mono">
-                            <span id="warn-loss" class="hidden text-amber-500 font-semibold">Approaching limit</span>
-                            <span id="delta-loss" class="text-emerald-600 dark:text-emerald-400 font-bold ml-auto">0.0%</span>
+                        <div class="flex items-center text-xs font-mono">
+                            <span id="warn-loss" class="hidden text-amber-500 font-semibold mr-1">Approaching limit</span>
+                            <span id="delta-loss" class="text-emerald-600 dark:text-emerald-400 font-bold">0.0%</span>
                         </div>
                         <div class="w-full bg-[var(--bg-canvas)] h-1 rounded-full overflow-hidden mt-0.5 border border-[var(--border-alpha)]">
                             <div id="bar-loss-fill" class="h-full bg-emerald-500 meter-fill w-full" style="transform: scaleX(0.02);"></div>
@@ -741,9 +746,9 @@
                             <input id="in-jitter" type="text" value="4.5" class="clean-input w-14 h-5 px-1 text-xs font-bold tabular-nums text-center font-mono hidden">
                             <span class="text-xs font-bold text-slate-700 dark:text-slate-200">ms</span>
                         </div>
-                        <div class="flex items-center justify-between text-xs font-mono">
-                            <span id="warn-jitter" class="hidden text-amber-500 font-semibold">Approaching limit</span>
-                            <span id="delta-jitter" class="text-emerald-600 dark:text-emerald-400 font-bold ml-auto">+0.0 ms</span>
+                        <div class="flex items-center text-xs font-mono">
+                            <span id="warn-jitter" class="hidden text-amber-500 font-semibold mr-1">Approaching limit</span>
+                            <span id="delta-jitter" class="text-emerald-600 dark:text-emerald-400 font-bold">+0.0 ms</span>
                         </div>
                         <div class="w-full bg-[var(--bg-canvas)] h-1 rounded-full overflow-hidden mt-0.5 border border-[var(--border-alpha)]">
                             <div id="bar-jitter-fill" class="h-full bg-emerald-500 meter-fill w-full" style="transform: scaleX(0.15);"></div>
@@ -761,9 +766,9 @@
                             <input id="in-ws-rtt" type="text" value="42.0" class="clean-input w-14 h-5 px-1 text-xs font-bold tabular-nums text-center font-mono hidden">
                             <span class="text-xs font-bold text-slate-700 dark:text-slate-200">ms</span>
                         </div>
-                        <div class="flex items-center justify-between text-xs font-mono">
-                            <span id="warn-ws-rtt" class="hidden text-amber-500 font-semibold">Approaching limit</span>
-                            <span id="delta-ws-rtt" class="text-emerald-600 dark:text-emerald-400 font-bold ml-auto">+0.0 ms</span>
+                        <div class="flex items-center text-xs font-mono">
+                            <span id="warn-ws-rtt" class="hidden text-amber-500 font-semibold mr-1">Approaching limit</span>
+                            <span id="delta-ws-rtt" class="text-emerald-600 dark:text-emerald-400 font-bold">+0.0 ms</span>
                         </div>
                         <div class="w-full bg-[var(--bg-canvas)] h-1 rounded-full overflow-hidden mt-0.5 border border-[var(--border-alpha)]">
                             <div id="bar-ws-fill" class="h-full bg-emerald-500 meter-fill w-full" style="transform: scaleX(0.168);"></div>
@@ -775,11 +780,14 @@
             <!-- Section 4: Pre-Flight Acoustic & Telemetry Visual Analytics Suite -->
             <div class="grid grid-cols-12 gap-2 flex-1 min-h-[200px]">
                 <!-- Tile 1: Full-Tile Animated Donut Gauge (ASR Quality Gates) & In-Tile Quadrant Drill-Down (4 cols) -->
-                <div id="tile-compliance-donut" class="col-span-4 surface-sub p-2.5 rounded-md border border-[var(--border-alpha)] hover:border-emerald-500/40 flex flex-col justify-between items-center relative transition-all" title="ASR Quality Gates Compliance">
+                <div id="tile-compliance-donut" class="col-span-4 surface-sub p-2.5 rounded-md border border-[var(--border-alpha)] hover:border-emerald-500/40 flex flex-col justify-between items-center relative transition-all group" title="ASR Quality Gates Compliance">
                     <!-- Standard Donut View Header -->
                     <div id="donut-default-header" class="w-full flex items-center justify-between pb-1 border-b border-[var(--border-alpha)] flex-none">
                         <span class="text-xs font-bold text-[var(--text-primary)] tracking-tight">ASR Quality Gates</span>
-                        <span id="btn-inspect-gates" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors cursor-pointer" title="Open Full-Screen Telemetry Matrix">Inspect [Click]</span>
+                        <button id="btn-popout-view" type="button" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline pressable flex items-center space-x-1" title="Open Full-Screen Telemetry Matrix">
+                            <span>Pop-Out View</span>
+                            <span>↗</span>
+                        </button>
                     </div>
 
                     <!-- In-Tile Quadrant Drill-Down Header (Hidden by default) -->
@@ -794,26 +802,36 @@
                         </button>
                     </div>
 
-                    <!-- Standard Donut Centerpiece -->
-                    <div id="donut-circle-container" class="relative w-[130px] h-[130px] my-auto flex items-center justify-center flex-none">
-                        <svg id="pie-gates-svg" class="w-[130px] h-[130px] transform -rotate-90 origin-center transition-transform duration-500 group-hover:scale-105" viewBox="0 0 100 100">
-                            <!-- Background Outer Ring Track -->
-                            <circle cx="50" cy="50" r="38" stroke="currentColor" stroke-width="14" fill="none" class="text-[var(--border-alpha)] opacity-25" />
-                            <!-- Slices: SNR, Latency, Loss, Jitter -->
-                            <path id="pie-slice-snr" class="pie-slice cursor-pointer transition-all duration-300" d="M 50 4 A 46 46 0 0 1 96 50 L 82 50 A 32 32 0 0 0 50 18 Z"
-                                  fill="#10B981" data-gate="snr" data-name="Acoustic SNR" data-val="28.0 dB" data-limit="Floor > 24 dB" data-status="PASS" />
-                            <path id="pie-slice-latency" class="pie-slice cursor-pointer transition-all duration-300" d="M 96 50 A 46 46 0 0 1 50 96 L 50 82 A 32 32 0 0 0 82 50 Z"
-                                  fill="#059669" data-gate="latency" data-name="Uplink Latency" data-val="35.0 ms" data-limit="Limit < 120 ms" data-status="PASS" />
-                            <path id="pie-slice-loss" class="pie-slice cursor-pointer transition-all duration-300" d="M 50 96 A 46 46 0 0 1 4 50 L 18 50 A 32 32 0 0 0 50 82 Z"
-                                  fill="#047857" data-gate="loss" data-name="Packet Loss" data-val="0.0%" data-limit="Limit < 1.0%" data-status="PASS" />
-                            <path id="pie-slice-jitter" class="pie-slice cursor-pointer transition-all duration-300" d="M 4 50 A 46 46 0 0 1 50 4 L 50 18 A 32 32 0 0 0 18 50 Z"
-                                  fill="#34D399" data-gate="jitter" data-name="Jitter Buffer" data-val="4.5 ms" data-limit="Limit < 15 ms" data-status="PASS" />
-                        </svg>
-                        <!-- Center Dynamic Readout -->
-                        <div id="pie-center-display" class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none select-none">
-                            <span id="pie-center-val" class="text-2xl font-bold font-mono text-[var(--text-primary)] leading-none">98%</span>
-                            <span id="pie-center-status" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-1">OPTIMAL</span>
-                            <span class="text-xs font-mono text-[var(--text-muted)] mt-0.5">4/4 PASS</span>
+                    <!-- Standard Donut Centerpiece (Fills vertical card space) -->
+                    <div id="donut-circle-container" class="relative w-full flex-1 flex flex-col items-center justify-center my-auto">
+                        <div class="relative w-[155px] h-[155px] flex items-center justify-center">
+                            <svg id="pie-gates-svg" class="w-[155px] h-[155px] transform -rotate-90 origin-center transition-transform duration-300 group-hover:scale-95" viewBox="0 0 100 100">
+                                <!-- Background Outer Ring Track -->
+                                <circle cx="50" cy="50" r="38" stroke="currentColor" stroke-width="14" fill="none" class="text-[var(--border-alpha)] opacity-25" />
+                                <!-- Slices: SNR, Latency, Loss, Jitter -->
+                                <path id="pie-slice-snr" class="pie-slice cursor-pointer transition-all duration-300" d="M 50 4 A 46 46 0 0 1 96 50 L 82 50 A 32 32 0 0 0 50 18 Z"
+                                      fill="#10B981" data-gate="snr" data-name="Acoustic SNR" data-val="28.0 dB" data-limit="Floor > 24 dB" data-status="PASS" />
+                                <path id="pie-slice-latency" class="pie-slice cursor-pointer transition-all duration-300" d="M 96 50 A 46 46 0 0 1 50 96 L 50 82 A 32 32 0 0 0 82 50 Z"
+                                      fill="#059669" data-gate="latency" data-name="Uplink Latency" data-val="35.0 ms" data-limit="Limit < 120 ms" data-status="PASS" />
+                                <path id="pie-slice-loss" class="pie-slice cursor-pointer transition-all duration-300" d="M 50 96 A 46 46 0 0 1 4 50 L 18 50 A 32 32 0 0 0 50 82 Z"
+                                      fill="#047857" data-gate="loss" data-name="Packet Loss" data-val="0.0%" data-limit="Limit < 1.0%" data-status="PASS" />
+                                <path id="pie-slice-jitter" class="pie-slice cursor-pointer transition-all duration-300" d="M 4 50 A 46 46 0 0 1 50 4 L 50 18 A 32 32 0 0 0 18 50 Z"
+                                      fill="#34D399" data-gate="jitter" data-name="Jitter Buffer" data-val="4.5 ms" data-limit="Limit < 15 ms" data-status="PASS" />
+                            </svg>
+                            <!-- Center Dynamic Readout -->
+                            <div id="pie-center-display" class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none select-none">
+                                <span id="pie-center-val" class="text-3xl font-bold font-mono text-[var(--text-primary)] leading-none">98%</span>
+                                <span id="pie-center-status" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-1">OPTIMAL</span>
+                                <span class="text-xs font-mono text-[var(--text-muted)] mt-0.5">4/4 PASS</span>
+                            </div>
+                        </div>
+
+                        <!-- Hover Gate Pills (Reveal on group-hover) -->
+                        <div class="hidden group-hover:flex items-center justify-center space-x-1.5 pt-1.5 text-xs font-mono animate-fade-in transition-all">
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/20">SNR 28dB</span>
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/20">RTT 35ms</span>
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/20">Loss 0%</span>
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/20">Jit 4.5ms</span>
                         </div>
                     </div>
 
@@ -838,23 +856,14 @@
                         </div>
                         <div class="grid grid-cols-2 gap-1.5 text-xs">
                             <div class="surface-sub p-1.5 rounded border border-[var(--border-alpha)]">
-                                <span class="text-[11px] text-[var(--text-muted)] block">Safety Headroom</span>
+                                <span class="text-xs text-[var(--text-muted)] block font-medium">Safety Headroom</span>
                                 <span id="in-tile-sub-metric1" class="font-bold font-mono text-emerald-600 dark:text-emerald-400">+6.0 dB Margin</span>
                             </div>
                             <div class="surface-sub p-1.5 rounded border border-[var(--border-alpha)]">
-                                <span class="text-[11px] text-[var(--text-muted)] block">Protocol / Hardware</span>
+                                <span class="text-xs text-[var(--text-muted)] block font-medium">Protocol / Hardware</span>
                                 <span id="in-tile-sub-metric2" class="font-bold text-[var(--text-primary)] truncate">HP 320 FHD PCM</span>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Default Footer (with Pop-Out View trigger) -->
-                    <div id="donut-default-footer" class="w-full flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 pt-1 border-t border-[var(--border-alpha)] flex-none">
-                        <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Hardware Verified</span></span>
-                        <button id="btn-popout-view" type="button" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline pressable flex items-center space-x-1" title="Open Full-Screen Telemetry Matrix">
-                            <span>Pop-Out View</span>
-                            <span>↗</span>
-                        </button>
                     </div>
                 </div>
 
@@ -865,13 +874,9 @@
                         <span id="spectral-mode-badge" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">Live EQ</span>
                     </div>
                     <!-- Full-Card Reactive Frequency Canvas -->
-                    <div class="relative w-full flex-1 my-1 rounded bg-[var(--bg-canvas)] overflow-hidden min-h-[110px] flex items-center justify-center">
-                        <canvas id="spectral-equalizer-canvas" width="300" height="110" class="w-full h-full block rounded"></canvas>
-                    </div>
-                    <!-- Clean Dynamic Footer -->
-                    <div class="flex items-center justify-between text-xs font-semibold text-slate-800 dark:text-slate-200 pt-1 border-t border-[var(--border-alpha)] flex-none">
-                        <span id="spectral-energy-label" class="text-emerald-600 dark:text-emerald-400 font-bold">Clear Voice Band (300Hz-3.4kHz)</span>
-                        <span id="spectral-peak-dbfs" class="font-mono text-xs font-bold text-[var(--text-secondary)]">-14 dBFS Peak</span>
+                    <div class="relative w-full flex-1 my-1 rounded bg-[var(--bg-canvas)] overflow-hidden min-h-[140px] flex items-center justify-center">
+                        <canvas id="spectral-equalizer-canvas" width="300" height="140" class="w-full h-full block rounded"></canvas>
+                        <div id="spectral-hover-hud" class="hidden absolute top-2 right-2 px-2 py-0.5 rounded bg-[var(--bg-surface)] border border-emerald-500/30 text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 shadow pointer-events-none">-- dBFS</div>
                     </div>
                 </div>
 
@@ -879,22 +884,11 @@
                 <div id="tile-packet-stream" class="col-span-4 surface-sub p-2.5 rounded-md border border-[var(--border-alpha)] hover:border-emerald-500/40 flex flex-col justify-between relative group cursor-pointer transition-all" title="Click to inspect packet delivery buffer">
                     <div class="flex items-center justify-between pb-1 border-b border-[var(--border-alpha)] flex-none">
                         <span class="text-xs font-bold text-[var(--text-primary)] tracking-tight">Packet Stream</span>
-                        <span id="packet-stability-rating" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">50 pkts/s • 0% Loss</span>
+                        <span id="packet-stability-rating" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">Live Stream • 0.0% Loss</span>
                     </div>
                     <!-- Full-Card Reactive Packet Flow Canvas -->
-                    <div class="relative w-full flex-1 my-1 rounded bg-[var(--bg-canvas)] overflow-hidden min-h-[110px] flex items-center justify-center">
-                        <canvas id="packet-stream-canvas" width="300" height="110" class="w-full h-full block rounded"></canvas>
-                    </div>
-                    <!-- High-Clarity Stream Diagnostics & Dynamic Footer -->
-                    <div class="space-y-1 pt-1 border-t border-[var(--border-alpha)] flex-none">
-                        <div class="flex items-center justify-between text-xs font-semibold text-[var(--text-secondary)]">
-                            <span class="text-emerald-600 dark:text-emerald-400 font-mono font-bold">16kHz PCM (50 pkts/s)</span>
-                            <span class="font-mono font-bold text-slate-800 dark:text-slate-200">Buffer: 40ms [SYNC]</span>
-                        </div>
-                        <div class="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200">
-                            <span id="packet-loss-stat" class="text-emerald-600 dark:text-emerald-400">0.0% Frame Loss</span>
-                            <span class="font-mono text-xs text-slate-800 dark:text-slate-200">Jitter: <strong id="packet-jitter-stat" class="font-mono text-emerald-600 dark:text-emerald-400 font-bold">0.8 ms</strong></span>
-                        </div>
+                    <div class="relative w-full flex-1 my-1 rounded bg-[var(--bg-canvas)] overflow-hidden min-h-[140px] flex items-center justify-center">
+                        <canvas id="packet-stream-canvas" width="300" height="140" class="w-full h-full block rounded"></canvas>
                     </div>
                 </div>
             </div>
@@ -951,7 +945,7 @@
                 <div class="flex items-center justify-between flex-none pb-0.5">
                     <div class="flex items-center space-x-2">
                         <h3 class="text-xs font-semibold text-[var(--text-primary)] tracking-tight">Live Incident Feed</h3>
-                        <span id="incident-header-count" class="font-mono text-[10px] text-[var(--text-muted)] bg-[var(--bg-sub)] px-1.5 py-0.2 rounded border border-[var(--border-alpha)]">6 Logged</span>
+                        <span id="incident-header-count" class="text-xs font-bold font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">6 Logged</span>
                     </div>
                     <div class="flex items-center space-x-1.5 text-xs">
                         <button id="btn-incident-filters" type="button" class="h-6 px-2.5 rounded font-semibold text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-sub)] border border-[var(--border-alpha)] flex items-center space-x-1.5 pressable transition-colors" title="Open incident filters modal">
@@ -1630,10 +1624,10 @@
                     </div>
                     <p class="text-xs text-[var(--text-secondary)]">Captures ambient courtroom room noise versus judge/advocate speech levels.</p>
                     <div class="grid grid-cols-2 gap-2 text-xs font-mono bg-[var(--bg-canvas)] p-2.5 rounded border border-[var(--border-alpha)]">
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">Current Measured SNR</span><span id="drilldown-snr-val" class="font-bold text-sm text-[var(--text-primary)]">28.0 dB</span></div>
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">ASR Floor Limit</span><span class="font-semibold text-emerald-500">> 22.0 dB</span></div>
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">Safety Headroom</span><span class="font-semibold text-emerald-500">+6.0 dB Margin</span></div>
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">ASR Confidence</span><span class="font-semibold text-emerald-500">98.4% Optimal</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">Current Measured SNR</span><span id="drilldown-snr-val" class="font-bold text-sm text-[var(--text-primary)]">28.0 dB</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">ASR Floor Limit</span><span class="font-semibold text-emerald-500">> 22.0 dB</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">Safety Headroom</span><span class="font-semibold text-emerald-500">+6.0 dB Margin</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">ASR Confidence</span><span class="font-semibold text-emerald-500">98.4% Optimal</span></div>
                     </div>
                 </div>
 
@@ -1648,10 +1642,10 @@
                     </div>
                     <p class="text-xs text-[var(--text-secondary)]">End-to-end WebSocket transit between courtroom hardware and Koyal cloud gateway.</p>
                     <div class="grid grid-cols-2 gap-2 text-xs font-mono bg-[var(--bg-canvas)] p-2.5 rounded border border-[var(--border-alpha)]">
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">Measured Transit</span><span id="drilldown-latency-val" class="font-bold text-sm text-[var(--text-primary)]">35.0 ms</span></div>
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">ASR Ceil Ceiling</span><span class="font-semibold text-emerald-500">< 120.0 ms</span></div>
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">Transport Protocol</span><span class="font-semibold text-[var(--text-primary)]">WSS Binary PCM</span></div>
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">Physical Uplink</span><span class="font-semibold text-emerald-500">Leased Fiber (SLA)</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">Measured Transit</span><span id="drilldown-latency-val" class="font-bold text-sm text-[var(--text-primary)]">35.0 ms</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">ASR Ceil Ceiling</span><span class="font-semibold text-emerald-500">< 120.0 ms</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">Transport Protocol</span><span class="font-semibold text-[var(--text-primary)]">WSS Binary PCM</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">Physical Uplink</span><span class="font-semibold text-emerald-500">Leased Fiber (SLA)</span></div>
                     </div>
                 </div>
 
@@ -1666,10 +1660,10 @@
                     </div>
                     <p class="text-xs text-[var(--text-secondary)]">Frame drop detection ensuring complete phonetic syllable preservation.</p>
                     <div class="grid grid-cols-2 gap-2 text-xs font-mono bg-[var(--bg-canvas)] p-2.5 rounded border border-[var(--border-alpha)]">
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">Observed Drop Rate</span><span id="drilldown-loss-val" class="font-bold text-sm text-emerald-500">0.0%</span></div>
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">Critical Limit</span><span class="font-semibold text-emerald-500">< 1.0%</span></div>
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">FEC Recovery</span><span class="font-semibold text-emerald-500">Active (RS-8/4)</span></div>
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">Frame Buffer</span><span class="font-semibold text-emerald-500">100% Intact</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">Observed Drop Rate</span><span id="drilldown-loss-val" class="font-bold text-sm text-emerald-500">0.0%</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">Critical Limit</span><span class="font-semibold text-emerald-500">< 1.0%</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">FEC Recovery</span><span class="font-semibold text-emerald-500">Active (RS-8/4)</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">Frame Buffer</span><span class="font-semibold text-emerald-500">100% Intact</span></div>
                     </div>
                 </div>
 
@@ -1684,10 +1678,10 @@
                     </div>
                     <p class="text-xs text-[var(--text-secondary)]">Packet arrival variation ensuring smooth continuous audio decoding without robotic glitches.</p>
                     <div class="grid grid-cols-2 gap-2 text-xs font-mono bg-[var(--bg-canvas)] p-2.5 rounded border border-[var(--border-alpha)]">
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">Measured Jitter</span><span id="drilldown-jitter-val" class="font-bold text-sm text-[var(--text-primary)]">0.8 ms</span></div>
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">Jitter Limit</span><span class="font-semibold text-emerald-500">< 15.0 ms</span></div>
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">Adaptive Delay</span><span class="font-semibold text-emerald-500">20.0 ms</span></div>
-                        <div><span class="text-[var(--text-muted)] block text-[10px]">Under/Overrun</span><span class="font-semibold text-emerald-500">0 Events</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">Measured Jitter</span><span id="drilldown-jitter-val" class="font-bold text-sm text-[var(--text-primary)]">0.8 ms</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">Jitter Limit</span><span class="font-semibold text-emerald-500">< 15.0 ms</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">Adaptive Delay</span><span class="font-semibold text-emerald-500">20.0 ms</span></div>
+                        <div><span class="text-[var(--text-muted)] block text-xs">Under/Overrun</span><span class="font-semibold text-emerald-500">0 Events</span></div>
                     </div>
                 </div>
             </div>

@@ -1269,16 +1269,6 @@ function drawNetworkStripChart() {
         const y = canvas.height - (clampedJit / 30.0 * (canvas.height / 2));
         ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
     });
-
-    // Time Indicators along baseline (High-Contrast Bold Typography, Zero Monospace Muting)
-    ctx.fillStyle = isLight ? '#0F172A' : '#38BDF8';
-    ctx.font = 'bold 11px "Inter", -apple-system, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('-60s', 6, canvas.height - 4);
-    ctx.textAlign = 'center';
-    ctx.fillText('-30s', canvas.width / 2, canvas.height - 4);
-    ctx.textAlign = 'right';
-    ctx.fillText('Live (0s)', canvas.width - 6, canvas.height - 4);
 }
 
 // -------------------------------------------------------------
@@ -1539,7 +1529,7 @@ function updateVisualAnalyticsDeck(lat, loss, jit, rtt) {
         if (centerVal) centerVal.textContent = `${compositeScorePct}%`;
         if (centerSt) {
             centerSt.textContent = isCritical ? 'FAIL' : (isPassing ? 'OPTIMAL' : 'DEGRADED');
-            centerSt.className = `text-[11px] font-bold ${isCritical ? 'text-rose-600 dark:text-rose-400' : (isPassing ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400')} mt-1`;
+            centerSt.className = `text-xs font-bold ${isCritical ? 'text-rose-600 dark:text-rose-400' : (isPassing ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400')} mt-1`;
         }
     }
 
@@ -1576,15 +1566,19 @@ function updateVisualAnalyticsDeck(lat, loss, jit, rtt) {
         badgeJit.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isJitPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
     }
 
-    // Living packet stats
+    // Living packet stats with dynamic color coding and real-time values
     const rateEl = document.getElementById('packet-stability-rating');
-    const lossStat = document.getElementById('packet-loss-stat');
-    const jitStat = document.getElementById('packet-jitter-stat');
-    if (lossStat) lossStat.textContent = `${loss.toFixed(1)}% Frame Loss`;
-    if (jitStat) jitStat.textContent = `${jit.toFixed(1)} ms`;
     if (rateEl) {
-        rateEl.textContent = isCritical ? 'CRITICAL [LOSS DETECTED]' : (isPassing ? '50 pkts/s • 0% Loss' : 'DEGRADED [BUFFER JITTER]');
-        rateEl.className = `text-[10px] font-bold px-1.5 py-0.2 rounded ${isCritical ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20' : (isPassing ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20')}`;
+        if (isCritical) {
+            rateEl.textContent = `Packet Loss • ${loss.toFixed(1)}%`;
+            rateEl.className = 'text-xs font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25';
+        } else if (jit > 15.0) {
+            rateEl.textContent = `Jitter • ${jit.toFixed(1)}ms`;
+            rateEl.className = 'text-xs font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25';
+        } else {
+            rateEl.textContent = `Live Stream • ${loss.toFixed(1)}% Loss`;
+            rateEl.className = 'text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25';
+        }
     }
 
     drawLivingSpectralEqualizer(performance.now() / 1000);
@@ -1764,10 +1758,28 @@ function initLivingVisualizers() {
         tileSpectral.addEventListener('click', () => {
             spectralMode = (spectralMode + 1) % spectralModes.length;
             const badge = document.getElementById('spectral-mode-badge');
-            const lbl = document.getElementById('spectral-energy-label');
             if (badge) badge.textContent = spectralModes[spectralMode].name;
-            if (lbl) lbl.textContent = spectralModes[spectralMode].label;
             drawLivingSpectralEqualizer(performance.now() / 1000);
+        });
+    }
+
+    const spectralCanvas = document.getElementById('spectral-equalizer-canvas');
+    const spectralHud = document.getElementById('spectral-hover-hud');
+    if (spectralCanvas && spectralHud) {
+        spectralCanvas.addEventListener('mousemove', (e) => {
+            const rect = spectralCanvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const barCount = 16;
+            const barWidth = spectralCanvas.width / barCount;
+            const idx = Math.min(barCount - 1, Math.max(0, Math.floor(mouseX / barWidth)));
+            const freqBands = ['80Hz', '125Hz', '250Hz', '400Hz', '630Hz', '800Hz', '1kHz', '1.25k', '1.6k', '2kHz', '2.5k', '3.15k', '4kHz', '5kHz', '6.3k', '8kHz'];
+            const h = spectralPeakHeights[idx] || 20;
+            const dbfs = Math.round(-38 + (h / (spectralCanvas.height - 20)) * 26);
+            spectralHud.textContent = `${freqBands[idx]}: ${dbfs} dBFS`;
+            spectralHud.classList.remove('hidden');
+        });
+        spectralCanvas.addEventListener('mouseleave', () => {
+            spectralHud.classList.add('hidden');
         });
     }
 
@@ -1945,7 +1957,6 @@ function initLivingVisualizers() {
 
         defaultHeader?.classList.add('hidden');
         defaultCircle?.classList.add('hidden');
-        defaultFooter?.classList.add('hidden');
         drilldownHeader?.classList.remove('hidden');
         drilldownContent?.classList.remove('hidden');
     }
@@ -1953,7 +1964,6 @@ function initLivingVisualizers() {
     function hideInTileQuadrantDrilldown() {
         document.getElementById('donut-default-header')?.classList.remove('hidden');
         document.getElementById('donut-circle-container')?.classList.remove('hidden');
-        document.getElementById('donut-default-footer')?.classList.remove('hidden');
         document.getElementById('donut-drilldown-header')?.classList.add('hidden');
         document.getElementById('donut-quadrant-drilldown')?.classList.add('hidden');
     }
@@ -3317,8 +3327,8 @@ function renderFleetStatusTableRows() {
             : 'text-[var(--text-muted)] font-medium';
 
         const tierBadge = c.tier === 'HIGH_COURT'
-            ? '<span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-1 py-0.2 rounded border border-emerald-500/20">HC</span>'
-            : '<span class="text-[11px] font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/10 px-1 py-0.2 rounded border border-sky-500/20">DC</span>';
+            ? '<span class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">HC</span>'
+            : '<span class="text-xs font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/10 px-1.5 py-0.5 rounded border border-sky-500/20">DC</span>';
 
         tr.innerHTML = `
             <td class="py-2.5 font-mono font-bold text-[var(--text-primary)] text-xs flex items-center space-x-1.5">
@@ -3328,7 +3338,7 @@ function renderFleetStatusTableRows() {
             <td class="py-2.5 text-xs text-[var(--text-primary)] font-semibold">${c.state}</td>
             <td class="py-2.5 text-xs text-[var(--text-secondary)]">
                 <div class="truncate max-w-[200px]" title="${c.bench_name}">${c.bench_name}</div>
-                <div class="text-[11px] text-[var(--text-muted)]">${c.unit}</div>
+                <div class="text-xs text-[var(--text-muted)]">${c.unit}</div>
             </td>
             <td class="py-2.5 font-mono text-xs ${statusClass}">${c.verdict}</td>
             <td class="py-2.5 font-mono text-xs text-[var(--text-primary)] font-semibold">${c.latency_ms} ms</td>
@@ -3403,7 +3413,7 @@ function openComplianceHealthModal() {
                 <div class="flex items-center space-x-2">
                     <span class="font-bold text-xs text-[var(--text-primary)]">${r.state}</span>
                     <span class="text-xs text-[var(--text-secondary)] font-medium">${r.state_name}</span>
-                    <span class="text-[11px] text-[var(--text-muted)] font-mono">(${r.total_courtrooms} units)</span>
+                    <span class="text-xs text-[var(--text-muted)] font-mono">(${r.total_courtrooms} units)</span>
                 </div>
                 <div class="flex items-center space-x-3 text-xs">
                     <span class="text-[var(--text-muted)]">${r.optimal_count} Optimal / ${r.critical_count} Critical</span>

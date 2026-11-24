@@ -568,3 +568,19 @@
 * **Why:** High-stakes judicial cockpits demand high-contrast quantitative telemetry, smooth in-place progressive disclosure, complete fleet visibility across all 43 benches, and zero blurry canvas text or clipped keycaps.
 * **Rejected Alternative:** Launching full-screen modals on minor slice clicks, clipping keyboard shortcuts, rendering blurry canvas fonts, and limiting fleet modals to 6 entries.
 * **When to Reconsider:** Never.
+
+---
+
+## ADR-035: Visual-First Dashboard Overhaul, Alignment Normalization, and Eradication of Hardcoded Artifacts
+* **Date:** November 2026
+* **Decision:** Implement visual-first dashboard overhaul and complete eradication of hardcoded text across telemetry cockpits:
+  1. *Top Dropdown Character Alignment:* Added matching horizontal padding (`pl-2.5` / `10px`) to labels `Courtroom Bench`, `Uplink Baseline`, and `Language Model`. The starting character of each label aligns on the left vertical axis with the first character inside the select/input dropdown below it.
+  2. *Metric Card Delta Flush Alignment:* Removed `ml-auto` from `#delta-latency`, `#delta-loss`, `#delta-jitter`, and `#delta-ws-rtt`. Delta indicators now align flush to the left directly beneath the primary numeric measurement readouts, eliminating front-loaded dead space.
+  3. *Network Strip Chart Typography Normalization:* Removed canvas `fillText` time stamps (`-60s`, `-30s`, `Live (0s)`) from the canvas drawing routine. Relocated baseline indicators to clean HTML DOM elements below the canvas in Swiss typography matching all other dashboard labels.
+  4. *Tile 1 (ASR Quality Gates) Donut Expansion:* Removed static `Hardware Verified` string and duplicate `Inspect [Click]` trigger. Sized the Donut SVG to 155px (`w-[155px] h-[155px]`) to fill the vertical card height. Configured resting full-circle display with smooth hover scale and on-demand quadrant pill disclosure.
+  5. *Tile 2 (Spectral Equalizer) Visual Expansion:* Removed broken multi-line text footer (`Koyal Speech Isolation (300Hz- 3.4kHz)`). Expanded equalizer canvas to fill the full card height (290px). Added real-time floating frequency/dBFS HUD on canvas hover.
+  6. *Tile 3 (Packet Stream) Dynamic Telemetry:* Removed cluttered multi-line text footer. Expanded packet flow canvas to full height (290px). Replaced static badge with dynamic, color-coded status pill (`Live Stream • 0.0% Loss`, `Jitter • Xms`, `Packet Loss • X%`) updating on every WebSocket packet arrival.
+  7. *Live Incident Feed Badge Visibility:* Upgraded `#incident-header-count` (`6 Logged`) from muted 10px font to bold 12px font (`text-xs font-bold`) with high-contrast emerald badge styling (`bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30`).
+* **Why:** Operators and executives require clean, intuitive visual telemetry where graphics tell the story without broken text wrappers, hardcoded mock labels, or spatial misalignments.
+* **Rejected Alternative:** Leaving static text blocks in visual tiles, rendering canvas fonts over graph lines, and pushing metric deltas to the far right.
+* **When to Reconsider:** Never.
