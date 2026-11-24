@@ -18,9 +18,9 @@ from src.database import get_courtroom_interviews
 def test_ambient_noise_triggers_fan_question():
     """Verifies that ambient noise between 12-20 dB triggers ceiling fan interview question."""
     noisy_report = TelemetryReportRequest(
-        courtroom_id="UP-DC-LKO01",
-        state=StateCode.UP,
-        bench_name="Lucknow District Court Hall 01",
+        courtroom_id="PB-DC-LDH01",
+        state=StateCode.PB,
+        bench_name="Ludhiana District Court Hall 01",
         network=NetworkMetrics(latency_ms=45.0, jitter_ms=5.0, packet_loss_pct=0.1, ws_rtt_ms=50.0),
         hardware=HardwareMetrics(mic_sample_rate_hz=16000, snr_db=15.5, mic_device_name="PA Mic")
     )
@@ -62,9 +62,9 @@ def test_critical_failure_bypasses_interview():
 def test_fan_turned_off_remediation_upgrades_verdict():
     """Verifies that confirming ceiling fan turned off applies +6 dB SNR and clears the verdict."""
     borderline_report = TelemetryReportRequest(
-        courtroom_id="TN-DC-CHE04",
-        state=StateCode.TN,
-        bench_name="Chennai City Civil Court Hall 04",
+        courtroom_id="HR-DC-GGN04",
+        state=StateCode.HR,
+        bench_name="Gurugram District Court Hall 04",
         network=NetworkMetrics(latency_ms=45.0, jitter_ms=4.0, packet_loss_pct=0.1, ws_rtt_ms=50.0),
         hardware=HardwareMetrics(mic_sample_rate_hz=16000, snr_db=17.0, mic_device_name="Desk Mic")
     )

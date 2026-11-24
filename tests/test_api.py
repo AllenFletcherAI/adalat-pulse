@@ -76,7 +76,7 @@ async def test_fleet_status_overview(optimal_report: TelemetryReportRequest):
         assert data["total_active_courtrooms"] >= 1
         assert len(data["regions"]) == 11  # All 11 partner states represented
         state_codes = [r["state"] for r in data["regions"]]
-        for expected in ["KL", "KA", "AP", "MH", "DL", "TN", "UP", "WB", "GJ", "RJ", "MP"]:
+        for expected in ["AP", "BR", "DL", "HR", "KA", "KL", "MP", "OD", "PB", "RJ", "SK"]:
             assert expected in state_codes
 
 

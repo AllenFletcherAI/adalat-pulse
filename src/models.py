@@ -20,17 +20,17 @@ class Verdict(str, Enum):
 
 
 class StateCode(str, Enum):
-    KL = "KL"  # Kerala
-    KA = "KA"  # Karnataka
     AP = "AP"  # Andhra Pradesh
-    MH = "MH"  # Maharashtra
+    BR = "BR"  # Bihar
     DL = "DL"  # Delhi
-    TN = "TN"  # Tamil Nadu
-    UP = "UP"  # Uttar Pradesh
-    WB = "WB"  # West Bengal
-    GJ = "GJ"  # Gujarat
-    RJ = "RJ"  # Rajasthan
+    HR = "HR"  # Haryana
+    KA = "KA"  # Karnataka
+    KL = "KL"  # Kerala
     MP = "MP"  # Madhya Pradesh
+    OD = "OD"  # Odisha
+    PB = "PB"  # Punjab
+    RJ = "RJ"  # Rajasthan
+    SK = "SK"  # Sikkim
 
 
 class CourtroomTier(str, Enum):

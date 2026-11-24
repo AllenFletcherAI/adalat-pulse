@@ -41,19 +41,19 @@ from src.alerts import dispatch_critical_incident
 from src.airtable_sync import sync_courtroom_to_airtable, sync_all_active_courtrooms
 
 
-# Map 11 partner state codes to human-readable Indian state names
+# Map 11 verified Adalat AI partner state codes to human-readable Indian state names
 STATE_NAMES: Dict[str, str] = {
-    "KL": "Kerala",
-    "KA": "Karnataka",
     "AP": "Andhra Pradesh",
-    "MH": "Maharashtra",
+    "BR": "Bihar",
     "DL": "Delhi",
-    "TN": "Tamil Nadu",
-    "UP": "Uttar Pradesh",
-    "WB": "West Bengal",
-    "GJ": "Gujarat",
-    "RJ": "Rajasthan",
+    "HR": "Haryana",
+    "KA": "Karnataka",
+    "KL": "Kerala",
     "MP": "Madhya Pradesh",
+    "OD": "Odisha",
+    "PB": "Punjab",
+    "RJ": "Rajasthan",
+    "SK": "Sikkim",
 }
 
 

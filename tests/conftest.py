@@ -96,9 +96,9 @@ def critical_packet_loss_report() -> TelemetryReportRequest:
 def critical_audio_report() -> TelemetryReportRequest:
     """Returns a courtroom report with sub-16kHz sample rate and heavy background noise."""
     return TelemetryReportRequest(
-        courtroom_id="UP-DC-LKO05",
-        state=StateCode.UP,
-        bench_name="Lucknow District Court Hall 05",
+        courtroom_id="OD-DC-CTC02",
+        state=StateCode.OD,
+        bench_name="Cuttack District Court Hall 02",
         network=NetworkMetrics(
             latency_ms=80.0,
             jitter_ms=8.0,
