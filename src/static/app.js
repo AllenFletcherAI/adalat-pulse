@@ -2,215 +2,102 @@
 // ============================================================================
 // JURISDICTION LANGUAGE MODELS & REAL COURTROOM AUDIO PLAYBACK ENGINE
 // ============================================================================
+const ALL_PARTNER_STATES = ['AP', 'BR', 'DL', 'HR', 'KA', 'KL', 'MP', 'OD', 'PB', 'RJ', 'SK'];
+
 const JURISDICTION_LANGUAGE_MODELS = {
-    'DL': [
-        { id: 'hi-en-hybrid', name: 'Hindi-English Hybrid (Hinglish Legal)', badge: 'Koyal Indic 600M' },
+    'AP': [
+        { id: 'te-en-hybrid', name: 'Telugu-English Hybrid (District & Commercial)', badge: 'Koyal Indic 600M' },
+        { id: 'te-judicial', name: 'Telugu Judicial (Koyal-te 120M RO)', badge: 'District & Taluka' },
+        { id: 'en-highcourt', name: 'English High Court (Art. 348 Amaravati)', badge: 'Document Ready' }
+    ],
+    'BR': [
+        { id: 'hi-en-hybrid', name: 'Hindi-English Bilingual (Patna HC Art. 348(2))', badge: 'Koyal Indic 600M' },
         { id: 'hi-judicial', name: 'Hindi Judicial (Koyal-hi 120M RO)', badge: 'Devanagari RO' },
         { id: 'en-highcourt', name: 'English High Court (Koyal-en RO)', badge: 'Document Ready' }
+    ],
+    'DL': [
+        { id: 'en-highcourt', name: 'English High Court (Art. 348 New Delhi)', badge: 'Document Ready' },
+        { id: 'hi-en-hybrid', name: 'Hindi-English Hybrid (Delhi District Courts)', badge: 'Koyal Indic 600M' },
+        { id: 'hi-judicial', name: 'Hindi Judicial (Koyal-hi 120M RO)', badge: 'Devanagari RO' }
+    ],
+    'HR': [
+        { id: 'hi-en-hybrid', name: 'Hindi-English Hybrid (Haryana District Courts)', badge: 'Koyal Indic 600M' },
+        { id: 'hi-judicial', name: 'Hindi Judicial (Koyal-hi 120M RO)', badge: 'Devanagari RO' },
+        { id: 'en-highcourt', name: 'English High Court (Art. 348 Chandigarh)', badge: 'Document Ready' }
+    ],
+    'KA': [
+        { id: 'kn-en-hybrid', name: 'Kannada-English Hybrid (District & Sessions)', badge: 'Koyal Indic 600M' },
+        { id: 'kn-judicial', name: 'Kannada Judicial (Koyal-kn 120M RO)', badge: 'District & Taluka' },
+        { id: 'en-highcourt', name: 'English High Court (Art. 348 Bengaluru)', badge: 'Document Ready' }
+    ],
+    'KL': [
+        { id: 'ml-en-hybrid', name: 'Malayalam-English Hybrid (District & Taluka)', badge: 'Koyal Indic 600M' },
+        { id: 'ml-judicial', name: 'Malayalam Judicial (Koyal-ml 120M RO)', badge: 'State Mandate' },
+        { id: 'en-highcourt', name: 'English High Court (Art. 348 Ernakulam)', badge: 'Document Ready' }
+    ],
+    'MP': [
+        { id: 'hi-judicial', name: 'Hindi Judicial (Art. 348(2) Jabalpur HC)', badge: 'Devanagari RO' },
+        { id: 'hi-en-hybrid', name: 'Hindi-English Bilingual (Indore & Bhopal)', badge: 'Koyal Indic 600M' },
+        { id: 'en-highcourt', name: 'English High Court (Koyal-en RO)', badge: 'Document Ready' }
+    ],
+    'OD': [
+        { id: 'en-highcourt', name: 'English High Court & Commercial (Art. 348 Cuttack)', badge: 'Document Ready' },
+        { id: 'en-district-od', name: 'Indian English District Record (Odisha)', badge: 'Koyal-en RO' }
+    ],
+    'PB': [
+        { id: 'pa-en-hybrid', name: 'Punjabi-English Hybrid (Gurmukhi + Legal EN)', badge: 'Koyal Indic 600M' },
+        { id: 'pa-judicial', name: 'Punjabi Judicial (Gurmukhi District Courts)', badge: 'District & Taluka' },
+        { id: 'en-highcourt', name: 'English High Court (Art. 348 Chandigarh)', badge: 'Document Ready' }
     ],
     'RJ': [
         { id: 'hi-judicial', name: 'Hindi Judicial (Koyal-hi 120M RO)', badge: 'Devanagari RO' },
-        { id: 'hi-en-hybrid', name: 'Hindi-English Hybrid (Hinglish Legal)', badge: 'Koyal Indic 600M' },
+        { id: 'hi-en-hybrid', name: 'Hindi-English Bilingual (Art. 348(2) Rajasthan HC)', badge: 'Koyal Indic 600M' },
         { id: 'en-highcourt', name: 'English High Court (Koyal-en RO)', badge: 'Document Ready' }
     ],
-    'UP': [
-        { id: 'hi-judicial', name: 'Hindi Judicial (Koyal-hi 120M RO)', badge: 'Devanagari RO' },
-        { id: 'hi-en-hybrid', name: 'Hindi-English Hybrid (Hinglish Legal)', badge: 'Koyal Indic 600M' },
-        { id: 'en-highcourt', name: 'English High Court (Koyal-en RO)', badge: 'Document Ready' }
-    ],
-    'MP': [
-        { id: 'hi-judicial', name: 'Hindi Judicial (Koyal-hi 120M RO)', badge: 'Devanagari RO' },
-        { id: 'hi-en-hybrid', name: 'Hindi-English Hybrid (Hinglish Legal)', badge: 'Koyal Indic 600M' },
-        { id: 'en-highcourt', name: 'English High Court (Koyal-en RO)', badge: 'Document Ready' }
-    ],
-    'KL': [
-        { id: 'ml-judicial', name: 'Malayalam Judicial (Koyal-ml 120M RO)', badge: 'Official Mandate' },
-        { id: 'ml-en-hybrid', name: 'Malayalam-English Hybrid', badge: 'Koyal Indic 600M' },
-        { id: 'en-highcourt', name: 'English High Court (Koyal-en RO)', badge: 'Document Ready' }
-    ],
-    'KA': [
-        { id: 'kn-judicial', name: 'Kannada Judicial (Koyal-kn 120M RO)', badge: 'District & HC' },
-        { id: 'kn-en-hybrid', name: 'Kannada-English Hybrid', badge: 'Koyal Indic 600M' },
-        { id: 'en-highcourt', name: 'English High Court (Koyal-en RO)', badge: 'Document Ready' }
-    ],
-    'AP': [
-        { id: 'te-judicial', name: 'Telugu Judicial (Koyal-te 120M RO)', badge: 'Statewide Mandate' },
-        { id: 'te-en-hybrid', name: 'Telugu-English Hybrid', badge: 'Koyal Indic 600M' },
-        { id: 'en-highcourt', name: 'English High Court (Koyal-en RO)', badge: 'Document Ready' }
-    ],
-    'MH': [
-        { id: 'mr-judicial', name: 'Marathi Judicial (Koyal-mr RO)', badge: 'District & Sessions' },
-        { id: 'mr-en-hybrid', name: 'Marathi-English Hybrid', badge: 'Koyal Indic 600M' },
-        { id: 'en-highcourt', name: 'English High Court (Koyal-en RO)', badge: 'Document Ready' }
-    ],
-    'TN': [
-        { id: 'ta-judicial', name: 'Tamil Judicial (Koyal-ta RO)', badge: 'Madras HC & City' },
-        { id: 'ta-en-hybrid', name: 'Tamil-English Hybrid', badge: 'Koyal Indic 600M' },
-        { id: 'en-highcourt', name: 'English High Court (Koyal-en RO)', badge: 'Document Ready' }
-    ],
-    'WB': [
-        { id: 'bn-judicial', name: 'Bengali Judicial (Koyal-bn RO)', badge: 'Calcutta HC & District' },
-        { id: 'bn-en-hybrid', name: 'Bengali-English Hybrid', badge: 'Koyal Indic 600M' },
-        { id: 'en-highcourt', name: 'English High Court (Koyal-en RO)', badge: 'Document Ready' }
-    ],
-    'GJ': [
-        { id: 'gu-judicial', name: 'Gujarati Judicial (Koyal-gu RO)', badge: 'Gujarat HC & District' },
-        { id: 'gu-en-hybrid', name: 'Gujarati-English Hybrid', badge: 'Koyal Indic 600M' },
-        { id: 'en-highcourt', name: 'English High Court (Koyal-en RO)', badge: 'Document Ready' }
+    'SK': [
+        { id: 'ne-en-hybrid', name: 'Nepali-English Hybrid (Gangtok & Namchi DC)', badge: 'Koyal Indic 600M' },
+        { id: 'en-highcourt', name: 'English High Court (Art. 348 Gangtok HC)', badge: 'Document Ready' }
     ]
-};
-
-const COURTROOM_DIALOGUES = {
-    'DL': {
-        speaker: 'Delhi High Court (Bench 04)',
-        lines: [
-            "Item Number 4, High Court of Delhi, Bench 4.",
-            "Counsel, please state your submissions on the interim stay under Order 39.",
-            "May it please your lordship. Petitioner seeks ad-interim stay on impugned tender.",
-            "Under Section 439 and Rule 14, arbitration has already been initiated.",
-            "Notice returnable in three weeks. Interim protection granted until next date."
-        ]
-    },
-    'RJ': {
-        speaker: 'Jaipur District Court (Commercial Division)',
-        lines: [
-            "Commercial Suit 104, District Court Jaipur. Counsel, proceed with arguments.",
-            "Under Section 12A of the Commercial Courts Act, pre-institution mediation was exhausted.",
-            "Delivery invoices and inspection notes prove contractual breach.",
-            "Notice issued to defendant. Submissions closed for interim order."
-        ]
-    },
-    'KL': {
-        speaker: 'High Court of Kerala (Ernakulam)',
-        lines: [
-            "Writ Petition Civil Number 312 of 2026, High Court of Kerala at Ernakulam.",
-            "Government pleader, what is the stance of the department on the conversion fee?",
-            "Under Section 27A of the Wetland Act, the statutory conversion fee was determined.",
-            "Demand stayed pending consideration of the statutory revision. Post after three weeks."
-        ]
-    },
-    'KA': {
-        speaker: 'High Court of Karnataka (Bengaluru Bench)',
-        lines: [
-            "Regular First Appeal 840, High Court of Karnataka, Bengaluru.",
-            "Trial court erred in calculating compensation under Section 23 of Land Acquisition Act.",
-            "Comparable sale deeds of industrial plots were ignored.",
-            "Call for lower court records. Interim stay granted subject to deposit of fifty percent."
-        ]
-    },
-    'UP': {
-        speaker: 'Allahabad High Court (Prayagraj)',
-        lines: [
-            "Criminal Misc Bail Application 9200, High Court of Judicature at Allahabad.",
-            "Applicant has been in custody for eight months with no criminal antecedent.",
-            "Recovery memo has no independent witnesses. Parity claimed with co-accused.",
-            "Applicant is admitted to bail upon furnishing personal bond."
-        ]
-    },
-    'MH': {
-        speaker: 'Bombay High Court (Commercial Division)',
-        lines: [
-            "Commercial Arbitration Petition 55, High Court of Judicature at Bombay.",
-            "Section 9 of the Arbitration and Conciliation Act is pressed.",
-            "Respondent is attempting to alienate maritime assets outside jurisdiction.",
-            "Ad-interim injunction granted in terms of prayer clause B."
-        ]
-    },
-    'AP': {
-        speaker: 'High Court of Andhra Pradesh (Amaravati)',
-        lines: [
-            "Civil Revision Petition 1420, High Court of Andhra Pradesh at Amaravati.",
-            "Subordinate Judge dismissed amendment under Order 6 Rule 17 without due diligence test.",
-            "Notice before admission. Status quo shall be maintained until further orders."
-        ]
-    },
-    'TN': {
-        speaker: 'Madras High Court (Commercial Division)',
-        lines: [
-            "Original Side Appeal 72 of 2026, High Court of Judicature at Madras.",
-            "Under Section 29 of the Trade Marks Act, mark is deceptively identical.",
-            "Balance of convenience is in favour of applicant. Ex-parte interim injunction granted."
-        ]
-    },
-    'WB': {
-        speaker: 'Calcutta High Court (Constitutional Bench)',
-        lines: [
-            "Constitutional Writ Jurisdiction 4100, High Court at Calcutta.",
-            "Writ in nature of mandamus challenging arbitrary licence cancellation.",
-            "Let affidavit-in-opposition be affirmed within ten days. Coercive action stayed."
-        ]
-    },
-    'GJ': {
-        speaker: 'Gujarat High Court (Ahmedabad)',
-        lines: [
-            "Special Civil Application 5800, High Court of Gujarat at Ahmedabad.",
-            "Deputy Collector took registered deed in suo motu revision after twelve years.",
-            "Rule returnable on March 15. Interim relief granted staying revenue order."
-        ]
-    },
-    'MP': {
-        speaker: 'Madhya Pradesh High Court (Jabalpur)',
-        lines: [
-            "Criminal Appeal 1250, High Court of Madhya Pradesh, Jabalpur.",
-            "Submissions on suspension of sentence under Section 389.",
-            "Substantive jail sentence suspended pending final disposal on bail bonds."
-        ]
-    }
 };
 
 let currentPlayingBench = null;
 let currentPlayingState = null;
-let transcriptCycleInterval = null;
+let currentPlayingSample = null;
+let activeAudioMeta = null;
+let courtAudioManifest = {};
+let teleprompterAnimFrame = null;
 let audioMediaElementSource = null;
 
-function updateLanguageModelsForState(stateCode) {
+function isCourtAudioActivelyPlaying() {
+    const player = document.getElementById('courtroom-audio-player');
+    return !!(player && currentPlayingBench && !player.paused && !player.ended);
+}
+
+function updateLanguageModelsForState(stateCode, benchId = '') {
     const select = document.getElementById('select-koyal-language');
     if (!select) return;
-    const models = JURISDICTION_LANGUAGE_MODELS[stateCode] || JURISDICTION_LANGUAGE_MODELS['DL'];
-    select.innerHTML = models.map((m, idx) => `
-        <option value="${m.id}" ${idx === 0 ? 'selected' : ''}>${m.name}</option>
-    `).join('');
+    const models = stateCode ? JURISDICTION_LANGUAGE_MODELS[stateCode] : null;
+    if (!models || models.length === 0) {
+        select.innerHTML = '<option value="" disabled selected>Select Language Model...</option>';
+        select.value = '';
+        return;
+    }
+
+    const art348EnglishHcStates = new Set(['AP', 'DL', 'HR', 'KA', 'KL', 'OD', 'PB', 'SK']);
+    let preferredId = models[0].id;
+    if (benchId && benchId.includes('-HC-') && art348EnglishHcStates.has(stateCode)) {
+        const hcModel = models.find(m => m.id === 'en-highcourt');
+        if (hcModel) preferredId = hcModel.id;
+    } else if (benchId && !benchId.includes('-HC-') && stateCode === 'DL') {
+        const dcModel = models.find(m => m.id === 'hi-en-hybrid');
+        if (dcModel) preferredId = dcModel.id;
+    }
+
+    select.innerHTML =
+        '<option value="" disabled>Select Language Model...</option>' +
+        models.map(m => `<option value="${m.id}" ${m.id === preferredId ? 'selected' : ''}>${m.name}</option>`).join('');
+    select.value = preferredId;
 }
-
-function stopCourtroomAudio() {
-    const player = document.getElementById('courtroom-audio-player');
-    if (player) {
-        player.pause();
-        player.currentTime = 0;
-    }
-    if (transcriptCycleInterval) {
-        clearInterval(transcriptCycleInterval);
-        transcriptCycleInterval = null;
-    }
-    currentPlayingBench = null;
-    currentPlayingState = null;
-
-    const mainBtn = document.getElementById('btn-play-courtroom-audio');
-    const mainLabel = document.getElementById('label-play-court');
-    const mainIcon = document.getElementById('icon-play-court');
-    if (mainBtn && mainLabel && mainIcon) {
-        mainBtn.classList.remove('bg-amber-600', 'border-amber-500', 'animate-pulse');
-        mainBtn.classList.add('bg-slate-800', 'dark:bg-slate-700', 'border-slate-600');
-        mainLabel.textContent = "Play Court Audio";
-        mainIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
-    }
-
-    document.querySelectorAll('.btn-sub-play').forEach(btn => {
-        btn.classList.remove('is-playing', 'bg-amber-600', 'border-amber-500', 'animate-pulse');
-        btn.classList.add('bg-slate-700', 'border-slate-600');
-        const span = btn.querySelector('span');
-        if (span) span.textContent = 'Play';
-        const svg = btn.querySelector('svg');
-        if (svg) svg.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
-    });
-
-    const transcriptBar = document.getElementById('courtroom-live-transcript-bar');
-    if (transcriptBar) transcriptBar.classList.add('hidden');
-}
-
-let courtAudioManifest = {};
-let currentPlayingSample = null;
-let teleprompterAnimFrame = null;
 
 async function loadCourtAudioManifest() {
     try {
@@ -224,64 +111,157 @@ async function loadCourtAudioManifest() {
     }
 }
 
-function startSynchronizedTeleprompter(words, language, benchId) {
+function getCourtAudioSamplesForBench(benchId, stateCode) {
+    const exact = Object.values(courtAudioManifest).filter(s => s.bench_id === benchId);
+    if (exact.length > 0) return exact.sort((a, b) => a.sample.localeCompare(b.sample));
+    const byState = Object.values(courtAudioManifest).filter(s => s.state === stateCode);
+    if (byState.length > 0) return byState.slice(0, 2);
+    return [{ sample: 'P1', id: `${benchId}_P1`, language: 'Authentic Judicial Audio', court: benchId }];
+}
+
+function updateMainAudioButtonUI(mode) {
+    const mainBtn = document.getElementById('btn-play-courtroom-audio');
+    const mainLabel = document.getElementById('label-play-court');
+    const mainIcon = document.getElementById('icon-play-court');
+    if (!mainBtn || !mainLabel || !mainIcon) return;
+
+    if (mode === 'playing') {
+        mainBtn.classList.remove('bg-slate-800', 'dark:bg-slate-700', 'border-slate-600', 'bg-sky-700', 'border-sky-500');
+        mainBtn.classList.add('bg-amber-600', 'border-amber-500');
+        mainLabel.textContent = "Pause Audio";
+        mainIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+    } else if (mode === 'paused') {
+        mainBtn.classList.remove('bg-slate-800', 'dark:bg-slate-700', 'border-slate-600', 'bg-amber-600', 'border-amber-500');
+        mainBtn.classList.add('bg-sky-700', 'border-sky-500');
+        mainLabel.textContent = "Resume Audio";
+        mainIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+    } else {
+        mainBtn.classList.remove('bg-amber-600', 'border-amber-500', 'bg-sky-700', 'border-sky-500');
+        mainBtn.classList.add('bg-slate-800', 'dark:bg-slate-700', 'border-slate-600');
+        mainLabel.textContent = "Play Court Audio";
+        mainIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+    }
+}
+
+function renderDualTeleprompterTrack(trackEl, wordList, curTime) {
+    if (!trackEl) return;
+    if (!wordList || wordList.length === 0) {
+        trackEl.innerHTML = '<span class="text-xs text-[var(--text-muted)]">No transcript timed words</span>';
+        return;
+    }
+
+    let activeIdx = -1;
+    for (let i = 0; i < wordList.length; i++) {
+        if (curTime >= wordList[i].start && curTime <= wordList[i].end) {
+            activeIdx = i;
+            break;
+        } else if (curTime > wordList[i].end) {
+            activeIdx = i;
+        }
+    }
+
+    const startIdx = Math.max(0, activeIdx - 2);
+    const endIdx = Math.min(wordList.length, Math.max(activeIdx + 6, 5));
+
+    let html = '';
+    for (let i = startIdx; i < endIdx; i++) {
+        const w = wordList[i];
+        if (i === activeIdx) {
+            html += `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/40">${w.word}</span>`;
+        } else if (i < activeIdx) {
+            html += `<span class="text-[var(--text-muted)] opacity-65">${w.word}</span>`;
+        } else {
+            html += `<span class="text-[var(--text-primary)]">${w.word}</span>`;
+        }
+    }
+    trackEl.innerHTML = html;
+}
+
+function startSynchronizedTeleprompter(entry, benchId) {
+    const standbyBar = document.getElementById('courtroom-live-transcript-standby');
     const transcriptBar = document.getElementById('courtroom-live-transcript-bar');
     const speakerEl = document.getElementById('transcript-speaker');
-    const trackEl = document.getElementById('teleprompter-track');
+    const pulseDot = document.getElementById('transcript-pulse-dot');
+    const nativeLabel = document.getElementById('transcript-native-label');
+    const englishLabel = document.getElementById('transcript-english-label');
+    const trackNative = document.getElementById('teleprompter-track');
+    const trackEnglish = document.getElementById('teleprompter-track-en');
     const player = document.getElementById('courtroom-audio-player');
 
     if (teleprompterAnimFrame) {
         cancelAnimationFrame(teleprompterAnimFrame);
         teleprompterAnimFrame = null;
     }
+    if (!transcriptBar || !trackNative || !player) return;
 
-    if (!transcriptBar || !trackEl || !player) return;
-
+    if (standbyBar) standbyBar.classList.add('hidden');
     transcriptBar.classList.remove('hidden');
-    if (speakerEl) speakerEl.textContent = `${language || 'SPEECH'}:`;
 
-    const wordList = (words && words.length > 0) ? words : [
-        { word: benchId, start: 0.0, end: 1.0 },
-        { word: "Proceeding", start: 1.0, end: 2.0 },
-        { word: "Active", start: 2.0, end: 3.0 }
-    ];
-
-    function updateTeleprompter() {
-        if (!player || player.paused || player.ended) return;
-
-        const curTime = player.currentTime;
-        let activeIdx = -1;
-
-        for (let i = 0; i < wordList.length; i++) {
-            if (curTime >= wordList[i].start && curTime <= wordList[i].end) {
-                activeIdx = i;
-                break;
-            } else if (curTime > wordList[i].end) {
-                activeIdx = i;
-            }
-        }
-
-        // Sliding window: up to 3 past words, active word, and up to 6 upcoming words
-        const startIdx = Math.max(0, activeIdx - 3);
-        const endIdx = Math.min(wordList.length, activeIdx + 7);
-
-        let html = '';
-        for (let i = startIdx; i < endIdx; i++) {
-            const w = wordList[i];
-            if (i === activeIdx) {
-                html += `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/40 shadow-sm">${w.word}</span>`;
-            } else if (i < activeIdx) {
-                html += `<span class="text-[var(--text-muted)] opacity-60">${w.word}</span>`;
-            } else {
-                html += `<span class="text-[var(--text-primary)]">${w.word}</span>`;
-            }
-        }
-        trackEl.innerHTML = html;
-
-        teleprompterAnimFrame = requestAnimationFrame(updateTeleprompter);
+    const isDegraded = !!(entry && entry.is_degraded);
+    if (speakerEl) {
+        speakerEl.textContent = isDegraded ? `${entry.sample || 'P1'} NOISE/DROP` : `${entry.sample || 'P1'} ACTIVE`;
+        speakerEl.className = isDegraded
+            ? 'font-bold text-xs uppercase text-rose-600 dark:text-rose-400 px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 flex-none'
+            : 'font-bold text-xs uppercase text-emerald-600 dark:text-emerald-400 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 flex-none';
+    }
+    if (pulseDot) {
+        pulseDot.className = isDegraded
+            ? 'inline-block w-2 h-2 rounded-full bg-rose-500 animate-ping flex-none'
+            : 'inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping flex-none';
     }
 
-    teleprompterAnimFrame = requestAnimationFrame(updateTeleprompter);
+    const langName = (entry && entry.language) ? entry.language : 'Courtroom Speech';
+    if (nativeLabel) nativeLabel.textContent = `${benchId} • ${langName}`;
+    if (englishLabel) englishLabel.textContent = 'English Record (Synchronized)';
+
+    const nativeWords = (entry && entry.words && entry.words.length > 0)
+        ? entry.words
+        : [{ word: benchId, start: 0.0, end: 1.5 }];
+    const englishWords = (entry && entry.english_words && entry.english_words.length > 0)
+        ? entry.english_words
+        : nativeWords;
+
+    function tickTeleprompter() {
+        if (!player || player.ended) return;
+        const curTime = player.currentTime || 0;
+        renderDualTeleprompterTrack(trackNative, nativeWords, curTime);
+        renderDualTeleprompterTrack(trackEnglish, englishWords, curTime);
+        if (!player.paused) {
+            teleprompterAnimFrame = requestAnimationFrame(tickTeleprompter);
+        }
+    }
+
+    tickTeleprompter();
+}
+
+function pauseCourtroomAudio() {
+    const player = document.getElementById('courtroom-audio-player');
+    if (!player || player.paused || !currentPlayingBench) return;
+
+    player.pause();
+    if (teleprompterAnimFrame) {
+        cancelAnimationFrame(teleprompterAnimFrame);
+        teleprompterAnimFrame = null;
+    }
+
+    if (activeAudioMeta) {
+        const t = player.currentTime || 0;
+        renderDualTeleprompterTrack(document.getElementById('teleprompter-track'), activeAudioMeta.words || [], t);
+        renderDualTeleprompterTrack(document.getElementById('teleprompter-track-en'), activeAudioMeta.english_words || [], t);
+    }
+
+    const speakerEl = document.getElementById('transcript-speaker');
+    const pulseDot = document.getElementById('transcript-pulse-dot');
+    if (speakerEl) {
+        speakerEl.textContent = `PAUSED ${(player.currentTime || 0).toFixed(1)}s`;
+        speakerEl.className = 'font-bold text-xs uppercase text-sky-600 dark:text-sky-400 px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 flex-none';
+    }
+    if (pulseDot) pulseDot.className = 'inline-block w-2 h-2 rounded-full bg-sky-500 flex-none';
+
+    updateMainAudioButtonUI('paused');
+    if (!isMicActive) {
+        drawStandbyAudioVisualizers(`Paused (${(player.currentTime || 0).toFixed(1)}s)`);
+    }
 }
 
 function stopCourtroomAudio() {
@@ -295,47 +275,51 @@ function stopCourtroomAudio() {
         teleprompterAnimFrame = null;
     }
 
+    const standbyBar = document.getElementById('courtroom-live-transcript-standby');
     const transcriptBar = document.getElementById('courtroom-live-transcript-bar');
     if (transcriptBar) transcriptBar.classList.add('hidden');
+    if (standbyBar) standbyBar.classList.remove('hidden');
 
     currentPlayingBench = null;
+    currentPlayingState = null;
     currentPlayingSample = null;
+    activeAudioMeta = null;
 
-    const mainBtn = document.getElementById('btn-play-courtroom-audio');
-    const mainLabel = document.getElementById('label-play-court');
-    const mainIcon = document.getElementById('icon-play-court');
-    if (mainBtn && mainLabel && mainIcon) {
-        mainBtn.classList.add('bg-slate-800', 'dark:bg-slate-700', 'border-slate-600');
-        mainBtn.classList.remove('bg-amber-600', 'border-amber-500', 'animate-pulse');
-        mainLabel.textContent = "Play Court Audio";
-        mainIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
-    }
+    updateMainAudioButtonUI('stopped');
 
     document.querySelectorAll('.btn-sample-bubble').forEach(btn => {
-        btn.classList.remove('is-playing', 'bg-amber-600', 'border-amber-500', 'animate-pulse');
+        btn.classList.remove('is-playing', 'bg-amber-600', 'bg-emerald-600', 'text-white', 'border-amber-500', 'border-emerald-400');
         btn.classList.add('bg-slate-800');
     });
 
-    document.querySelectorAll('.btn-sub-play').forEach(btn => {
-        btn.classList.remove('is-playing', 'bg-amber-600', 'border-amber-500', 'animate-pulse');
-        btn.classList.add('bg-slate-700');
-        const span = btn.querySelector('span');
-        if (span) span.textContent = 'Play';
-        const svg = btn.querySelector('svg');
-        if (svg) svg.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
-    });
+    if (!isMicActive) {
+        drawStandbyAudioVisualizers();
+    }
 }
 
 async function playCourtroomAudio(stateCode, benchId, benchName, sampleKey = null) {
-    if (currentPlayingBench === benchId && (!sampleKey || currentPlayingSample === sampleKey)) {
-        stopCourtroomAudio();
+    const player = document.getElementById('courtroom-audio-player');
+    if (!player) return;
+
+    const requestedSample = sampleKey || `${benchId}_P1`;
+
+    // Clicking active control for same bench/sample toggles Pause <-> Resume without losing timestamp
+    if (currentPlayingBench === benchId && currentPlayingSample === requestedSample && !player.ended && player.src) {
+        if (!player.paused) {
+            pauseCourtroomAudio();
+            return;
+        }
+        if (audioContext && audioContext.state === 'suspended') {
+            try { await audioContext.resume(); } catch (e) {}
+        }
+        try { await player.play(); } catch (e) {}
+        updateMainAudioButtonUI('playing');
+        if (activeAudioMeta) startSynchronizedTeleprompter(activeAudioMeta, benchId);
+        drawRealTimeAudioVisualizers();
         return;
     }
 
     stopCourtroomAudio();
-
-    const player = document.getElementById('courtroom-audio-player');
-    if (!player) return;
 
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!audioContext) {
@@ -348,7 +332,6 @@ async function playCourtroomAudio(stateCode, benchId, benchName, sampleKey = nul
         analyser = audioContext.createAnalyser();
         analyser.fftSize = 64;
     }
-
     if (!audioMediaElementSource) {
         try {
             audioMediaElementSource = audioContext.createMediaElementSource(player);
@@ -359,32 +342,28 @@ async function playCourtroomAudio(stateCode, benchId, benchName, sampleKey = nul
         }
     }
 
-    // Resolve target manifest entry
-    let targetEntry = null;
-    if (sampleKey && courtAudioManifest[sampleKey]) {
-        targetEntry = courtAudioManifest[sampleKey];
-    } else {
-        // Find best match for state
-        const stateSamples = Object.values(courtAudioManifest).filter(s => s.state === stateCode);
-        if (stateSamples.length > 0) {
-            targetEntry = stateSamples[0];
-        } else if (courtAudioManifest[`${stateCode}_P1`]) {
-            targetEntry = courtAudioManifest[`${stateCode}_P1`];
-        } else {
-            targetEntry = courtAudioManifest['DL_P1'] || {
-                audio_file: `/static/audio/court_${stateCode}.mp3`,
-                language: 'Judicial Audio',
-                words: []
-            };
-        }
+    let targetEntry = courtAudioManifest[requestedSample];
+    if (!targetEntry) {
+        const perBench = getCourtAudioSamplesForBench(benchId, stateCode);
+        targetEntry = perBench[0] || {
+            id: requestedSample,
+            bench_id: benchId,
+            state: stateCode,
+            sample: 'P1',
+            language: 'Judicial Audio',
+            court: benchName || benchId,
+            audio_file: `/static/audio/${benchId.toLowerCase()}_p1.mp3`,
+            words: [],
+            english_words: []
+        };
     }
 
     currentPlayingBench = benchId;
     currentPlayingState = stateCode;
-    currentPlayingSample = sampleKey || targetEntry.id || 'P1';
+    currentPlayingSample = targetEntry.id || requestedSample;
+    activeAudioMeta = targetEntry;
 
     player.src = targetEntry.audio_file;
-    player.crossOrigin = "anonymous";
     try {
         const p = player.play();
         if (p && typeof p.catch === 'function') {
@@ -394,30 +373,40 @@ async function playCourtroomAudio(stateCode, benchId, benchName, sampleKey = nul
         console.warn("Audio play catch:", err);
     }
 
-    drawRealTimeAudioVisualizers();
+    updateMainAudioButtonUI('playing');
 
-    const mainBtn = document.getElementById('btn-play-courtroom-audio');
-    const mainLabel = document.getElementById('label-play-court');
-    const mainIcon = document.getElementById('icon-play-court');
-    if (mainBtn && mainLabel && mainIcon) {
-        mainBtn.classList.remove('bg-slate-800', 'dark:bg-slate-700', 'border-slate-600');
-        mainBtn.classList.add('bg-amber-600', 'border-amber-500', 'animate-pulse');
-        mainLabel.textContent = "Pause Audio";
-        mainIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
-    }
-
-    // Highlight the specific sample bubble
     const activeBubble = document.querySelector(`.btn-sample-bubble[data-bench="${benchId}"][data-sample-id="${currentPlayingSample}"]`);
     if (activeBubble) {
         activeBubble.classList.remove('bg-slate-800');
-        activeBubble.classList.add('is-playing', 'bg-emerald-600', 'text-white', 'border-emerald-400', 'animate-pulse');
+        activeBubble.classList.add('is-playing', 'bg-emerald-600', 'text-white', 'border-emerald-400');
     }
 
-    startSynchronizedTeleprompter(targetEntry.words, targetEntry.language, benchId);
+    startSynchronizedTeleprompter(targetEntry, benchId);
+    drawRealTimeAudioVisualizers();
 
     player.onended = () => {
         stopCourtroomAudio();
     };
+}
+
+function describeDonutArcPath(cx, cy, rOuter, rInner, startDeg, endDeg) {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const x1 = cx + rOuter * Math.cos(toRad(startDeg));
+    const y1 = cy + rOuter * Math.sin(toRad(startDeg));
+    const x2 = cx + rOuter * Math.cos(toRad(endDeg));
+    const y2 = cy + rOuter * Math.sin(toRad(endDeg));
+    const x3 = cx + rInner * Math.cos(toRad(endDeg));
+    const y3 = cy + rInner * Math.sin(toRad(endDeg));
+    const x4 = cx + rInner * Math.cos(toRad(startDeg));
+    const y4 = cy + rInner * Math.sin(toRad(startDeg));
+    const largeArc = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+    return [
+        `M ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+        `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
+        `L ${x3.toFixed(2)} ${y3.toFixed(2)}`,
+        `A ${rInner} ${rInner} 0 ${largeArc} 0 ${x4.toFixed(2)} ${y4.toFixed(2)}`,
+        'Z'
+    ].join(' ');
 }
 
 function initTile1QuadrantMorphing() {
@@ -428,102 +417,144 @@ function initTile1QuadrantMorphing() {
     const hoverVal = document.getElementById('quadrant-hover-val');
     const hoverTarget = document.getElementById('quadrant-hover-target');
     const hoverPill = document.getElementById('quadrant-hover-pill');
-    const restFooter = document.getElementById('donut-rest-footer');
+    const hoverHint = document.getElementById('donut-hover-hint');
+    const bgTrack = document.getElementById('pie-bg-track');
 
     const sliceSnr = document.getElementById('pie-slice-snr');
     const sliceLat = document.getElementById('pie-slice-latency');
-    const sliceLoss = document.getElementById('pie-slice-loss');
     const sliceJit = document.getElementById('pie-slice-jitter');
-
+    const sliceLoss = document.getElementById('pie-slice-loss');
     if (!stage || !sliceSnr) return;
 
-    // Strict non-blocking Corner Melt and Arc Reorganization
-    // Q1 (SNR): Top-Left
-    // Q2 (Latency): Top-Right
-    // Q3 (Loss): Bottom-Left
-    // Q4 (Jitter): Bottom-Right
-    const MORPH_TRANSFORMS = {
-        'snr': {
-            name: 'Audio SNR Floor',
-            target: '> 18.0 dB Min',
-            valId: 'val-gate-snr',
-            pillId: 'pill-gate-snr',
-            activeTransform: 'translate(-16px, -16px) scale(1.15)',
-            inactiveTransforms: {
-                'latency': 'translate(8px, -4px) scale(0.96)',
-                'jitter': 'translate(12px, 12px) scale(0.96)',
-                'loss': 'translate(-4px, 8px) scale(0.96)'
-            }
-        },
-        'latency': {
-            name: 'Uplink Latency',
-            target: '< 120 ms Max',
-            valId: 'val-gate-latency',
-            pillId: 'pill-gate-latency',
-            activeTransform: 'translate(16px, -16px) scale(1.15)',
-            inactiveTransforms: {
-                'snr': 'translate(-8px, -4px) scale(0.96)',
-                'loss': 'translate(-12px, 12px) scale(0.96)',
-                'jitter': 'translate(4px, 8px) scale(0.96)'
-            }
-        },
-        'loss': {
-            name: 'Packet Loss',
-            target: '< 1.0% Max',
-            valId: 'val-gate-loss',
-            pillId: 'pill-gate-loss',
-            activeTransform: 'translate(-16px, 16px) scale(1.15)',
-            inactiveTransforms: {
-                'snr': 'translate(-4px, -8px) scale(0.96)',
-                'latency': 'translate(12px, -12px) scale(0.96)',
-                'jitter': 'translate(8px, 4px) scale(0.96)'
-            }
-        },
-        'jitter': {
-            name: 'Jitter Buffer',
-            target: '< 20.0 ms Max',
-            valId: 'val-gate-jitter',
-            pillId: 'pill-gate-jitter',
-            activeTransform: 'translate(16px, 16px) scale(1.15)',
-            inactiveTransforms: {
-                'latency': 'translate(4px, -8px) scale(0.96)',
-                'snr': 'translate(-12px, -12px) scale(0.96)',
-                'loss': 'translate(-8px, 4px) scale(0.96)'
+    const CX = 120;
+    const CY = 78;
+    const R_IN = 46;
+    const R_OUT = 66;
+
+    // Order clockwise in SVG screen angles:
+    // Top-Left (snr: 225°), Top-Right (latency: 315°), Bottom-Right (jitter: 45°), Bottom-Left (loss: 135°)
+    const QUADRANTS = {
+        snr:     { angle: 225, ux: -0.7071, uy: -0.7071, name: 'Audio SNR Floor', target: '> 18 dB Min',   valId: 'val-gate-snr',     pillId: 'pill-gate-snr' },
+        latency: { angle: 315, ux:  0.7071, uy: -0.7071, name: 'Uplink Latency',  target: '< 120 ms Max',  valId: 'val-gate-latency', pillId: 'pill-gate-latency' },
+        jitter:  { angle:  45, ux:  0.7071, uy:  0.7071, name: 'Jitter Buffer',   target: '< 15 ms Max',   valId: 'val-gate-jitter',  pillId: 'pill-gate-jitter' },
+        loss:    { angle: 135, ux: -0.7071, uy:  0.7071, name: 'Packet Loss',     target: '< 1.0% Max',    valId: 'val-gate-loss',    pillId: 'pill-gate-loss' }
+    };
+    const ORDER = ['snr', 'latency', 'jitter', 'loss'];
+    const sliceElements = { snr: sliceSnr, latency: sliceLat, jitter: sliceJit, loss: sliceLoss };
+
+    function computeStateForFocus(focusKey) {
+        const out = {};
+        if (!focusKey) {
+            ORDER.forEach(k => {
+                const a = QUADRANTS[k].angle;
+                out[k] = { cx: CX, cy: CY, rIn: R_IN, rOut: R_OUT, start: a - 43, end: a + 43, opacity: 0.92 };
+            });
+            return out;
+        }
+        const f = QUADRANTS[focusKey];
+        // Pull hovered quadrant toward its corner well clear of center readout
+        out[focusKey] = {
+            cx: CX + f.ux * 34,
+            cy: CY + f.uy * 16,
+            rIn: 48,
+            rOut: 70,
+            start: f.angle - 38,
+            end: f.angle + 38,
+            opacity: 1.0
+        };
+
+        // Other 3 quadrants merge smoothly into ONE uniform, symmetrical 270-degree 3-segment arc opposite focus corner
+        const focusIdx = ORDER.indexOf(focusKey);
+        const othersClockwise = [
+            ORDER[(focusIdx + 1) % 4],
+            ORDER[(focusIdx + 2) % 4],
+            ORDER[(focusIdx + 3) % 4]
+        ];
+        const oppCx = CX - f.ux * 8;
+        const oppCy = CY - f.uy * 5;
+        const arcCenter = f.angle + 180;
+        const centers = [arcCenter - 88, arcCenter, arcCenter + 88];
+        othersClockwise.forEach((k, i) => {
+            // Keep angle unwrapped closest to rest angle so tween never spins backwards
+            const restA = QUADRANTS[k].angle;
+            let cA = centers[i];
+            while (cA - restA > 180) cA -= 360;
+            while (cA - restA < -180) cA += 360;
+            out[k] = {
+                cx: oppCx,
+                cy: oppCy,
+                rIn: 46,
+                rOut: 64,
+                start: cA - 42,
+                end: cA + 42,
+                opacity: 0.85
+            };
+        });
+        return out;
+    }
+
+    let currentGeom = computeStateForFocus(null);
+    let animFrame = null;
+
+    function applyGeometry(geomMap) {
+        ORDER.forEach(k => {
+            const el = sliceElements[k];
+            const g = geomMap[k];
+            if (!el || !g) return;
+            el.setAttribute('d', describeDonutArcPath(g.cx, g.cy, g.rOut, g.rIn, g.start, g.end));
+            el.style.transform = '';
+            el.style.opacity = String(g.opacity);
+        });
+    }
+
+    function tweenToFocus(focusKey) {
+        if (animFrame) cancelAnimationFrame(animFrame);
+        const from = JSON.parse(JSON.stringify(currentGeom));
+        const to = computeStateForFocus(focusKey);
+        const startTs = performance.now();
+        const duration = 200;
+
+        function step(now) {
+            const rawT = Math.min(1, (now - startTs) / duration);
+            const t = 1 - Math.pow(1 - rawT, 3);
+            ORDER.forEach(k => {
+                const a = from[k];
+                const b = to[k];
+                currentGeom[k] = {
+                    cx: a.cx + (b.cx - a.cx) * t,
+                    cy: a.cy + (b.cy - a.cy) * t,
+                    rIn: a.rIn + (b.rIn - a.rIn) * t,
+                    rOut: a.rOut + (b.rOut - a.rOut) * t,
+                    start: a.start + (b.start - a.start) * t,
+                    end: a.end + (b.end - a.end) * t,
+                    opacity: a.opacity + (b.opacity - a.opacity) * t
+                };
+            });
+            applyGeometry(currentGeom);
+            if (rawT < 1) {
+                animFrame = requestAnimationFrame(step);
+            } else {
+                animFrame = null;
             }
         }
-    };
-
-    const sliceElements = {
-        'snr': sliceSnr,
-        'latency': sliceLat,
-        'loss': sliceLoss,
-        'jitter': sliceJit
-    };
+        animFrame = requestAnimationFrame(step);
+    }
 
     function activateQuadrant(key) {
-        const config = MORPH_TRANSFORMS[key];
+        const config = QUADRANTS[key];
         if (!config) return;
+        activePieHoverGate = key;
 
-        // 1. Melt active quadrant into its corner
-        if (sliceElements[key]) {
-            sliceElements[key].style.transform = config.activeTransform;
-            sliceElements[key].style.opacity = '1.0';
-            sliceElements[key].style.filter = 'drop-shadow(0 4px 8px rgba(16, 185, 129, 0.4))';
-        }
+        if (bgTrack) bgTrack.style.opacity = '0.08';
+        tweenToFocus(key);
 
-        // 2. Reorganize other 3 quadrants into a continuous perimeter arc
-        Object.entries(config.inactiveTransforms).forEach(([inactKey, tForm]) => {
-            const el = sliceElements[inactKey];
-            if (el) {
-                el.style.transform = tForm;
-                el.style.opacity = '0.75';
-                el.style.filter = 'none';
-            }
+        Object.entries(sliceElements).forEach(([k, el]) => {
+            if (!el) return;
+            el.style.filter = k === key ? 'drop-shadow(0 4px 10px rgba(16, 185, 129, 0.38))' : 'none';
         });
 
-        // 3. Populate center focus without blocking card overlay
         const currentVal = document.getElementById(config.valId)?.textContent || '--';
-        const currentPill = document.getElementById(config.pillId)?.textContent || 'PASS';
+        const currentPill = document.getElementById(config.pillId)?.textContent || 'STANDBY';
 
         if (hoverTitle) hoverTitle.textContent = config.name;
         if (hoverVal) hoverVal.textContent = currentVal;
@@ -531,51 +562,53 @@ function initTile1QuadrantMorphing() {
         if (hoverPill) {
             hoverPill.textContent = currentPill;
             if (currentPill.includes('PASS') || currentPill.includes('CLEARED') || currentPill.includes('OPTIMAL')) {
-                hoverPill.className = 'text-[8px] font-mono font-bold px-1 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
-                if (hoverVal) hoverVal.className = 'text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 leading-tight';
+                hoverPill.className = 'text-xs font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
+                if (hoverVal) hoverVal.className = 'text-base font-bold font-mono text-emerald-600 dark:text-emerald-400 leading-tight my-0.5';
             } else if (currentPill.includes('CRITICAL') || currentPill.includes('FAIL') || currentPill.includes('BREACH')) {
-                hoverPill.className = 'text-[8px] font-mono font-bold px-1 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20';
-                if (hoverVal) hoverVal.className = 'text-sm font-bold font-mono text-rose-600 dark:text-rose-400 leading-tight';
+                hoverPill.className = 'text-xs font-mono font-bold px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20';
+                if (hoverVal) hoverVal.className = 'text-base font-bold font-mono text-rose-600 dark:text-rose-400 leading-tight my-0.5';
             } else {
-                hoverPill.className = 'text-[8px] font-mono font-bold px-1 rounded bg-slate-500/15 text-slate-500 border border-slate-500/20';
-                if (hoverVal) hoverVal.className = 'text-sm font-bold font-mono text-[var(--text-primary)] leading-tight';
+                hoverPill.className = 'text-xs font-mono font-bold px-1.5 py-0.2 rounded bg-slate-500/15 text-[var(--text-secondary)] border border-[var(--border-alpha)]';
+                if (hoverVal) hoverVal.className = 'text-base font-bold font-mono text-[var(--text-primary)] leading-tight my-0.5';
             }
         }
 
-        if (centerRest) centerRest.classList.add('opacity-0');
+        // Strict rest readout hiding so --% never peeks behind hovered readout
+        if (centerRest) {
+            centerRest.classList.add('opacity-0', 'hidden');
+        }
         if (centerHover) {
-            centerHover.classList.remove('opacity-0');
+            centerHover.classList.remove('hidden', 'opacity-0');
             centerHover.classList.add('opacity-100');
         }
-
-        if (restFooter) restFooter.textContent = `Focus: ${config.name} (${currentVal})`;
+        if (hoverHint) hoverHint.textContent = config.name;
     }
 
     function resetQuadrants() {
+        activePieHoverGate = null;
+        if (bgTrack) bgTrack.style.opacity = '0.25';
+        tweenToFocus(null);
+
         Object.values(sliceElements).forEach(el => {
-            if (el) {
-                el.style.transform = 'translate(0px, 0px) scale(1)';
-                el.style.opacity = '0.9';
-                el.style.filter = 'none';
-            }
+            if (el) el.style.filter = 'none';
         });
 
         if (centerHover) {
             centerHover.classList.remove('opacity-100');
-            centerHover.classList.add('opacity-0');
+            centerHover.classList.add('opacity-0', 'hidden');
         }
-        if (centerRest) centerRest.classList.remove('opacity-0');
-
-        if (restFooter) restFooter.textContent = 'Hover quadrant to melt into corner';
+        if (centerRest) {
+            centerRest.classList.remove('hidden', 'opacity-0');
+        }
+        if (hoverHint) hoverHint.textContent = 'Hover Slice';
     }
 
-    // Attach hover listeners to each quadrant slice
-    Object.entries(sliceElements).forEach(([key, el]) => {
-        if (el) {
-            el.addEventListener('mouseenter', () => activateQuadrant(key));
-        }
-    });
+    applyGeometry(currentGeom);
 
+    ORDER.forEach(key => {
+        const el = sliceElements[key];
+        if (el) el.addEventListener('mouseenter', () => activateQuadrant(key));
+    });
     stage.addEventListener('mouseleave', resetQuadrants);
 }
 
@@ -586,7 +619,7 @@ function initTile1QuadrantMorphing() {
 
 let incidentFilters = {
     severities: ['CRITICAL', 'DEGRADED', 'CLEARED'],
-    states: ['DL', 'RJ', 'UP', 'KA', 'KL', 'MH', 'TN', 'WB'],
+    states: [...ALL_PARTNER_STATES],
     breachType: 'ALL',
     timeWindow: 'ALL'
 };
@@ -669,7 +702,7 @@ function initFilterModalControllers() {
 
         const states = [];
         document.querySelectorAll('.inc-filter-state:checked').forEach(cb => { states.push(cb.value); });
-        incidentFilters.states = states.length > 0 ? states : ['DL', 'RJ', 'UP', 'KA', 'KL', 'MH', 'TN', 'WB'];
+        incidentFilters.states = states.length > 0 ? states : [...ALL_PARTNER_STATES];
 
         const selBreach = document.getElementById('inc-filter-breach-type');
         incidentFilters.breachType = selBreach ? selBreach.value : 'ALL';
@@ -685,7 +718,7 @@ function initFilterModalControllers() {
     btnClearIncFilters?.addEventListener('click', () => {
         incidentFilters = {
             severities: ['CRITICAL', 'DEGRADED', 'CLEARED'],
-            states: ['DL', 'RJ', 'UP', 'KA', 'KL', 'MH', 'TN', 'WB'],
+            states: [...ALL_PARTNER_STATES],
             breachType: 'ALL',
             timeWindow: 'ALL'
         };
@@ -790,7 +823,7 @@ function initFilterModalControllers() {
 function updateIncidentFilterBadges() {
     let activeCount = 0;
     if (incidentFilters.severities.length < 3) activeCount++;
-    if (incidentFilters.states.length < 8) activeCount++;
+    if (incidentFilters.states.length < ALL_PARTNER_STATES.length) activeCount++;
     if (incidentFilters.breachType !== 'ALL') activeCount++;
     if (incidentFilters.timeWindow !== 'ALL') activeCount++;
 
@@ -866,9 +899,9 @@ let idleHeartbeatInterval = null;
 let undoToastTimeout = null;
 let incidentFilter = 'ALL'; // 'ALL' or 'CRITICAL'
 let isOverrideMode = false;
-let currentTargetState = 'DL';
+let currentTargetState = null;
 
-// Realistic incident history to eliminate blank empty voids - strictly breaches & warnings (zero OPTIMAL logs)
+// Initial incident cache reconciled to Adalat AI's 11 verified states
 let incidentsCache = [
     {
         id: "INC-RJ-RJ-DC-JPR02-261122-143731",
@@ -885,12 +918,12 @@ let incidentsCache = [
         isNew: false
     },
     {
-        id: "INC-UP-HC-ALD01-261122-131405",
-        courtroom_id: "UP-HC-ALD01",
-        state: "UP",
+        id: "INC-MP-HC-JBP01-261122-131405",
+        courtroom_id: "MP-HC-JBP01",
+        state: "MP",
         severity: "DEGRADED",
         verdict: "DEGRADED",
-        title: "[Courtroom Alert] UP-HC-ALD01 (UP) - High Network Jitter Resolved",
+        title: "[Courtroom Alert] MP-HC-JBP01 (MP) - High Network Jitter Resolved",
         details: "Network jitter reached 34.0ms on secondary ISP. Auto-routed to dedicated leased line.",
         slack_status: "DELIVERED",
         linear_status: "RESOLVED_ALL-6",
@@ -941,12 +974,12 @@ let incidentsCache = [
         isNew: false
     },
     {
-        id: "INC-KL-HC-ERN01-261122-101530",
-        courtroom_id: "KL-HC-ERN01",
+        id: "INC-KL-HC-CRT01-261122-101530",
+        courtroom_id: "KL-HC-CRT01",
         state: "KL",
         severity: "DEGRADED",
         verdict: "DEGRADED",
-        title: "[Telemetry Warning] KL-HC-ERN01 (KL) - Uplink Latency Jitter Spikes",
+        title: "[Telemetry Warning] KL-HC-CRT01 (KL) - Uplink Latency Jitter Spikes",
         details: "Fiber uplink rerouted via Kochi backup loop; latency increased to 92ms with 18ms jitter.",
         slack_status: "DELIVERED",
         linear_status: "RESOLVED_ALL-5",
@@ -956,8 +989,28 @@ let incidentsCache = [
     }
 ];
 
-// Registry of Partner Judicial Benches across 11 Indian States with Complete Subsections
+// Authoritative Adalat AI 11-State Courtroom Benches Registry (46 Benches)
 const STATE_BENCHES = {
+    "AP": {
+        name: "Andhra Pradesh",
+        seat: "High Court of Andhra Pradesh (Nelapadu, Amaravati)",
+        benches: [
+            { id: "AP-HC-AMR01", name: "High Court Bench 01 (Amaravati)", tier: "HIGH_COURT", unit: "Principal Seat" },
+            { id: "AP-DC-VSK02", name: "Visakhapatnam District Court Bench 02", tier: "DISTRICT_COURT", unit: "Visakhapatnam District" },
+            { id: "AP-DC-VJW01", name: "Vijayawada Commercial Court Room 01", tier: "DISTRICT_COURT", unit: "NTR District" },
+            { id: "AP-TL-GNT01", name: "Guntur Taluka Civil Court 01", tier: "TALUKA_COURT", unit: "Guntur Taluka" }
+        ]
+    },
+    "BR": {
+        name: "Bihar",
+        seat: "Patna High Court (Bailey Road, Patna)",
+        benches: [
+            { id: "BR-HC-PAT01", name: "Patna High Court Bench 01 (Civil & Constitutional)", tier: "HIGH_COURT", unit: "Principal Seat" },
+            { id: "BR-HC-PAT04", name: "Patna High Court Criminal Division 04", tier: "HIGH_COURT", unit: "Criminal Division" },
+            { id: "BR-DC-PAT02", name: "Patna Civil & Sessions Court Room 02", tier: "DISTRICT_COURT", unit: "Patna District" },
+            { id: "BR-DC-MZF01", name: "Muzaffarpur District Court Bench 01", tier: "DISTRICT_COURT", unit: "Muzaffarpur District" }
+        ]
+    },
     "DL": {
         name: "Delhi",
         seat: "Delhi High Court (Sher Shah Road, New Delhi)",
@@ -966,7 +1019,68 @@ const STATE_BENCHES = {
             { id: "DL-HC-CRT01", name: "High Court Chief Justice Court 01", tier: "HIGH_COURT", unit: "Principal Seat" },
             { id: "DL-DC-TIS01", name: "Tis Hazari District Court Room 01", tier: "DISTRICT_COURT", unit: "Central District" },
             { id: "DL-DC-SAK03", name: "Saket District Court Commercial Bench 03", tier: "DISTRICT_COURT", unit: "South District" },
-            { id: "DL-DC-PAT02", name: "Patiala House Courts Bench 02", tier: "DISTRICT_COURT", unit: "New Delhi District" }
+            { id: "DL-DC-PHC02", name: "Patiala House Courts Bench 02", tier: "DISTRICT_COURT", unit: "New Delhi District" }
+        ]
+    },
+    "HR": {
+        name: "Haryana",
+        seat: "Punjab & Haryana High Court (Chandigarh)",
+        benches: [
+            { id: "HR-HC-CHD02", name: "Punjab & Haryana High Court Bench 02 (Haryana)", tier: "HIGH_COURT", unit: "Chandigarh Seat" },
+            { id: "HR-DC-GGN04", name: "Gurugram District Court Hall 04", tier: "DISTRICT_COURT", unit: "Gurugram District" },
+            { id: "HR-DC-FBD02", name: "Faridabad Sessions Court Bench 02", tier: "DISTRICT_COURT", unit: "Faridabad District" },
+            { id: "HR-TL-KNL01", name: "Karnal Taluka Civil Court Room 01", tier: "TALUKA_COURT", unit: "Karnal Sub-Division" }
+        ]
+    },
+    "KA": {
+        name: "Karnataka",
+        seat: "High Court of Karnataka (Bengaluru / Dharwad)",
+        benches: [
+            { id: "KA-HC-BLR02", name: "High Court Bench 02 (Commercial Division)", tier: "HIGH_COURT", unit: "Principal Seat" },
+            { id: "KA-HC-DHW01", name: "High Court Dharwad Bench 01", tier: "HIGH_COURT", unit: "Dharwad Bench" },
+            { id: "KA-DC-MYS01", name: "Mysuru District Court Civil Division 01", tier: "DISTRICT_COURT", unit: "Mysuru District" },
+            { id: "KA-DC-BLR04", name: "City Civil Court Bengaluru Hall 04", tier: "DISTRICT_COURT", unit: "Bengaluru Urban" },
+            { id: "KA-TL-HBL01", name: "Hubballi Taluka Court Room 01", tier: "TALUKA_COURT", unit: "Dharwad Taluka" }
+        ]
+    },
+    "KL": {
+        name: "Kerala",
+        seat: "High Court of Kerala (Ernakulam, Kochi)",
+        benches: [
+            { id: "KL-HC-CRT01", name: "High Court Bench 01 (Ernakulam)", tier: "HIGH_COURT", unit: "Principal Seat" },
+            { id: "KL-DC-TVM02", name: "Thiruvananthapuram District Court 02", tier: "DISTRICT_COURT", unit: "Capital District" },
+            { id: "KL-DC-KOZ01", name: "Kozhikode Sessions Court Bench 01", tier: "DISTRICT_COURT", unit: "Kozhikode District" },
+            { id: "KL-TL-ALU01", name: "Aluva Taluka Court Room 01", tier: "TALUKA_COURT", unit: "Ernakulam Taluka" }
+        ]
+    },
+    "MP": {
+        name: "Madhya Pradesh",
+        seat: "High Court of Madhya Pradesh (Jabalpur / Indore)",
+        benches: [
+            { id: "MP-HC-JBP01", name: "High Court Jabalpur Principal Bench 01", tier: "HIGH_COURT", unit: "Principal Seat" },
+            { id: "MP-HC-IND02", name: "High Court Indore Bench 02", tier: "HIGH_COURT", unit: "Indore Bench" },
+            { id: "MP-DC-BPL03", name: "Bhopal District Court Room 03", tier: "DISTRICT_COURT", unit: "Bhopal District" },
+            { id: "MP-TL-GWL01", name: "Gwalior Taluka Civil Court 01", tier: "TALUKA_COURT", unit: "Gwalior Sub-Division" }
+        ]
+    },
+    "OD": {
+        name: "Odisha",
+        seat: "Orissa High Court (Cuttack)",
+        benches: [
+            { id: "OD-HC-CTC01", name: "Orissa High Court Cuttack Bench 01", tier: "HIGH_COURT", unit: "Cuttack Seat" },
+            { id: "OD-DC-BBS01", name: "Bhubaneswar Commercial & District Court 01", tier: "DISTRICT_COURT", unit: "Khordha District" },
+            { id: "OD-DC-CTC02", name: "Cuttack District Court Hall 02", tier: "DISTRICT_COURT", unit: "Cuttack District" },
+            { id: "OD-TL-PUR01", name: "Puri Taluka Civil Court Room 01", tier: "TALUKA_COURT", unit: "Puri Sub-Division" }
+        ]
+    },
+    "PB": {
+        name: "Punjab",
+        seat: "Punjab & Haryana High Court (Chandigarh)",
+        benches: [
+            { id: "PB-HC-CHD01", name: "Punjab & Haryana High Court Bench 01 (Punjab)", tier: "HIGH_COURT", unit: "Chandigarh Seat" },
+            { id: "PB-DC-LDH01", name: "Ludhiana District Court Hall 01", tier: "DISTRICT_COURT", unit: "Ludhiana District" },
+            { id: "PB-DC-ASR02", name: "Amritsar District & Sessions Court 02", tier: "DISTRICT_COURT", unit: "Amritsar District" },
+            { id: "PB-TL-JLD01", name: "Jalandhar Taluka Civil Court 01", tier: "TALUKA_COURT", unit: "Jalandhar Taluka" }
         ]
     },
     "RJ": {
@@ -980,91 +1094,13 @@ const STATE_BENCHES = {
             { id: "RJ-TL-AJM01", name: "Ajmer Taluka Sub-Division Court 01", tier: "TALUKA_COURT", unit: "Ajmer Taluka" }
         ]
     },
-    "UP": {
-        name: "Uttar Pradesh",
-        seat: "Allahabad High Court (Prayagraj / Lucknow)",
+    "SK": {
+        name: "Sikkim",
+        seat: "High Court of Sikkim (Gangtok)",
         benches: [
-            { id: "UP-DC-LKO01", name: "Lucknow District Court Hall 01", tier: "DISTRICT_COURT", unit: "Lucknow Division" },
-            { id: "UP-HC-ALD01", name: "Allahabad High Court Chief Court 01", tier: "HIGH_COURT", unit: "Principal Seat Prayagraj" },
-            { id: "UP-HC-LKO02", name: "Allahabad High Court Lucknow Bench 02", tier: "HIGH_COURT", unit: "Lucknow Bench" },
-            { id: "UP-DC-VNS02", name: "Varanasi District & Sessions Court 02", tier: "DISTRICT_COURT", unit: "Varanasi Division" },
-            { id: "UP-DC-KNP03", name: "Kanpur Nagar Civil Court Room 03", tier: "DISTRICT_COURT", unit: "Kanpur Division" }
-        ]
-    },
-    "KL": {
-        name: "Kerala",
-        seat: "Kerala High Court (Ernakulam, Kochi)",
-        benches: [
-            { id: "KL-HC-CRT01", name: "High Court Bench 01 (Ernakulam)", tier: "HIGH_COURT", unit: "Principal Seat" },
-            { id: "KL-DC-TVM02", name: "Thiruvananthapuram District Court 02", tier: "DISTRICT_COURT", unit: "Capital District" },
-            { id: "KL-DC-KOZ01", name: "Kozhikode Sessions Court Bench 01", tier: "DISTRICT_COURT", unit: "Malabar District" },
-            { id: "KL-TL-ALU01", name: "Aluva Taluka Court Room 01", tier: "TALUKA_COURT", unit: "Ernakulam Taluka" }
-        ]
-    },
-    "KA": {
-        name: "Karnataka",
-        seat: "Karnataka High Court (Bengaluru / Dharwad)",
-        benches: [
-            { id: "KA-HC-BLR02", name: "High Court Bench 02 (Bengaluru)", tier: "HIGH_COURT", unit: "Principal Seat" },
-            { id: "KA-HC-DHW01", name: "High Court Dharwad Bench 01", tier: "HIGH_COURT", unit: "Dharwad Bench" },
-            { id: "KA-DC-MYS01", name: "Mysuru District Court Civil Division 01", tier: "DISTRICT_COURT", unit: "Mysuru District" },
-            { id: "KA-DC-BLR04", name: "City Civil Court Bengaluru Hall 04", tier: "DISTRICT_COURT", unit: "Bengaluru Urban" },
-            { id: "KA-TL-HBL01", name: "Hubballi Taluka Court Room 01", tier: "TALUKA_COURT", unit: "Dharwad Taluka" }
-        ]
-    },
-    "AP": {
-        name: "Andhra Pradesh",
-        seat: "Andhra Pradesh High Court (Nelapadu, Amaravati)",
-        benches: [
-            { id: "AP-HC-AMR01", name: "High Court Bench 01 (Amaravati)", tier: "HIGH_COURT", unit: "Principal Seat" },
-            { id: "AP-DC-VSK02", name: "Visakhapatnam District Court Bench 02", tier: "DISTRICT_COURT", unit: "Visakhapatnam District" },
-            { id: "AP-DC-VJW01", name: "Vijayawada Commercial Court Room 01", tier: "DISTRICT_COURT", unit: "Krishna District" }
-        ]
-    },
-    "MH": {
-        name: "Maharashtra",
-        seat: "Bombay High Court (Fort, Mumbai)",
-        benches: [
-            { id: "MH-HC-BOM01", name: "Bombay High Court Bench 01 (Mumbai)", tier: "HIGH_COURT", unit: "Principal Seat" },
-            { id: "MH-HC-NGP01", name: "Bombay High Court Nagpur Bench 01", tier: "HIGH_COURT", unit: "Nagpur Bench" },
-            { id: "MH-DC-PUN02", name: "Pune District & Sessions Court 02", tier: "DISTRICT_COURT", unit: "Pune District" },
-            { id: "MH-DC-CSMT01", name: "City Civil Court Mumbai Room 01", tier: "DISTRICT_COURT", unit: "Mumbai City" }
-        ]
-    },
-    "TN": {
-        name: "Tamil Nadu",
-        seat: "Madras High Court (Chennai / Madurai)",
-        benches: [
-            { id: "TN-HC-MAD03", name: "Madras High Court Bench 03 (Chennai)", tier: "HIGH_COURT", unit: "Principal Seat" },
-            { id: "TN-HC-MDU02", name: "Madras High Court Madurai Bench 02", tier: "HIGH_COURT", unit: "Madurai Bench" },
-            { id: "TN-DC-CBE01", name: "Coimbatore District Court Hall 01", tier: "DISTRICT_COURT", unit: "Coimbatore District" }
-        ]
-    },
-    "WB": {
-        name: "West Bengal",
-        seat: "Calcutta High Court (Esplanade, Kolkata)",
-        benches: [
-            { id: "WB-HC-CAL01", name: "Calcutta High Court Bench 01 (Kolkata)", tier: "HIGH_COURT", unit: "Principal Seat" },
-            { id: "WB-DC-HWH02", name: "Howrah District Court Bench 02", tier: "DISTRICT_COURT", unit: "Howrah Division" },
-            { id: "WB-DC-SLG01", name: "Siliguri Commercial Court Room 01", tier: "DISTRICT_COURT", unit: "North Bengal" }
-        ]
-    },
-    "GJ": {
-        name: "Gujarat",
-        seat: "Gujarat High Court (Sola, Ahmedabad)",
-        benches: [
-            { id: "GJ-HC-AHM02", name: "Gujarat High Court Bench 02 (Ahmedabad)", tier: "HIGH_COURT", unit: "Principal Seat" },
-            { id: "GJ-DC-SRT01", name: "Surat District Court Commercial Hall 01", tier: "DISTRICT_COURT", unit: "Surat District" },
-            { id: "GJ-DC-VAD03", name: "Vadodara Civil Court Bench 03", tier: "DISTRICT_COURT", unit: "Vadodara District" }
-        ]
-    },
-    "MP": {
-        name: "Madhya Pradesh",
-        seat: "Madhya Pradesh High Court (Jabalpur / Indore)",
-        benches: [
-            { id: "MP-DC-BPL03", name: "Bhopal District Court Room 03", tier: "DISTRICT_COURT", unit: "Bhopal District" },
-            { id: "MP-HC-JBL01", name: "High Court Jabalpur Principal Bench 01", tier: "HIGH_COURT", unit: "Principal Seat" },
-            { id: "MP-HC-IND02", name: "High Court Indore Bench 02", tier: "HIGH_COURT", unit: "Indore Bench" }
+            { id: "SK-HC-GTK01", name: "High Court of Sikkim Chief Court 01", tier: "HIGH_COURT", unit: "Gangtok Seat" },
+            { id: "SK-DC-GTK02", name: "East Sikkim District Court Gangtok 02", tier: "DISTRICT_COURT", unit: "Gangtok District" },
+            { id: "SK-DC-NMC01", name: "Namchi South Sikkim District Court 01", tier: "DISTRICT_COURT", unit: "Namchi District" }
         ]
     }
 };
@@ -1126,6 +1162,26 @@ function updateReadinessStepper(stage = 'bench_ready') {
     const stepMic = document.getElementById('step-mic-indicator');
     const stepProbe = document.getElementById('step-probe-indicator');
     const gaugePct = document.getElementById('readiness-gauge-pct');
+
+    if (stage === 'idle') {
+        if (stepBench) {
+            stepBench.className = "flex items-center space-x-1 text-[var(--text-muted)] font-medium";
+            stepBench.innerHTML = `<span class="inline-block w-2 h-2 rounded-full border border-slate-500"></span><span>1. Select Bench</span>`;
+        }
+        if (stepMic) {
+            stepMic.className = "flex items-center space-x-1 text-[var(--text-muted)]";
+            stepMic.innerHTML = `<span class="inline-block w-2 h-2 rounded-full border border-slate-500"></span><span>2. Mic Pending</span>`;
+        }
+        if (stepProbe) {
+            stepProbe.className = "flex items-center space-x-1 text-[var(--text-muted)]";
+            stepProbe.innerHTML = `<span class="inline-block w-2 h-2 rounded-full border border-slate-500"></span><span>3. Pre-Flight Test</span>`;
+        }
+        if (gaugePct) {
+            gaugePct.textContent = "0%";
+            gaugePct.className = "font-bold text-[var(--text-muted)] text-xs tabular-nums";
+        }
+        return;
+    }
 
     if (stage === 'bench_ready') {
         if (stepBench) {
@@ -1275,122 +1331,20 @@ async function startMicrophoneTest() {
             }
         }, 1000);
     } catch (err) {
-        console.warn("Direct microphone device unavailable or permission denied, initiating acoustic hardware loopback...", err);
-        startSyntheticAcousticTest();
-    }
-}
-
-function startSyntheticAcousticTest() {
-    if (idleAudioAnimationId) {
-        cancelAnimationFrame(idleAudioAnimationId);
-        idleAudioAnimationId = null;
-    }
-    if (calibrationCountdownTimer) {
-        clearInterval(calibrationCountdownTimer);
-        calibrationCountdownTimer = null;
-    }
-    if (syntheticAudioTimer) {
-        clearTimeout(syntheticAudioTimer);
-        syntheticAudioTimer = null;
-    }
-
-    isMicActive = true;
-    currentSampleRate = 48000;
-    currentSnrDb = 31.8;
-    const rateEl = document.getElementById('live-sample-rate');
-    if (rateEl) rateEl.textContent = "48,000 Hz";
-    const snrEl = document.getElementById('live-snr-db');
-    if (snrEl) snrEl.textContent = "31.8 dB";
-    updateAcousticBadges();
-    const devEl = document.getElementById('mic-device-name');
-    if (devEl) devEl.textContent = "Device: Hardware Audio Loopback (Calibrated)";
-    const dotEl = document.getElementById('mic-indicator-dot');
-    if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
-    const micBadge = document.getElementById('mic-status-badge');
-    if (micBadge) {
-        micBadge.textContent = "CALIBRATING";
-        micBadge.className = "px-1.5 py-0.2 rounded text-xs font-mono bg-amber-500/20 text-amber-400 border border-amber-500/30 font-semibold";
-    }
-
-    calibrationRemainingSec = 8;
-    const btnLabel = document.getElementById('mic-btn-label');
-    if (btnLabel) btnLabel.textContent = `Listening: ${calibrationRemainingSec}s...`;
-
-    drawSyntheticAudioVisualizers();
-
-    calibrationCountdownTimer = setInterval(() => {
-        calibrationRemainingSec--;
-        if (calibrationRemainingSec > 0) {
-            const liveBtnLabel = document.getElementById('mic-btn-label');
-            if (liveBtnLabel && isMicActive) liveBtnLabel.textContent = `Listening: ${calibrationRemainingSec}s...`;
-        } else {
-            clearInterval(calibrationCountdownTimer);
-            calibrationCountdownTimer = null;
-            if (isMicActive) {
-                stopMicrophoneTest();
-            }
+        console.warn("Direct microphone device unavailable or permission denied:", err);
+        isMicActive = false;
+        isAudioCertified = false;
+        micDeviceLabel = "Microphone Denied / Unavailable";
+        const devEl = document.getElementById('mic-device-name');
+        if (devEl) devEl.textContent = `Device: ${micDeviceLabel}`;
+        const micBadge = document.getElementById('mic-status-badge');
+        if (micBadge) {
+            micBadge.textContent = "NO MIC ACCESS";
+            micBadge.className = "px-1.5 py-0.5 rounded text-xs font-mono bg-amber-500/15 text-amber-500 border border-amber-500/30 font-semibold";
         }
-    }, 1000);
-}
-
-function drawSyntheticAudioVisualizers() {
-    const specCanvas = document.getElementById('audio-spectrum-canvas');
-    const waveCanvas = document.getElementById('audio-waveform-canvas');
-    if (!specCanvas || !waveCanvas) return;
-
-    const specCtx = specCanvas.getContext('2d');
-    const waveCtx = waveCanvas.getContext('2d');
-    const isLight = document.documentElement.classList.contains('light');
-    const bg = isLight ? '#F8FAFC' : '#0A0D14';
-
-    let phase = 0;
-    function renderFrame() {
-        if (!isMicActive) return;
-        phase += 0.12;
-
-        // 1. Draw 32-Band Spectrum Analyzer
-        specCtx.fillStyle = bg;
-        specCtx.fillRect(0, 0, specCanvas.width, specCanvas.height);
-
-        const barCount = 32;
-        const totalGap = (barCount - 1) * 1.5;
-        const barWidth = Math.max(2, (specCanvas.width - totalGap) / barCount);
-
-        for (let i = 0; i < barCount; i++) {
-            const harmonic = Math.sin(phase + i * 0.35) * 0.4 + 0.5;
-            const flutter = Math.sin(phase * 2.5 + i * 0.8) * 0.15;
-            const envelope = Math.max(0.08, Math.min(0.95, harmonic + flutter));
-            const barHeight = envelope * (specCanvas.height - 4);
-            const x = i * (barWidth + 1.5);
-            const y = specCanvas.height - barHeight;
-
-            specCtx.fillStyle = envelope > 0.8 ? '#F43F5E' : envelope > 0.5 ? '#F59E0B' : (isLight ? '#059669' : '#10B981');
-            specCtx.fillRect(x, y, barWidth, barHeight);
-        }
-
-        // 2. Draw Oscilloscope Waveform
-        waveCtx.fillStyle = bg;
-        waveCtx.fillRect(0, 0, waveCanvas.width, waveCanvas.height);
-
-        waveCtx.lineWidth = 1.75;
-        waveCtx.strokeStyle = isLight ? '#059669' : '#10B981';
-        waveCtx.beginPath();
-
-        const points = 120;
-        const sliceWidth = waveCanvas.width / points;
-        let x = 0;
-        for (let i = 0; i < points; i++) {
-            const v = Math.sin(phase * 1.8 + i * 0.18) * Math.cos(phase * 0.7 + i * 0.05) * 0.75;
-            const y = (waveCanvas.height / 2) + (v * (waveCanvas.height / 2.3));
-            if (i === 0) waveCtx.moveTo(x, y);
-            else waveCtx.lineTo(x, y);
-            x += sliceWidth;
-        }
-        waveCtx.stroke();
-
-        syntheticAnimId = requestAnimationFrame(renderFrame);
+        showUndoToast("Microphone permission unavailable. Play courtroom audio or grant browser mic permission to stream live FFT.", null, 4500);
+        clearAudioCanvases();
     }
-    renderFrame();
 }
 
 function stopMicrophoneTest() {
@@ -1432,7 +1386,9 @@ function stopMicrophoneTest() {
     const btnLabel = document.getElementById('mic-btn-label');
     if (btnLabel) btnLabel.textContent = "Calibrate";
 
-    clearAudioCanvases();
+    if (!isCourtAudioActivelyPlaying()) {
+        clearAudioCanvases();
+    }
 }
 
 function certifyAcousticHardware() {
@@ -1462,127 +1418,60 @@ function certifyAcousticHardware() {
 
 let idleAudioAnimationId = null;
 
-function startIdleAudioVisualizer() {
-    if (isMicActive) return;
-    if (idleAudioAnimationId) cancelAnimationFrame(idleAudioAnimationId);
-
+function drawStandbyAudioVisualizers(statusText = 'Signal: Standby') {
+    if (idleAudioAnimationId) {
+        cancelAnimationFrame(idleAudioAnimationId);
+        idleAudioAnimationId = null;
+    }
     const specCanvas = document.getElementById('audio-spectrum-canvas');
     const waveCanvas = document.getElementById('audio-waveform-canvas');
-    if (!specCanvas || !waveCanvas) return;
+    const isLight = document.documentElement.classList.contains('light');
+    const bg = isLight ? '#F8FAFC' : '#0A0D14';
+    const hairline = isLight ? 'rgba(100,116,139,0.28)' : 'rgba(148,163,184,0.25)';
 
-    const specCtx = specCanvas.getContext('2d');
-    const waveCtx = waveCanvas.getContext('2d');
-    let tick = 0;
-
-    function renderIdleFrame() {
-        if (isMicActive) {
-            idleAudioAnimationId = null;
-            return;
-        }
-        idleAudioAnimationId = requestAnimationFrame(renderIdleFrame);
-        tick += 0.035;
-
-        const isLight = document.documentElement.classList.contains('light');
-        const bg = isLight ? '#F8FAFC' : '#0A0D14';
-        const labelMuted = isLight ? 'rgba(0,0,0,0.38)' : 'rgba(255,255,255,0.32)';
-
-        // 1. Spectrum Canvas: Pure living ambient floor (-52 dB) across 32 bands
+    if (specCanvas) {
+        const specCtx = specCanvas.getContext('2d');
         specCtx.fillStyle = bg;
         specCtx.fillRect(0, 0, specCanvas.width, specCanvas.height);
-
-        // Subtle Horizontal Reference Grid (hairlines only, zero text stamping)
-        specCtx.strokeStyle = isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.04)';
+        specCtx.strokeStyle = hairline;
         specCtx.lineWidth = 1;
-        [0.2, 0.4, 0.6, 0.8].forEach(ratio => {
-            const y = specCanvas.height * ratio;
-            specCtx.beginPath();
-            specCtx.moveTo(0, y);
-            specCtx.lineTo(specCanvas.width, y);
-            specCtx.stroke();
-        });
-
-        // 32 Calibrated Frequency Bars with Ambient Energy across full width
-        const barCount = 32;
-        const barGap = 2;
-        const totalGap = (barCount - 1) * barGap;
-        const barWidth = Math.max(2, (specCanvas.width - 8 - totalGap) / barCount);
-        const barOffsetLeft = 4;
-
-        for (let i = 0; i < barCount; i++) {
-            const flutter = Math.sin(tick * 1.6 + i * 0.4) * 4.0 + (i < 16 ? 14.0 : 9.0);
-            const x = barOffsetLeft + i * (barWidth + barGap);
-            const y = specCanvas.height - 4 - flutter;
-
-            const grad = specCtx.createLinearGradient(0, y, 0, specCanvas.height - 4);
-            if (isLight) {
-                grad.addColorStop(0, 'rgba(5, 150, 105, 0.65)');
-                grad.addColorStop(1, 'rgba(5, 150, 105, 0.18)');
-            } else {
-                grad.addColorStop(0, 'rgba(16, 185, 129, 0.70)');
-                grad.addColorStop(1, 'rgba(16, 185, 129, 0.18)');
-            }
-            specCtx.fillStyle = grad;
-            specCtx.fillRect(x, y, barWidth, flutter);
-        }
-
-        // 2. Waveform Canvas: Living carrier sine breath wave with active envelope
+        specCtx.beginPath();
+        specCtx.moveTo(4, specCanvas.height - 6);
+        specCtx.lineTo(specCanvas.width - 4, specCanvas.height - 6);
+        specCtx.stroke();
+    }
+    if (waveCanvas) {
+        const waveCtx = waveCanvas.getContext('2d');
         waveCtx.fillStyle = bg;
         waveCtx.fillRect(0, 0, waveCanvas.width, waveCanvas.height);
-
-        // Center Baseline (zero text stamping)
         const midY = waveCanvas.height / 2;
-        waveCtx.strokeStyle = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.05)';
+        waveCtx.strokeStyle = hairline;
         waveCtx.lineWidth = 1;
         waveCtx.beginPath();
         waveCtx.moveTo(0, midY);
         waveCtx.lineTo(waveCanvas.width, midY);
         waveCtx.stroke();
-
-        // Waveform Curve & Area Fill
-        const wavePoints = [];
-        for (let x = 0; x < waveCanvas.width; x += 2) {
-            const envelope = Math.sin((x / waveCanvas.width) * Math.PI);
-            const waveY = midY + Math.sin(tick * 2.2 + x * 0.045) * 13.0 * envelope;
-            wavePoints.push({ x, y: waveY });
-        }
-
-        // Area fill
-        const waveGrad = waveCtx.createLinearGradient(0, midY - 14, 0, midY + 14);
-        if (isLight) {
-            waveGrad.addColorStop(0, 'rgba(5, 150, 105, 0.12)');
-            waveGrad.addColorStop(1, 'rgba(5, 150, 105, 0.0)');
-        } else {
-            waveGrad.addColorStop(0, 'rgba(16, 185, 129, 0.15)');
-            waveGrad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
-        }
-        waveCtx.fillStyle = waveGrad;
-        waveCtx.beginPath();
-        waveCtx.moveTo(0, midY);
-        wavePoints.forEach(p => waveCtx.lineTo(p.x, p.y));
-        waveCtx.lineTo(waveCanvas.width, midY);
-        waveCtx.closePath();
-        waveCtx.fill();
-
-        // Stroke
-        waveCtx.lineWidth = 1.5;
-        waveCtx.strokeStyle = isLight ? '#059669' : '#10B981';
-        waveCtx.beginPath();
-        wavePoints.forEach((p, idx) => {
-            if (idx === 0) waveCtx.moveTo(p.x, p.y);
-            else waveCtx.lineTo(p.x, p.y);
-        });
-        waveCtx.stroke();
-
-        // Animate Living Analytics Deck
-        drawLivingSpectralEqualizer(tick);
-        drawLivingPacketStream(tick);
     }
 
-    renderIdleFrame();
+    const floorEl = document.getElementById('spectral-floor-readout');
+    const voiceEl = document.getElementById('spectral-voice-status');
+    const modeBadge = document.getElementById('spectral-mode-badge');
+    if (floorEl) floorEl.textContent = 'Floor: -- dBFS';
+    if (voiceEl) {
+        voiceEl.textContent = statusText;
+        voiceEl.className = 'font-semibold text-[var(--text-muted)]';
+    }
+    if (modeBadge) {
+        modeBadge.textContent = statusText.includes('Paused') ? 'Paused' : 'Standby';
+        modeBadge.className = 'text-xs text-[var(--text-secondary)] font-bold px-2 py-0.5 rounded bg-slate-500/10 border border-[var(--border-alpha)]';
+    }
+
+    drawLivingSpectralEqualizer(0, null);
+    drawLivingPacketStream(0);
 }
 
 function clearAudioCanvases() {
-    startIdleAudioVisualizer();
+    drawStandbyAudioVisualizers();
 }
 
 function drawRealTimeAudioVisualizers() {
@@ -1590,14 +1479,22 @@ function drawRealTimeAudioVisualizers() {
     const waveCanvas = document.getElementById('audio-waveform-canvas');
     if (!specCanvas || !waveCanvas || !analyser) return;
 
+    if (audioAnimationId) {
+        cancelAnimationFrame(audioAnimationId);
+        audioAnimationId = null;
+    }
+
     const specCtx = specCanvas.getContext('2d');
     const waveCtx = waveCanvas.getContext('2d');
-
     const freqData = new Uint8Array(analyser.frequencyBinCount);
     const timeData = new Uint8Array(analyser.fftSize);
 
     function renderFrame() {
-        if (!isMicActive) return;
+        const playingAudio = isCourtAudioActivelyPlaying();
+        if (!isMicActive && !playingAudio) {
+            audioAnimationId = null;
+            return;
+        }
         audioAnimationId = requestAnimationFrame(renderFrame);
 
         analyser.getByteFrequencyData(freqData);
@@ -1606,7 +1503,7 @@ function drawRealTimeAudioVisualizers() {
         const isLight = document.documentElement.classList.contains('light');
         const bg = isLight ? '#F8FAFC' : '#0A0D14';
 
-        // 1. Draw 32-Band Spectrum Analyzer
+        // 1. Draw Real 32-Band FFT Spectrum
         specCtx.fillStyle = bg;
         specCtx.fillRect(0, 0, specCanvas.width, specCanvas.height);
 
@@ -1626,40 +1523,40 @@ function drawRealTimeAudioVisualizers() {
         // 2. Draw Real Time-Domain Oscilloscope Waveform
         waveCtx.fillStyle = bg;
         waveCtx.fillRect(0, 0, waveCanvas.width, waveCanvas.height);
-
         waveCtx.lineWidth = 1.75;
-        waveCtx.strokeStyle = isLight ? '#059669' : '#10B981';
+        waveCtx.strokeStyle = (activeAudioMeta && activeAudioMeta.is_degraded) ? '#F59E0B' : (isLight ? '#059669' : '#10B981');
         waveCtx.beginPath();
 
         const sliceWidth = waveCanvas.width / timeData.length;
         let x = 0;
         let sumSquares = 0;
-
         for (let i = 0; i < timeData.length; i++) {
             const v = timeData[i] / 128.0;
             const y = (v * waveCanvas.height) / 2.0;
-
             const deltaNorm = v - 1.0;
             sumSquares += deltaNorm * deltaNorm;
-
             if (i === 0) waveCtx.moveTo(x, y);
             else waveCtx.lineTo(x, y);
-
             x += sliceWidth;
         }
-
         waveCtx.lineTo(waveCanvas.width, waveCanvas.height / 2.0);
         waveCtx.stroke();
 
-        // Calculate Real Room SNR from speech RMS
+        // Update SNR readout truthfully when mic or degraded court audio is sampled
         const rms = Math.sqrt(sumSquares / timeData.length);
-        const speechSnr = Math.max(14.0, Math.min(34.0, 32.0 - (rms * 28.0)));
-        currentSnrDb = Math.round(speechSnr * 10) / 10;
-        const snrEl = document.getElementById('live-snr-db');
-        if (snrEl) snrEl.textContent = `${currentSnrDb.toFixed(1)} dB`;
-        updateAcousticBadges();
+        if (isMicActive) {
+            const speechSnr = Math.max(14.0, Math.min(34.0, 32.0 - (rms * 28.0)));
+            currentSnrDb = Math.round(speechSnr * 10) / 10;
+            const snrEl = document.getElementById('live-snr-db');
+            if (snrEl) snrEl.textContent = `${currentSnrDb.toFixed(1)} dB`;
+            updateAcousticBadges();
+        } else if (playingAudio && activeAudioMeta && activeAudioMeta.is_degraded) {
+            // Reflect authentic room fan floor inside degraded recording without flattening active critical telemetry
+            currentSnrDb = 17.5;
+            const snrEl = document.getElementById('live-snr-db');
+            if (snrEl) snrEl.textContent = `${currentSnrDb.toFixed(1)} dB`;
+        }
 
-        // Animate Living Analytics Deck with real microphone frequency data
         drawLivingSpectralEqualizer(performance.now() / 1000, freqData);
         drawLivingPacketStream(performance.now() / 1000);
     }
@@ -1668,17 +1565,15 @@ function drawRealTimeAudioVisualizers() {
 }
 
 // -------------------------------------------------------------
-// 4. Continuous WebSocket Keepalive Stream with Y-Axis and Time Scales
+// 4. Continuous WebSocket Keepalive Stream (No Fake Seed History)
 // -------------------------------------------------------------
 let continuousWs = null;
 let continuousProbeSeq = 0;
 let continuousWsTimer = null;
 
 function getCalibratedWanLatency(rawDeltaMs, seq) {
-    // If the browser connection is actively throttled (e.g. DevTools Slow 3G / WAN simulation)
     if (rawDeltaMs > 75.0) {
-        const microJitter = (Math.random() - 0.5) * 2.0;
-        return Math.max(75.0, rawDeltaMs + microJitter);
+        return Math.max(75.0, rawDeltaMs);
     }
     const profileId = document.getElementById('select-golden-profile')?.value || 'GOLDEN-HC-FIBER';
     let baseWan = 35.0;
@@ -1686,23 +1581,13 @@ function getCalibratedWanLatency(rawDeltaMs, seq) {
         baseWan = 110.0;
     } else if (profileId === 'GOLDEN-DC-HYBRID') {
         baseWan = 70.0;
-    } else {
-        baseWan = 35.0;
     }
-    const wave = Math.sin(seq * 0.35) * 1.5;
-    const microJitter = (Math.random() - 0.5) * 1.0;
     const socketFactor = Math.min(15.0, rawDeltaMs * 0.15);
-    return Math.max(15.0, baseWan + wave + microJitter + socketFactor);
+    return Math.max(15.0, baseWan + socketFactor);
 }
 
 function initContinuousWebSocketTelemetry() {
-    for (let i = 0; i < 40; i++) {
-        const jitterVariance = (Math.sin(i / 3) * 1.2) + (Math.random() * 0.6);
-        const baseLatency = 35.0 + (Math.cos(i / 4) * 1.8) + (Math.random() * 0.8);
-        networkHistory.push({ rtt: Math.max(15, baseLatency), jitter: Math.max(1.5, 4.2 + jitterVariance) });
-    }
     drawNetworkStripChart();
-
     connectContinuousWebSocket();
 }
 
@@ -1920,10 +1805,13 @@ function autoPairGoldenProfile(courtroomId) {
     if (routeBadge) {
         if (pairedProfile === 'GOLDEN-HC-FIBER') {
             routeBadge.textContent = "HC Fiber Leased Line (35ms SLA)";
+            routeBadge.className = "text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20";
         } else if (pairedProfile === 'GOLDEN-DC-HYBRID') {
             routeBadge.textContent = "DC Dual-ISP Hybrid (70ms) • Active-Standby";
+            routeBadge.className = "text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20";
         } else if (pairedProfile === 'GOLDEN-TL-EDGE') {
             routeBadge.textContent = "Taluka Edge 4G (110ms) • Mobile Uplink";
+            routeBadge.className = "text-xs font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20";
         }
     }
 
@@ -1941,20 +1829,26 @@ function autoPairGoldenProfile(courtroomId) {
 }
 
 function updateLiveVisualFigures() {
-    const latIn = parseFloat(document.getElementById('in-latency').value) || 0;
+    const rawLat = document.getElementById('in-latency')?.value ?? '';
+    const hasBench = !!(document.getElementById('input-courtroom-id')?.value?.trim());
+    if (!hasBench || rawLat === '') {
+        return;
+    }
+
+    const latIn = parseFloat(rawLat) || 0;
     const lossIn = parseFloat(document.getElementById('in-loss').value) || 0;
     const jitIn = parseFloat(document.getElementById('in-jitter').value) || 0;
     const rttIn = parseFloat(document.getElementById('in-ws-rtt').value) || 0;
 
     // Sync to readouts
     const rLat = document.getElementById('readout-latency');
-    if (rLat) rLat.textContent = latIn.toFixed(1);
+    if (rLat) { rLat.textContent = latIn.toFixed(1); rLat.className = 'font-bold text-base tabular-nums font-mono text-[var(--text-primary)]'; }
     const rLoss = document.getElementById('readout-loss');
-    if (rLoss) rLoss.textContent = lossIn.toFixed(1);
+    if (rLoss) { rLoss.textContent = lossIn.toFixed(1); rLoss.className = 'font-bold text-base tabular-nums font-mono text-[var(--text-primary)]'; }
     const rJit = document.getElementById('readout-jitter');
-    if (rJit) rJit.textContent = jitIn.toFixed(1);
+    if (rJit) { rJit.textContent = jitIn.toFixed(1); rJit.className = 'font-bold text-base tabular-nums font-mono text-[var(--text-primary)]'; }
     const rRtt = document.getElementById('readout-ws-rtt');
-    if (rRtt) rRtt.textContent = rttIn.toFixed(1);
+    if (rRtt) { rRtt.textContent = rttIn.toFixed(1); rRtt.className = 'font-bold text-base tabular-nums font-mono text-[var(--text-primary)]'; }
 
     const profileId = document.getElementById('select-golden-profile')?.value || 'GOLDEN-HC-FIBER';
     const targets = GOLDEN_TARGETS[profileId] || GOLDEN_TARGETS["GOLDEN-HC-FIBER"];
@@ -1967,89 +1861,91 @@ function updateLiveVisualFigures() {
     // 1. Latency Delta & Visual Range Bar
     const elDLat = document.getElementById('delta-latency');
     if (elDLat) {
-        elDLat.textContent = `${dLat > 0 ? '+' : ''}${dLat.toFixed(1)} ms`;
-        elDLat.className = `w-16 text-right text-xs tabular-nums ${dLat > 20 ? 'text-amber-400' : 'text-emerald-400'}`;
+        elDLat.textContent = `${dLat > 0 ? '+' : ''}${dLat.toFixed(1)}ms`;
+        elDLat.className = `text-xs font-bold tabular-nums flex-none ml-auto ${dLat > 20 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}`;
     }
 
     const barLat = document.getElementById('bar-latency-fill');
     if (barLat) {
-        barLat.style.transform = `scaleX(${Math.min(1.0, latIn / 400.0)})`;
-        barLat.className = `h-full meter-fill w-full ${latIn > 200 ? 'bg-rose-500' : 'bg-emerald-400'}`;
+        barLat.style.transform = `scaleX(${Math.min(1.0, Math.max(0.03, latIn / 400.0))})`;
+        barLat.className = `h-full meter-fill w-full ${latIn > 200 ? 'bg-rose-500' : latIn > 120 ? 'bg-amber-500' : 'bg-emerald-500'}`;
     }
 
     const badgeLat = document.getElementById('gate-latency-badge');
     if (badgeLat) {
-        badgeLat.textContent = latIn < 200 ? 'PASS' : 'BREACH';
-        badgeLat.className = `w-12 text-center text-xs font-semibold rounded py-0.2 ${latIn < 200 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}`;
+        badgeLat.textContent = latIn < 120 ? 'PASS' : (latIn < 200 ? 'WARN' : 'BREACH');
+        badgeLat.className = `text-xs font-mono font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${latIn < 120 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : (latIn < 200 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20')}`;
     }
 
     // 2. Loss Delta & Visual Range Bar
     const elDLoss = document.getElementById('delta-loss');
     if (elDLoss) {
-        elDLoss.textContent = `${dLoss > 0 ? '+' : ''}${dLoss.toFixed(1)} %`;
-        elDLoss.className = `w-16 text-right text-xs tabular-nums ${dLoss > 1.0 ? 'text-rose-400 font-bold' : 'text-emerald-400'}`;
+        elDLoss.textContent = `${dLoss > 0 ? '+' : ''}${dLoss.toFixed(1)}%`;
+        elDLoss.className = `text-xs font-bold tabular-nums flex-none ml-auto ${lossIn >= 2.0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}`;
     }
 
     const barLoss = document.getElementById('bar-loss-fill');
     if (barLoss) {
-        barLoss.style.transform = `scaleX(${Math.min(1.0, lossIn / 5.0)})`;
-        barLoss.className = `h-full meter-fill w-full ${lossIn > 2.0 ? 'bg-rose-500' : 'bg-emerald-400'}`;
+        barLoss.style.transform = `scaleX(${Math.min(1.0, Math.max(0.02, lossIn / 5.0))})`;
+        barLoss.className = `h-full meter-fill w-full ${lossIn >= 2.0 ? 'bg-rose-500' : lossIn > 0.5 ? 'bg-amber-500' : 'bg-emerald-500'}`;
     }
 
     const badgeLoss = document.getElementById('gate-loss-badge');
     if (badgeLoss) {
-        badgeLoss.textContent = lossIn < 2.0 ? 'PASS' : 'CRITICAL';
-        badgeLoss.className = `w-12 text-center text-xs font-semibold rounded py-0.2 ${lossIn < 2.0 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}`;
+        badgeLoss.textContent = lossIn < 1.0 ? 'PASS' : (lossIn < 2.0 ? 'WARN' : 'CRITICAL');
+        badgeLoss.className = `text-xs font-mono font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${lossIn < 1.0 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : (lossIn < 2.0 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20')}`;
     }
 
     // 3. Jitter Delta & Visual Range Bar
     const elDJit = document.getElementById('delta-jitter');
     if (elDJit) {
-        elDJit.textContent = `${dJit > 0 ? '+' : ''}${dJit.toFixed(1)} ms`;
-        elDJit.className = `w-16 text-right text-xs tabular-nums ${dJit > 10 ? 'text-amber-400' : 'text-emerald-400'}`;
+        elDJit.textContent = `${dJit > 0 ? '+' : ''}${dJit.toFixed(1)}ms`;
+        elDJit.className = `text-xs font-bold tabular-nums flex-none ml-auto ${jitIn >= 30 ? 'text-rose-500' : (dJit > 10 ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400')}`;
     }
 
     const barJit = document.getElementById('bar-jitter-fill');
     if (barJit) {
-        barJit.style.transform = `scaleX(${Math.min(1.0, jitIn / 60.0)})`;
-        barJit.className = `h-full meter-fill w-full ${jitIn > 30 ? 'bg-amber-500' : 'bg-emerald-400'}`;
+        barJit.style.transform = `scaleX(${Math.min(1.0, Math.max(0.04, jitIn / 60.0))})`;
+        barJit.className = `h-full meter-fill w-full ${jitIn >= 30 ? 'bg-rose-500' : jitIn >= 15 ? 'bg-amber-500' : 'bg-emerald-500'}`;
     }
 
     const badgeJit = document.getElementById('gate-jitter-badge');
     if (badgeJit) {
-        badgeJit.textContent = jitIn < 30 ? 'PASS' : 'BREACH';
-        badgeJit.className = `w-12 text-center text-xs font-semibold rounded py-0.2 ${jitIn < 30 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'}`;
+        badgeJit.textContent = jitIn < 15 ? 'PASS' : (jitIn < 30 ? 'WARN' : 'BREACH');
+        badgeJit.className = `text-xs font-mono font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${jitIn < 15 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : (jitIn < 30 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20')}`;
     }
 
     // 4. WS RTT Delta & Visual Range Bar
     const elDRtt = document.getElementById('delta-ws-rtt');
     if (elDRtt) {
-        elDRtt.textContent = `${dRtt > 0 ? '+' : ''}${dRtt.toFixed(1)} ms`;
-        elDRtt.className = `w-16 text-right text-xs tabular-nums ${dRtt > 30 ? 'text-amber-400' : 'text-emerald-400'}`;
+        elDRtt.textContent = `${dRtt > 0 ? '+' : ''}${dRtt.toFixed(1)}ms`;
+        elDRtt.className = `text-xs font-bold tabular-nums flex-none ml-auto ${rttIn >= 250 ? 'text-rose-500' : (dRtt > 30 ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400')}`;
     }
 
     const barWs = document.getElementById('bar-ws-fill');
     if (barWs) {
-        barWs.style.transform = `scaleX(${Math.min(1.0, rttIn / 500.0)})`;
-        barWs.className = `h-full meter-fill w-full ${rttIn > 250 ? 'bg-rose-500' : 'bg-emerald-400'}`;
+        barWs.style.transform = `scaleX(${Math.min(1.0, Math.max(0.04, rttIn / 500.0))})`;
+        barWs.className = `h-full meter-fill w-full ${rttIn >= 250 ? 'bg-rose-500' : rttIn >= 150 ? 'bg-amber-500' : 'bg-emerald-500'}`;
     }
 
     const badgeWs = document.getElementById('gate-ws-badge');
     if (badgeWs) {
-        badgeWs.textContent = rttIn < 250 ? 'PASS' : 'BREACH';
-        badgeWs.className = `w-12 text-center text-xs font-semibold rounded py-0.2 ${rttIn < 250 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}`;
+        badgeWs.textContent = rttIn < 150 ? 'PASS' : (rttIn < 250 ? 'WARN' : 'BREACH');
+        badgeWs.className = `text-xs font-mono font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${rttIn < 150 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : (rttIn < 250 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20')}`;
     }
 
-    // Dynamic Threshold Approaching Warnings (Intuitive Popover Alerts)
+    // Single-line compact threshold alerts (zero vertical wrap)
     const warnLat = document.getElementById('warn-latency');
     if (warnLat) {
-        if (latIn >= 170 && latIn < 200) {
-            warnLat.textContent = 'Approaching 200ms limit';
-            warnLat.className = 'text-amber-500 font-semibold';
+        if (latIn >= 120 && latIn < 200) {
+            warnLat.textContent = 'Near 200ms';
+            warnLat.title = 'Approaching 200ms critical latency limit';
+            warnLat.className = 'text-amber-500 font-semibold truncate';
             warnLat.classList.remove('hidden');
         } else if (latIn >= 200) {
-            warnLat.textContent = 'Exceeds 200ms limit';
-            warnLat.className = 'text-rose-500 font-semibold';
+            warnLat.textContent = 'Over 200ms';
+            warnLat.title = 'Exceeds 200ms latency limit';
+            warnLat.className = 'text-rose-500 font-semibold truncate';
             warnLat.classList.remove('hidden');
         } else {
             warnLat.classList.add('hidden');
@@ -2058,13 +1954,15 @@ function updateLiveVisualFigures() {
 
     const warnLoss = document.getElementById('warn-loss');
     if (warnLoss) {
-        if (lossIn >= 1.5 && lossIn < 2.0) {
-            warnLoss.textContent = 'Approaching 2.0% limit';
-            warnLoss.className = 'text-amber-500 font-semibold';
+        if (lossIn >= 1.0 && lossIn < 2.0) {
+            warnLoss.textContent = 'Loss >1%';
+            warnLoss.title = 'Approaching 2.0% critical loss ceiling';
+            warnLoss.className = 'text-amber-500 font-semibold truncate';
             warnLoss.classList.remove('hidden');
         } else if (lossIn >= 2.0) {
-            warnLoss.textContent = 'Exceeds 2.0% limit';
-            warnLoss.className = 'text-rose-500 font-semibold';
+            warnLoss.textContent = 'Loss >2%';
+            warnLoss.title = 'Exceeds 2.0% critical packet loss limit';
+            warnLoss.className = 'text-rose-500 font-semibold truncate';
             warnLoss.classList.remove('hidden');
         } else {
             warnLoss.classList.add('hidden');
@@ -2073,13 +1971,15 @@ function updateLiveVisualFigures() {
 
     const warnJit = document.getElementById('warn-jitter');
     if (warnJit) {
-        if (jitIn >= 24 && jitIn < 30) {
-            warnJit.textContent = 'Approaching 30ms limit';
-            warnJit.className = 'text-amber-500 font-semibold';
+        if (jitIn >= 15 && jitIn < 30) {
+            warnJit.textContent = 'Over 15ms';
+            warnJit.title = 'Jitter above 15ms baseline';
+            warnJit.className = 'text-amber-500 font-semibold truncate';
             warnJit.classList.remove('hidden');
         } else if (jitIn >= 30) {
-            warnJit.textContent = 'Exceeds 30ms limit';
-            warnJit.className = 'text-rose-500 font-semibold';
+            warnJit.textContent = 'Over 30ms';
+            warnJit.title = 'Exceeds 30ms jitter ceiling';
+            warnJit.className = 'text-rose-500 font-semibold truncate';
             warnJit.classList.remove('hidden');
         } else {
             warnJit.classList.add('hidden');
@@ -2088,13 +1988,15 @@ function updateLiveVisualFigures() {
 
     const warnWs = document.getElementById('warn-ws-rtt');
     if (warnWs) {
-        if (rttIn >= 210 && rttIn < 250) {
-            warnWs.textContent = 'Approaching 250ms limit';
-            warnWs.className = 'text-amber-500 font-semibold';
+        if (rttIn >= 150 && rttIn < 250) {
+            warnWs.textContent = 'Near 250ms';
+            warnWs.title = 'Approaching 250ms WS RTT limit';
+            warnWs.className = 'text-amber-500 font-semibold truncate';
             warnWs.classList.remove('hidden');
         } else if (rttIn >= 250) {
-            warnWs.textContent = 'Exceeds 250ms limit';
-            warnWs.className = 'text-rose-500 font-semibold';
+            warnWs.textContent = 'Over 250ms';
+            warnWs.title = 'Exceeds 250ms WS RTT limit';
+            warnWs.className = 'text-rose-500 font-semibold truncate';
             warnWs.classList.remove('hidden');
         } else {
             warnWs.classList.add('hidden');
@@ -2120,134 +2022,83 @@ function initPieChartInteractions() {
 }
 
 function updateVisualAnalyticsDeck(lat, loss, jit, rtt) {
-    const isPassing = lat < 200 && loss < 2.0 && jit < 30 && rtt < 250;
     const isCritical = loss >= 2.0 || lat >= 350;
+    const isSnrPass = currentSnrDb >= 20.0;
+    const isLatPass = lat < 120.0;
+    const isLossPass = loss < 1.0;
+    const isJitPass = jit < 15.0;
+    const passedCount = (isSnrPass ? 1 : 0) + (isLatPass ? 1 : 0) + (isLossPass ? 1 : 0) + (isJitPass ? 1 : 0);
+    const isPassing = passedCount === 4;
 
-    // 1. Interactive 4-Gate Pop-Out Pie Chart
     const sliceSnr = document.getElementById('pie-slice-snr');
     const sliceLat = document.getElementById('pie-slice-latency');
     const sliceLoss = document.getElementById('pie-slice-loss');
     const sliceJit = document.getElementById('pie-slice-jitter');
 
-    const isSnrPass = currentSnrDb >= 24.0;
-    const isLatPass = lat < 120.0;
-    const isLossPass = loss < 1.0;
-    const isJitPass = jit < 15.0;
-
-    const passedCount = (isSnrPass ? 1 : 0) + (isLatPass ? 1 : 0) + (isLossPass ? 1 : 0) + (isJitPass ? 1 : 0);
-
-    if (sliceSnr) sliceSnr.setAttribute('fill', isSnrPass ? '#10B981' : (currentSnrDb >= 18.0 ? '#F59E0B' : '#EF4444'));
+    if (sliceSnr) sliceSnr.setAttribute('fill', isSnrPass ? '#10B981' : (currentSnrDb >= 16.0 ? '#F59E0B' : '#EF4444'));
     if (sliceLat) sliceLat.setAttribute('fill', isLatPass ? '#059669' : (lat < 200.0 ? '#F59E0B' : '#EF4444'));
-    if (sliceLoss) sliceLoss.setAttribute('fill', isLossPass ? '#047857' : '#EF4444');
+    if (sliceLoss) sliceLoss.setAttribute('fill', isLossPass ? '#047857' : (loss < 2.0 ? '#F59E0B' : '#EF4444'));
     if (sliceJit) sliceJit.setAttribute('fill', isJitPass ? '#34D399' : (jit < 30.0 ? '#F59E0B' : '#EF4444'));
 
     let compositeScorePct = Math.round((passedCount / 4.0) * 100);
     if (passedCount === 4) compositeScorePct = 98;
     if (isCritical) compositeScorePct = 42;
 
-    if (!activePieHoverGate) {
-        const centerVal = document.getElementById('pie-center-val');
-        const centerSt = document.getElementById('pie-center-status');
-        const centerSub = document.getElementById('pie-center-sub');
-        if (centerVal) centerVal.textContent = `${compositeScorePct}%`;
-        if (centerSt) {
-            centerSt.textContent = isCritical ? 'FAIL' : (isPassing ? 'OPTIMAL' : 'DEGRADED');
-            centerSt.className = `text-xs font-bold ${isCritical ? 'text-rose-600 dark:text-rose-400' : (isPassing ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400')} mt-1`;
-        }
-        if (centerSub) {
-            centerSub.textContent = isCritical ? 'P0 BREACH' : `${passedCount}/4 PASS`;
-        }
-    }
-
-    // Update Living Donut Gauge in Tile 1
     const donutScore = document.getElementById('donut-compliance-score');
     const donutSub = document.getElementById('donut-compliance-subtext');
     const donutCount = document.getElementById('donut-gates-pass-count');
     if (donutScore) donutScore.textContent = `${compositeScorePct}%`;
     if (donutSub) {
         donutSub.textContent = isCritical ? 'FAIL' : (isPassing ? 'OPTIMAL' : 'DEGRADED');
-        donutSub.className = `text-[10px] font-bold ${isCritical ? 'text-rose-600 dark:text-rose-400' : (isPassing ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400')} uppercase tracking-wider mt-0.5 leading-none`;
+        donutSub.className = `absolute top-1 left-0.5 z-20 text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border leading-none ${
+            isCritical
+                ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
+                : isPassing
+                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
+        }`;
     }
     if (donutCount) {
         donutCount.textContent = isCritical ? 'P0 BREACH' : `${passedCount}/4 PASS`;
-        donutCount.className = `text-[9px] font-mono ${isCritical ? 'text-rose-500' : 'text-[var(--text-muted)]'} mt-0.5 leading-none`;
+        donutCount.className = `font-bold text-xs ${isCritical ? 'text-rose-500' : isPassing ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
     }
 
-    // Update 4-Gate Metric Stack in Tile 1 (1, 2, 3, 4)
-    const valSnr = document.getElementById('val-gate-snr');
-    const pillSnr = document.getElementById('pill-gate-snr');
-    const dotSnr = document.getElementById('dot-gate-snr');
-    if (valSnr) valSnr.textContent = `${currentSnrDb.toFixed(1)} dB`;
-    if (pillSnr) {
-        pillSnr.textContent = isSnrPass ? 'PASS' : 'BREACH';
-        pillSnr.className = `text-[9px] px-1 py-0.2 rounded font-bold ${isSnrPass ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'} whitespace-nowrap`;
-    }
-    if (dotSnr) dotSnr.className = `w-1.5 h-1.5 rounded-full ${isSnrPass ? 'bg-emerald-500' : 'bg-rose-500'} flex-none`;
+    const syncGateHook = (valId, pillId, dotId, valText, isPass, warnText = 'BREACH') => {
+        const valEl = document.getElementById(valId);
+        const pillEl = document.getElementById(pillId);
+        const dotEl = document.getElementById(dotId);
+        if (valEl) valEl.textContent = valText;
+        if (pillEl) {
+            pillEl.textContent = isPass ? 'PASS' : warnText;
+            pillEl.className = `text-xs px-1.5 py-0.5 rounded font-bold whitespace-nowrap ${
+                isPass
+                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                    : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
+            }`;
+        }
+        if (dotEl) dotEl.className = `w-1.5 h-1.5 rounded-full ${isPass ? 'bg-emerald-500' : 'bg-rose-500'} flex-none`;
+    };
 
-    const valLatGate = document.getElementById('val-gate-latency');
-    const pillLatGate = document.getElementById('pill-gate-latency');
-    const dotLatGate = document.getElementById('dot-gate-latency');
-    if (valLatGate) valLatGate.textContent = `${lat.toFixed(1)} ms`;
-    if (pillLatGate) {
-        pillLatGate.textContent = isLatPass ? 'PASS' : 'BREACH';
-        pillLatGate.className = `text-[9px] px-1 py-0.2 rounded font-bold ${isLatPass ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'} whitespace-nowrap`;
-    }
-    if (dotLatGate) dotLatGate.className = `w-1.5 h-1.5 rounded-full ${isLatPass ? 'bg-emerald-500' : 'bg-rose-500'} flex-none`;
-
-    const valLossGate = document.getElementById('val-gate-loss');
-    const pillLossGate = document.getElementById('pill-gate-loss');
-    const dotLossGate = document.getElementById('dot-gate-loss');
-    if (valLossGate) valLossGate.textContent = `${loss.toFixed(1)}%`;
-    if (pillLossGate) {
-        pillLossGate.textContent = isLossPass ? 'PASS' : 'CRITICAL';
-        pillLossGate.className = `text-[9px] px-1 py-0.2 rounded font-bold ${isLossPass ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'} whitespace-nowrap`;
-    }
-    if (dotLossGate) dotLossGate.className = `w-1.5 h-1.5 rounded-full ${isLossPass ? 'bg-emerald-500' : 'bg-rose-500'} flex-none`;
-
-    const valJitGate = document.getElementById('val-gate-jitter');
-    const pillJitGate = document.getElementById('pill-gate-jitter');
-    const dotJitGate = document.getElementById('dot-gate-jitter');
-    if (valJitGate) valJitGate.textContent = `${jit.toFixed(1)} ms`;
-    if (pillJitGate) {
-        pillJitGate.textContent = isJitPass ? 'PASS' : 'BREACH';
-        pillJitGate.className = `text-[9px] px-1 py-0.2 rounded font-bold ${isJitPass ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'} whitespace-nowrap`;
-    }
-    if (dotJitGate) dotJitGate.className = `w-1.5 h-1.5 rounded-full ${isJitPass ? 'bg-emerald-500' : 'bg-amber-500'} flex-none`;
+    syncGateHook('val-gate-snr', 'pill-gate-snr', 'dot-gate-snr', `${currentSnrDb.toFixed(1)} dB`, isSnrPass, 'NOISE');
+    syncGateHook('val-gate-latency', 'pill-gate-latency', 'dot-gate-latency', `${lat.toFixed(1)} ms`, isLatPass, 'BREACH');
+    syncGateHook('val-gate-loss', 'pill-gate-loss', 'dot-gate-loss', `${loss.toFixed(1)}%`, isLossPass, loss >= 2.0 ? 'CRITICAL' : 'WARN');
+    syncGateHook('val-gate-jitter', 'pill-gate-jitter', 'dot-gate-jitter', `${jit.toFixed(1)} ms`, isJitPass, 'BREACH');
 
     // Update Drilldown Modal elements if open
-    const modalValSnr = document.getElementById('drilldown-snr-val');
-    const badgeSnr = document.getElementById('drilldown-snr-badge');
-    if (modalValSnr) modalValSnr.textContent = `${currentSnrDb.toFixed(1)} dB`;
-    if (badgeSnr) {
-        badgeSnr.textContent = `${currentSnrDb.toFixed(1)} dB [${isSnrPass ? 'PASS' : 'FAIL'}]`;
-        badgeSnr.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isSnrPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
-    }
+    const setDrill = (valId, badgeId, vTxt, bTxt, ok) => {
+        const ve = document.getElementById(valId);
+        const be = document.getElementById(badgeId);
+        if (ve) ve.textContent = vTxt;
+        if (be) {
+            be.textContent = bTxt;
+            be.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${ok ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+        }
+    };
+    setDrill('drilldown-snr-val', 'drilldown-snr-badge', `${currentSnrDb.toFixed(1)} dB`, `${currentSnrDb.toFixed(1)} dB [${isSnrPass ? 'PASS' : 'FAIL'}]`, isSnrPass);
+    setDrill('drilldown-latency-val', 'drilldown-latency-badge', `${lat.toFixed(1)} ms`, `${lat.toFixed(1)} ms [${isLatPass ? 'PASS' : 'FAIL'}]`, isLatPass);
+    setDrill('drilldown-loss-val', 'drilldown-loss-badge', `${loss.toFixed(1)}%`, `${loss.toFixed(1)}% LOSS [${isLossPass ? 'PASS' : 'FAIL'}]`, isLossPass);
+    setDrill('drilldown-jitter-val', 'drilldown-jitter-badge', `${jit.toFixed(1)} ms`, `${jit.toFixed(1)} ms [${isJitPass ? 'PASS' : 'FAIL'}]`, isJitPass);
 
-    const modalValLat = document.getElementById('drilldown-latency-val');
-    const badgeLat = document.getElementById('drilldown-latency-badge');
-    if (modalValLat) modalValLat.textContent = `${lat.toFixed(1)} ms`;
-    if (badgeLat) {
-        badgeLat.textContent = `${lat.toFixed(1)} ms [${isLatPass ? 'PASS' : 'FAIL'}]`;
-        badgeLat.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isLatPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
-    }
-
-    const modalValLoss = document.getElementById('drilldown-loss-val');
-    const badgeLoss = document.getElementById('drilldown-loss-badge');
-    if (modalValLoss) modalValLoss.textContent = `${loss.toFixed(1)}%`;
-    if (badgeLoss) {
-        badgeLoss.textContent = `${loss.toFixed(1)}% LOSS [${isLossPass ? 'PASS' : 'FAIL'}]`;
-        badgeLoss.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isLossPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
-    }
-
-    const modalValJit = document.getElementById('drilldown-jitter-val');
-    const badgeJit = document.getElementById('drilldown-jitter-badge');
-    if (modalValJit) modalValJit.textContent = `${jit.toFixed(1)} ms`;
-    if (badgeJit) {
-        badgeJit.textContent = `${jit.toFixed(1)} ms [${isJitPass ? 'PASS' : 'FAIL'}]`;
-        badgeJit.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isJitPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
-    }
-
-    // Living packet stats with dynamic color coding and real-time values
     const rateEl = document.getElementById('packet-stability-rating');
     if (rateEl) {
         if (isCritical) {
@@ -2262,7 +2113,7 @@ function updateVisualAnalyticsDeck(lat, loss, jit, rtt) {
         }
     }
 
-    drawLivingSpectralEqualizer(performance.now() / 1000);
+    drawLivingSpectralEqualizer(performance.now() / 1000, null);
     drawLivingPacketStream(performance.now() / 1000);
 }
 
@@ -2281,43 +2132,52 @@ function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
     const padding = 6;
     const barWidth = (canvas.width - padding * 2 - (barCount - 1) * gap) / barCount;
     const maxHeight = canvas.height - 20;
+    const isVoiceBand = (idx) => idx >= 3 && idx <= 11;
 
-    const isVoiceBand = (idx) => idx >= 3 && idx <= 11; // 400Hz to 3.1kHz
+    // Quiet baseline if neither mic calibration nor audio playback is streaming real FFT
+    if (!liveFreqData || liveFreqData.length === 0) {
+        spectralPeakHeights.fill(0);
+        ctx.strokeStyle = isLight ? 'rgba(100,116,139,0.28)' : 'rgba(148,163,184,0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padding, canvas.height - 8);
+        ctx.lineTo(canvas.width - padding, canvas.height - 8);
+        ctx.stroke();
 
-    let peakMaxVal = -40;
+        ctx.fillStyle = isLight ? 'rgba(100,116,139,0.35)' : 'rgba(148,163,184,0.3)';
+        for (let i = 0; i < barCount; i++) {
+            const x = padding + i * (barWidth + gap);
+            ctx.fillRect(x, canvas.height - 10, barWidth, 2);
+        }
+        return;
+    }
+
+    let peakMaxVal = -60;
+    let lowEnergy = 0;
+    let voiceEnergy = 0;
 
     for (let i = 0; i < barCount; i++) {
-        let h = 0;
-        if (liveFreqData && liveFreqData.length > 0) {
-            const dataIdx = Math.floor((i / barCount) * Math.min(liveFreqData.length, 128));
-            h = (liveFreqData[dataIdx] / 255.0) * maxHeight;
-        } else {
-            const baseShape = isVoiceBand(i) ? 0.75 : (i < 3 ? 0.25 : 0.35);
-            const wave = Math.sin(timeSec * 2.2 + i * 0.45) * 0.18 + Math.cos(timeSec * 1.4 - i * 0.25) * 0.10;
-            h = Math.max(8, (baseShape + wave) * maxHeight);
-        }
+        const dataIdx = Math.floor((i / barCount) * Math.min(liveFreqData.length, 32));
+        let h = Math.max(2, (liveFreqData[dataIdx] / 255.0) * maxHeight);
+        if (i < 3) lowEnergy += liveFreqData[dataIdx];
+        if (isVoiceBand(i)) voiceEnergy += liveFreqData[dataIdx];
 
         let alpha = 1.0;
         if (spectralMode === 1 && !isVoiceBand(i)) {
-            alpha = 0.20;
-            h *= 0.35;
+            alpha = 0.25;
+            h *= 0.4;
         }
-
-        if (h > spectralPeakHeights[i]) {
-            spectralPeakHeights[i] = h;
-        } else {
-            spectralPeakHeights[i] = Math.max(h, spectralPeakHeights[i] - 0.4);
-        }
+        spectralPeakHeights[i] = h > spectralPeakHeights[i] ? h : Math.max(h, spectralPeakHeights[i] - 0.6);
 
         const x = padding + i * (barWidth + gap);
         const y = canvas.height - 10 - h;
+        const isDegradedStream = (activeAudioMeta && activeAudioMeta.is_degraded) || (currentSnrDb > 0 && currentSnrDb < 18.0);
+        const isBreachedBand = isDegradedStream && i < 3;
 
-        const isBreachedBand = (currentSnrDb > 0 && currentSnrDb < 18 && !isVoiceBand(i));
         const grad = ctx.createLinearGradient(0, y, 0, canvas.height - 10);
         if (isBreachedBand) {
-            const cStr = i < 3 ? '245, 158, 11' : '239, 68, 68';
-            grad.addColorStop(0, `rgba(${cStr}, ${0.95 * alpha})`);
-            grad.addColorStop(1, `rgba(${cStr}, ${0.2 * alpha})`);
+            grad.addColorStop(0, `rgba(245, 158, 11, ${0.95 * alpha})`);
+            grad.addColorStop(1, `rgba(245, 158, 11, ${0.2 * alpha})`);
         } else if (isLight) {
             grad.addColorStop(0, `rgba(5, 150, 105, ${0.9 * alpha})`);
             grad.addColorStop(1, `rgba(5, 150, 105, ${0.2 * alpha})`);
@@ -2325,19 +2185,13 @@ function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
             grad.addColorStop(0, `rgba(16, 185, 129, ${0.95 * alpha})`);
             grad.addColorStop(1, `rgba(16, 185, 129, ${0.2 * alpha})`);
         }
-
         ctx.fillStyle = grad;
         ctx.fillRect(x, y, barWidth, h);
 
-        // Continuous integrated glowing cap directly atop the bar (Zero floating breaks/glitches)
-        if (isBreachedBand) {
-            ctx.fillStyle = i < 3 ? '#F59E0B' : '#EF4444';
-        } else {
-            ctx.fillStyle = isLight ? `rgba(16, 185, 129, ${alpha})` : `rgba(52, 211, 153, ${alpha})`;
-        }
+        ctx.fillStyle = isBreachedBand ? '#F59E0B' : (isLight ? '#059669' : '#34D399');
         ctx.fillRect(x, y, barWidth, Math.min(3, h));
 
-        const dbfs = Math.round(-38 + (h / maxHeight) * 26);
+        const dbfs = Math.round(-48 + (h / maxHeight) * 40);
         if (dbfs > peakMaxVal) peakMaxVal = dbfs;
     }
 
@@ -2348,21 +2202,23 @@ function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
     ctx.lineTo(canvas.width - padding, canvas.height - 6);
     ctx.stroke();
 
-    const peakEl = document.getElementById('spectral-peak-dbfs');
-    if (peakEl) peakEl.textContent = `${peakMaxVal} dBFS Peak`;
-
+    const avgLow = lowEnergy / 3;
+    const avgVoice = voiceEnergy / 9;
+    const floorEl = document.getElementById('spectral-floor-readout');
+    const voiceEl = document.getElementById('spectral-voice-status');
     const modeBadge = document.getElementById('spectral-mode-badge');
+
+    const degradedNoise = (activeAudioMeta && activeAudioMeta.is_degraded) || (avgLow > avgVoice * 1.25 && avgLow > 45);
+    if (floorEl) floorEl.textContent = `Peak: ${peakMaxVal} dBFS`;
+    if (voiceEl) {
+        voiceEl.textContent = degradedNoise ? 'Noise Floor High' : 'Voice Band Clear';
+        voiceEl.className = degradedNoise ? 'font-semibold text-amber-500' : 'font-semibold text-emerald-600 dark:text-emerald-400';
+    }
     if (modeBadge) {
-        if (!document.getElementById('input-courtroom-id')?.value) {
-            modeBadge.textContent = 'Standby';
-            modeBadge.className = 'text-xs text-slate-500 font-bold px-2 py-0.5 rounded bg-slate-500/10 border border-slate-500/20';
-        } else if (currentSnrDb > 0 && currentSnrDb < 18) {
-            modeBadge.textContent = 'Acoustic Alert • High Noise Floor';
-            modeBadge.className = 'text-xs text-amber-500 font-bold px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30';
-        } else {
-            modeBadge.textContent = 'Live EQ • Voice Clear';
-            modeBadge.className = 'text-xs text-emerald-600 dark:text-emerald-400 font-bold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20';
-        }
+        modeBadge.textContent = degradedNoise ? 'Fan/Drop Noise' : spectralModes[spectralMode].name;
+        modeBadge.className = degradedNoise
+            ? 'text-xs text-amber-500 font-bold px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30'
+            : 'text-xs text-emerald-600 dark:text-emerald-400 font-bold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20';
     }
 }
 
@@ -2376,33 +2232,60 @@ function drawLivingPacketStream(timeSec) {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    const lat = parseFloat(document.getElementById('in-latency')?.value) || 35.0;
+    const hasBench = !!(document.getElementById('input-courtroom-id')?.value?.trim());
+    const bufferFillEl = document.getElementById('packet-buffer-fill');
+    const bufferPctEl = document.getElementById('packet-buffer-pct');
+    const rawLat = document.getElementById('in-latency')?.value ?? '';
+
+    if (!hasBench || rawLat === '' || networkHistory.length === 0) {
+        ctx.strokeStyle = isLight ? 'rgba(100,116,139,0.28)' : 'rgba(148,163,184,0.25)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(12, canvas.height / 2);
+        ctx.lineTo(canvas.width - 12, canvas.height / 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (bufferFillEl && bufferPctEl) {
+            bufferPctEl.textContent = hasBench ? 'Ready • Awaiting Probe' : 'Standby (--)';
+            bufferPctEl.className = 'font-bold text-[var(--text-muted)] font-mono text-xs';
+            bufferFillEl.style.width = '0%';
+            bufferFillEl.className = 'h-full bg-slate-500/40 rounded-full transition-all duration-300';
+        }
+        return;
+    }
+
+    const lat = parseFloat(rawLat) || 0.0;
     const loss = parseFloat(document.getElementById('in-loss')?.value) || 0.0;
-    const jit = parseFloat(document.getElementById('in-jitter')?.value) || 4.5;
+    const jit = parseFloat(document.getElementById('in-jitter')?.value) || 0.0;
     const isCritical = loss >= 2.0 || lat >= 350;
 
-    // Carrier Wave Trace
-    ctx.strokeStyle = isLight ? 'rgba(5, 150, 105, 0.18)' : 'rgba(16, 185, 129, 0.16)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    for (let x = 0; x < canvas.width; x += 5) {
-        const y = (canvas.height / 2) + Math.sin(timeSec * 3.0 + x * 0.04) * (jit * 1.5);
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    const packetCount = 18;
+    const slice = networkHistory.slice(-18);
+    const packetCount = slice.length;
     const totalW = canvas.width - 24;
-    const step = totalW / (packetCount - 1);
+    const step = packetCount > 1 ? totalW / (packetCount - 1) : 0;
     const startX = 12;
 
-    for (let i = 0; i < packetCount; i++) {
+    ctx.strokeStyle = isCritical ? 'rgba(239, 68, 68, 0.25)' : (isLight ? 'rgba(5, 150, 105, 0.22)' : 'rgba(16, 185, 129, 0.20)');
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    slice.forEach((pkt, i) => {
         const x = startX + i * step;
-        const waveY = Math.sin(timeSec * 2.5 + i * 0.6) * Math.min(10, jit * 1.2);
-        const y = (canvas.height / 2 - 4) + waveY;
+        const normJit = Math.max(-18, Math.min(18, (pkt.jitter - jit) * 1.4));
+        const y = (canvas.height / 2) + normJit;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
 
-        const isDropped = (isCritical && (i === 3 || i === 8 || i === 14)) || (loss > 0 && i === 7);
+    const dropInterval = loss > 0 ? Math.max(2, Math.round(100 / Math.max(loss * 6, 6))) : 999;
+
+    slice.forEach((pkt, i) => {
+        const x = startX + i * step;
+        const normJit = Math.max(-18, Math.min(18, (pkt.jitter - jit) * 1.4));
+        const y = (canvas.height / 2) + normJit;
+        const isDropped = loss >= 1.0 && ((i + 1) % dropInterval === 0);
         const isHovered = (hoveredPacketIndex === i);
 
         const pWidth = isHovered ? 14 : 10;
@@ -2411,32 +2294,20 @@ function drawLivingPacketStream(timeSec) {
         const pY = y - pHeight / 2;
 
         ctx.beginPath();
-        if (ctx.roundRect) {
-            ctx.roundRect(pX, pY, pWidth, pHeight, 3);
-        } else {
-            ctx.rect(pX, pY, pWidth, pHeight);
-        }
+        if (ctx.roundRect) ctx.roundRect(pX, pY, pWidth, pHeight, 3);
+        else ctx.rect(pX, pY, pWidth, pHeight);
 
-        if (isDropped) {
-            ctx.fillStyle = '#EF4444';
-            ctx.shadowColor = 'rgba(239, 68, 68, 0.6)';
-            ctx.shadowBlur = 6;
-        } else {
-            ctx.fillStyle = isLight ? '#059669' : '#10B981';
-            ctx.shadowColor = isLight ? 'rgba(5, 150, 105, 0.4)' : 'rgba(16, 185, 129, 0.5)';
-            ctx.shadowBlur = isHovered ? 10 : 4;
-        }
+        ctx.fillStyle = isDropped ? '#EF4444' : (isLight ? '#059669' : '#10B981');
         ctx.fill();
-        ctx.shadowBlur = 0;
 
         ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
         ctx.fillRect(pX + 2, pY + 2, pWidth - 4, 2);
 
         if (isHovered) {
-            const pktLat = isDropped ? 'DROPPED' : `${(lat + Math.sin(i) * jit).toFixed(1)}ms`;
+            const pktLat = isDropped ? 'DROPPED' : `${pkt.rtt.toFixed(1)}ms`;
             ctx.fillStyle = isLight ? '#0F172A' : '#1E293B';
             ctx.fillRect(x - 28, pY - 22, 56, 18);
-            ctx.strokeStyle = isLight ? '#059669' : '#10B981';
+            ctx.strokeStyle = isDropped ? '#EF4444' : '#10B981';
             ctx.lineWidth = 1;
             ctx.strokeRect(x - 28, pY - 22, 56, 18);
             ctx.fillStyle = '#FFFFFF';
@@ -2444,25 +2315,19 @@ function drawLivingPacketStream(timeSec) {
             ctx.textAlign = 'center';
             ctx.fillText(pktLat, x, pY - 9);
         }
-    }
+    });
 
-    // Dynamic DOM Audio Ingestion Buffer Gauge Synchronization
-    const bufferFillEl = document.getElementById('packet-buffer-fill');
-    const bufferPctEl = document.getElementById('packet-buffer-pct');
     if (bufferFillEl && bufferPctEl) {
-        if (!document.getElementById('input-courtroom-id')?.value) {
-            bufferPctEl.textContent = 'Standby';
-            bufferFillEl.style.width = '0%';
-        } else if (isCritical) {
-            const bufLevel = Math.max(12, Math.round(35 + Math.sin(timeSec * 3) * 15));
+        if (isCritical) {
+            const bufLevel = Math.max(15, Math.round(100 - loss * 14));
             bufferPctEl.textContent = `${bufLevel}% [BUFFER DRAIN]`;
-            bufferPctEl.className = 'font-bold text-rose-500 font-mono text-[10px]';
+            bufferPctEl.className = 'font-bold text-rose-500 font-mono text-xs';
             bufferFillEl.style.width = `${bufLevel}%`;
             bufferFillEl.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
         } else {
-            const bufLevel = Math.min(100, Math.round(96 + Math.sin(timeSec * 2) * 3));
+            const bufLevel = Math.min(100, Math.max(70, Math.round(100 - loss * 8 - jit * 0.2)));
             bufferPctEl.textContent = `${bufLevel}% (Healthy)`;
-            bufferPctEl.className = 'font-bold text-emerald-600 dark:text-emerald-400 font-mono text-[10px]';
+            bufferPctEl.className = 'font-bold text-emerald-600 dark:text-emerald-400 font-mono text-xs';
             bufferFillEl.style.width = `${bufLevel}%`;
             bufferFillEl.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
         }
@@ -2535,41 +2400,83 @@ function initLivingVisualizers() {
 
     const openGatesModal = () => {
         if (!gatesModal) return;
-        const lat = parseFloat(document.getElementById('in-latency')?.value) || 35.0;
-        const loss = parseFloat(document.getElementById('in-loss')?.value) || 0.0;
-        const jit = parseFloat(document.getElementById('in-jitter')?.value) || 4.5;
+        const hasBench = !!(document.getElementById('input-courtroom-id')?.value?.trim());
+        const lat = parseFloat(document.getElementById('in-latency')?.value);
+        const loss = parseFloat(document.getElementById('in-loss')?.value);
+        const jit = parseFloat(document.getElementById('in-jitter')?.value);
+        const headerBadge = document.getElementById('drilldown-header-badge');
+
+        if (!hasBench || isNaN(lat)) {
+            if (headerBadge) {
+                headerBadge.textContent = 'STANDBY • SELECT BENCH';
+                headerBadge.className = 'px-2 py-0.5 rounded text-xs font-bold bg-slate-500/15 text-[var(--text-secondary)] border border-[var(--border-alpha)]';
+            }
+            const setIdle = (vId, bId) => {
+                const ve = document.getElementById(vId);
+                const be = document.getElementById(bId);
+                if (ve) ve.textContent = '--';
+                if (be) {
+                    be.textContent = 'STANDBY';
+                    be.className = 'px-2 py-0.5 rounded text-xs font-mono font-bold bg-slate-500/15 text-[var(--text-secondary)]';
+                }
+            };
+            setIdle('drilldown-snr-val', 'drilldown-snr-badge');
+            setIdle('drilldown-latency-val', 'drilldown-latency-badge');
+            setIdle('drilldown-loss-val', 'drilldown-loss-badge');
+            setIdle('drilldown-jitter-val', 'drilldown-jitter-badge');
+            gatesModal.classList.remove('hidden');
+            return;
+        }
+
         const snr = currentSnrDb || 28.0;
+        const passSnr = snr >= 20.0;
+        const passLat = lat < 120.0;
+        const passLoss = loss < 1.0;
+        const passJit = jit < 15.0;
+        const passCount = (passSnr ? 1 : 0) + (passLat ? 1 : 0) + (passLoss ? 1 : 0) + (passJit ? 1 : 0);
+
+        if (headerBadge) {
+            const isCrit = loss >= 2.0 || lat >= 350.0;
+            headerBadge.textContent = `${passCount}/4 PASS [${isCrit ? 'CRITICAL' : passCount === 4 ? 'OPTIMAL' : 'DEGRADED'}]`;
+            headerBadge.className = `px-2 py-0.5 rounded text-xs font-bold border ${
+                isCrit
+                    ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border-rose-500/30'
+                    : passCount === 4
+                    ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                    : 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30'
+            }`;
+        }
 
         const valSnr = document.getElementById('drilldown-snr-val');
         const badgeSnr = document.getElementById('drilldown-snr-badge');
         if (valSnr) valSnr.textContent = `${snr.toFixed(1)} dB`;
         if (badgeSnr) {
-            badgeSnr.textContent = `${snr.toFixed(1)} dB [${snr >= 22.0 ? 'PASS' : 'FAIL'}]`;
-            badgeSnr.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${snr >= 22.0 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+            badgeSnr.textContent = `${snr.toFixed(1)} dB [${passSnr ? 'PASS' : 'FAIL'}]`;
+            badgeSnr.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${passSnr ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
         }
 
         const valLat = document.getElementById('drilldown-latency-val');
         const badgeLat = document.getElementById('drilldown-latency-badge');
         if (valLat) valLat.textContent = `${lat.toFixed(1)} ms`;
         if (badgeLat) {
-            badgeLat.textContent = `${lat.toFixed(1)} ms [${lat < 120.0 ? 'PASS' : 'FAIL'}]`;
-            badgeLat.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${lat < 120.0 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+            badgeLat.textContent = `${lat.toFixed(1)} ms [${passLat ? 'PASS' : 'FAIL'}]`;
+            badgeLat.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${passLat ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
         }
 
         const valLoss = document.getElementById('drilldown-loss-val');
         const badgeLoss = document.getElementById('drilldown-loss-badge');
         if (valLoss) valLoss.textContent = `${loss.toFixed(1)}%`;
         if (badgeLoss) {
-            badgeLoss.textContent = `${loss.toFixed(1)}% LOSS [${loss < 1.0 ? 'PASS' : 'FAIL'}]`;
-            badgeLoss.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${loss < 1.0 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+            badgeLoss.textContent = `${loss.toFixed(1)}% LOSS [${passLoss ? 'PASS' : 'FAIL'}]`;
+            badgeLoss.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${passLoss ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
         }
 
         const valJit = document.getElementById('drilldown-jitter-val');
         const badgeJit = document.getElementById('drilldown-jitter-badge');
         if (valJit) valJit.textContent = `${jit.toFixed(1)} ms`;
         if (badgeJit) {
-            badgeJit.textContent = `${jit.toFixed(1)} ms [${jit < 15.0 ? 'PASS' : 'FAIL'}]`;
-            badgeJit.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${jit < 15.0 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+            badgeJit.textContent = `${jit.toFixed(1)} ms [${passJit ? 'PASS' : 'FAIL'}]`;
+            badgeJit.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${passJit ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
         }
 
         gatesModal.classList.remove('hidden');
@@ -2579,7 +2486,6 @@ function initLivingVisualizers() {
         if (gatesModal) gatesModal.classList.add('hidden');
     };
 
-    // Full-screen modal triggers on Pop-Out and Inspect
     btnPopoutGates?.addEventListener('click', (e) => {
         e.stopPropagation();
         openGatesModal();
@@ -2594,110 +2500,10 @@ function initLivingVisualizers() {
         if (e.target === gatesModal) closeGatesModal();
     });
 
-    // In-Tile Quadrant Drill-Down Logic
-    function showInTileQuadrantDrilldown(gateKey) {
-        const defaultHeader = document.getElementById('donut-default-header');
-        const defaultCircle = document.getElementById('donut-circle-container');
-        const defaultFooter = document.getElementById('donut-default-footer');
-        const drilldownHeader = document.getElementById('donut-drilldown-header');
-        const drilldownContent = document.getElementById('donut-quadrant-drilldown');
-
-        if (!drilldownHeader || !drilldownContent) return;
-
-        const lat = parseFloat(document.getElementById('in-latency')?.value) || 35.0;
-        const loss = parseFloat(document.getElementById('in-loss')?.value) || 0.0;
-        const jit = parseFloat(document.getElementById('in-jitter')?.value) || 4.5;
-        const snr = currentSnrDb || 28.0;
-
-        const titleEl = document.getElementById('donut-drilldown-title');
-        const nameEl = document.getElementById('in-tile-gate-name');
-        const badgeEl = document.getElementById('in-tile-gate-badge');
-        const valEl = document.getElementById('in-tile-metric-val');
-        const limitEl = document.getElementById('in-tile-metric-limit');
-        const barEl = document.getElementById('in-tile-meter-bar');
-        const sub1 = document.getElementById('in-tile-sub-metric1');
-        const sub2 = document.getElementById('in-tile-sub-metric2');
-
-        if (gateKey === 'snr') {
-            const isPass = snr >= 22.0;
-            if (titleEl) titleEl.textContent = 'Gate 1: Acoustic SNR';
-            if (nameEl) nameEl.textContent = 'Acoustic Signal-to-Noise';
-            if (badgeEl) {
-                badgeEl.textContent = `${snr.toFixed(1)} dB [${isPass ? 'PASS' : 'FAIL'}]`;
-                badgeEl.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
-            }
-            if (valEl) valEl.textContent = `${snr.toFixed(1)} dB`;
-            if (limitEl) limitEl.textContent = '> 22.0 dB Floor';
-            if (barEl) barEl.style.width = `${Math.min(100, Math.max(10, (snr / 35.0) * 100))}%`;
-            if (sub1) sub1.textContent = `+${Math.max(0, snr - 22.0).toFixed(1)} dB Margin`;
-            if (sub2) sub2.textContent = 'HP 320 FHD PCM';
-        } else if (gateKey === 'latency') {
-            const isPass = lat < 120.0;
-            if (titleEl) titleEl.textContent = 'Gate 2: Uplink Latency';
-            if (nameEl) nameEl.textContent = 'Network Transit RTT';
-            if (badgeEl) {
-                badgeEl.textContent = `${lat.toFixed(1)} ms [${isPass ? 'PASS' : 'FAIL'}]`;
-                badgeEl.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
-            }
-            if (valEl) valEl.textContent = `${lat.toFixed(1)} ms`;
-            if (limitEl) limitEl.textContent = '< 120.0 ms Ceiling';
-            if (barEl) barEl.style.width = `${Math.min(100, Math.max(10, (lat / 200.0) * 100))}%`;
-            if (sub1) sub1.textContent = `${Math.max(0, 120.0 - lat).toFixed(1)} ms Headroom`;
-            if (sub2) sub2.textContent = 'Leased Fiber SLA';
-        } else if (gateKey === 'loss') {
-            const isPass = loss < 1.0;
-            if (titleEl) titleEl.textContent = 'Gate 3: Packet Loss';
-            if (nameEl) nameEl.textContent = 'Frame Drop Rate';
-            if (badgeEl) {
-                badgeEl.textContent = `${loss.toFixed(1)}% [${isPass ? 'PASS' : 'FAIL'}]`;
-                badgeEl.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
-            }
-            if (valEl) valEl.textContent = `${loss.toFixed(1)}%`;
-            if (limitEl) limitEl.textContent = '< 1.0% Limit';
-            if (barEl) barEl.style.width = `${loss === 0 ? 100 : Math.max(10, 100 - (loss * 20))}%`;
-            if (sub1) sub1.textContent = 'FEC Active (RS-8/4)';
-            if (sub2) sub2.textContent = 'Buffer 100% Intact';
-        } else if (gateKey === 'jitter') {
-            const isPass = jit < 15.0;
-            if (titleEl) titleEl.textContent = 'Gate 4: Jitter Buffer';
-            if (nameEl) nameEl.textContent = 'Arrival Variation';
-            if (badgeEl) {
-                badgeEl.textContent = `${jit.toFixed(1)} ms [${isPass ? 'PASS' : 'FAIL'}]`;
-                badgeEl.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
-            }
-            if (valEl) valEl.textContent = `${jit.toFixed(1)} ms`;
-            if (limitEl) limitEl.textContent = '< 15.0 ms Limit';
-            if (barEl) barEl.style.width = `${Math.min(100, Math.max(10, (jit / 20.0) * 100))}%`;
-            if (sub1) sub1.textContent = 'Adaptive 20ms Sync';
-            if (sub2) sub2.textContent = '0 Overrun Events';
-        }
-
-        defaultHeader?.classList.add('hidden');
-        defaultCircle?.classList.add('hidden');
-        drilldownHeader?.classList.remove('hidden');
-        drilldownContent?.classList.remove('hidden');
-    }
-
-    function hideInTileQuadrantDrilldown() {
-        document.getElementById('donut-default-header')?.classList.remove('hidden');
-        document.getElementById('donut-circle-container')?.classList.remove('hidden');
-        document.getElementById('donut-drilldown-header')?.classList.add('hidden');
-        document.getElementById('donut-quadrant-drilldown')?.classList.add('hidden');
-    }
-
-    document.getElementById('btn-back-donut')?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        hideInTileQuadrantDrilldown();
-    });
-    document.getElementById('btn-close-donut-drilldown')?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        hideInTileQuadrantDrilldown();
-    });
-
     ['snr', 'latency', 'loss', 'jitter'].forEach(key => {
         document.getElementById(`pie-slice-${key}`)?.addEventListener('click', (e) => {
             e.stopPropagation();
-            openGatesModal(key);
+            openGatesModal();
         });
     });
 
@@ -2742,26 +2548,23 @@ function initLivingVisualizers() {
     if (selectUplink) {
         selectUplink.addEventListener('change', () => {
             const val = selectUplink.value;
-            let targetRtt = 35.0;
-            let targetJitter = 4.5;
-            let badgeText = "HC Fiber Leased Line (35ms SLA)";
+            let badgeText = "Route: Standby";
+            let badgeCls = "text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-500/10 px-2 py-0.5 rounded border border-[var(--border-alpha)]";
 
-            if (val === 'GOLDEN-DC-HYBRID') {
-                targetRtt = 70.0;
-                targetJitter = 12.0;
+            if (val === 'GOLDEN-HC-FIBER') {
+                badgeText = "HC Fiber Leased Line (35ms SLA)";
+                badgeCls = "text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20";
+            } else if (val === 'GOLDEN-DC-HYBRID') {
                 badgeText = "DC Dual-ISP Hybrid (70ms) • Active-Standby";
+                badgeCls = "text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20";
             } else if (val === 'GOLDEN-TL-EDGE') {
-                targetRtt = 110.0;
-                targetJitter = 18.0;
                 badgeText = "Taluka Edge 4G (110ms) • Mobile Uplink";
+                badgeCls = "text-xs font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20";
             }
 
-            if (routeBadge) routeBadge.textContent = badgeText;
-
-            networkHistory = [];
-            for (let k = 0; k < 50; k++) {
-                const waveRtt = targetRtt + Math.sin(k * 0.4) * (targetJitter * 1.2) + (Math.random() - 0.5) * targetJitter;
-                networkHistory.push({ rtt: Math.max(10, waveRtt), jitter: targetJitter });
+            if (routeBadge) {
+                routeBadge.textContent = badgeText;
+                routeBadge.className = badgeCls;
             }
             drawNetworkStripChart();
         });
@@ -2776,6 +2579,13 @@ document.getElementById('btn-toggle-override').addEventListener('click', () => {
     const inputs = ['in-latency', 'in-loss', 'in-jitter', 'in-ws-rtt'];
 
     if (isOverrideMode) {
+        const profileId = document.getElementById('select-golden-profile')?.value || 'GOLDEN-HC-FIBER';
+        const targets = GOLDEN_TARGETS[profileId] || GOLDEN_TARGETS['GOLDEN-HC-FIBER'];
+        if (!document.getElementById('in-latency').value) document.getElementById('in-latency').value = targets.latency.toFixed(1);
+        if (!document.getElementById('in-loss').value) document.getElementById('in-loss').value = targets.loss.toFixed(1);
+        if (!document.getElementById('in-jitter').value) document.getElementById('in-jitter').value = targets.jitter.toFixed(1);
+        if (!document.getElementById('in-ws-rtt').value) document.getElementById('in-ws-rtt').value = targets.ws_rtt.toFixed(1);
+
         btn.textContent = "Lock";
         btn.className = "text-xs px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 pressable font-bold transition-colors";
         readouts.forEach(id => document.getElementById(id).classList.add('hidden'));
@@ -2822,9 +2632,31 @@ document.getElementById('btn-run-diagnostic').addEventListener('click', async ()
 });
 
 async function executePreFlightCheck() {
-    const rawCourtroomId = document.getElementById('input-courtroom-id').value;
+    const inputEl = document.getElementById('input-courtroom-id');
+    const rawCourtroomId = inputEl ? inputEl.value : '';
+    if (!rawCourtroomId || !rawCourtroomId.trim()) {
+        showUndoToast("Select a Courtroom Bench first before verifying telemetry.", null, 3500);
+        inputEl?.focus();
+        return;
+    }
+
     const courtroomId = normalizeCourtroomId(rawCourtroomId);
-    document.getElementById('input-courtroom-id').value = courtroomId;
+    if (!courtroomId) {
+        showUndoToast("Select a valid Courtroom Bench first.", null, 3500);
+        inputEl?.focus();
+        return;
+    }
+    inputEl.value = courtroomId;
+
+    if (!isOverrideMode) {
+        const profileId = document.getElementById('select-golden-profile')?.value || 'GOLDEN-HC-FIBER';
+        const targets = GOLDEN_TARGETS[profileId] || GOLDEN_TARGETS['GOLDEN-HC-FIBER'];
+        // WHY: Standby hides unverified numbers by leaving inputs empty; seed baseline targets right before the WebSocket probe overwrites them with live measurements.
+        if (!document.getElementById('in-latency').value) document.getElementById('in-latency').value = targets.latency.toFixed(1);
+        if (!document.getElementById('in-loss').value) document.getElementById('in-loss').value = targets.loss.toFixed(1);
+        if (!document.getElementById('in-jitter').value) document.getElementById('in-jitter').value = targets.jitter.toFixed(1);
+        if (!document.getElementById('in-ws-rtt').value) document.getElementById('in-ws-rtt').value = targets.ws_rtt.toFixed(1);
+    }
 
     const latVal = parseFloat(document.getElementById('in-latency').value);
     const lossVal = parseFloat(document.getElementById('in-loss').value);
@@ -2841,20 +2673,17 @@ async function executePreFlightCheck() {
     const progressBar = document.getElementById('progress-bar');
     const progressPct = document.getElementById('progress-pct');
     const probeStatusText = document.getElementById('probe-status-text');
-
-    // Immediate Verdict Reset & Skeleton Cross-Fade Initialization
-    const verdictBanner = document.getElementById('verdict-banner');
+    const idlePosture = document.getElementById('status-idle-posture');
     const verdictContent = document.getElementById('verdict-content');
     const skeletonLoader = document.getElementById('skeleton-verdict-loader');
+
     if (verdictAutoDismissTimer) {
         clearTimeout(verdictAutoDismissTimer);
         verdictAutoDismissTimer = null;
     }
-    if (verdictBanner) {
-        verdictBanner.classList.remove('max-h-0', 'opacity-0', 'pointer-events-none', 'mb-0');
-        verdictBanner.classList.add('max-h-32', 'opacity-100', 'pointer-events-auto', 'mb-1.5');
-    }
+    if (idlePosture) idlePosture.classList.add('hidden');
     if (verdictContent) verdictContent.classList.add('hidden');
+    if (progressContainer) progressContainer.classList.remove('hidden');
     if (skeletonLoader) skeletonLoader.classList.remove('hidden');
 
     const benchName = document.getElementById('input-bench-name')?.value || 'Active Bench';
@@ -3117,10 +2946,6 @@ async function submitDiagnosticReport() {
         // Track verified benches in live session
         if (!window.sessionVerifiedBenches) window.sessionVerifiedBenches = new Set();
         window.sessionVerifiedBenches.add(courtroomId);
-        const monitoredCountEl = document.getElementById('stat-monitored-count');
-        if (monitoredCountEl) {
-            monitoredCountEl.textContent = `${Math.max(6, window.sessionVerifiedBenches.size)} Monitored`;
-        }
 
         await pollFleetOverview();
         await pollIncidents();
@@ -3132,6 +2957,8 @@ async function submitDiagnosticReport() {
 function recordLiveIncidentFromCheck(data) {
     if (data.verdict === 'OPTIMAL') return; // Strict: OPTIMAL is never logged as an incident
     const now = new Date();
+    const benchCode = (data.courtroom_id || 'BENCH').split('-').pop();
+    const issueKey = data.linear_ticket_created ? `ADL-${benchCode}` : 'NONE';
     const newInc = {
         id: data.incident_id || `INC-${data.state}-${data.courtroom_id}-${Date.now().toString().slice(-6)}`,
         courtroom_id: data.courtroom_id,
@@ -3141,13 +2968,13 @@ function recordLiveIncidentFromCheck(data) {
         title: `[Courtroom Alert] ${data.courtroom_id} (${data.state}) - Pre-Flight Diagnostic ${data.verdict}`,
         details: (data.evaluation && data.evaluation.summary) ? data.evaluation.summary : "Quality gate threshold breach detected during pre-flight check.",
         slack_status: data.slack_alert_sent ? 'DELIVERED' : 'DISPATCHED',
-        linear_status: data.linear_ticket_created ? 'CREATED_ALL-7' : 'CREATED_ALL-8',
-        linear_issue_id: 'ALL-7',
+        linear_status: data.linear_ticket_created ? `CREATED_${issueKey}` : 'NOT_REQUIRED',
+        linear_issue_id: issueKey,
         created_at: now.toISOString(),
         isNew: true
     };
 
-    const exists = incidentsCache.some(i => i.id === newInc.id || (i.courtroom_id === newInc.courtroom_id && i.linear_issue_id === newInc.linear_issue_id));
+    const exists = incidentsCache.some(i => i.id === newInc.id);
     if (!exists) {
         incidentsCache.unshift(newInc);
         renderIncidentsTable(incidentsCache);
@@ -3158,7 +2985,8 @@ function recordLiveIncidentFromCheck(data) {
 // 7. Ephemeral Verdict Notification Banner (Peak-End Rule)
 // -------------------------------------------------------------
 function renderVerdictResult(data) {
-    const banner = document.getElementById('verdict-banner');
+    const idlePosture = document.getElementById('status-idle-posture');
+    const progressContainer = document.getElementById('progress-container');
     const content = document.getElementById('verdict-content');
     const skeleton = document.getElementById('skeleton-verdict-loader');
     const verdictTargetBench = document.getElementById('verdict-target-bench');
@@ -3173,13 +3001,11 @@ function renderVerdictResult(data) {
     const receiptLinear = document.getElementById('receipt-linear');
     const btnEmergency = document.getElementById('btn-emergency-fallback');
 
+    if (idlePosture) idlePosture.classList.add('hidden');
+    if (progressContainer) progressContainer.classList.add('hidden');
     if (skeleton) skeleton.classList.add('hidden');
     if (content) {
         content.classList.remove('hidden', 'border-l-emerald-500', 'border-l-amber-500', 'border-l-rose-500');
-    }
-    if (banner) {
-        banner.classList.remove('max-h-0', 'opacity-0', 'pointer-events-none', 'mb-0');
-        banner.classList.add('max-h-32', 'opacity-100', 'pointer-events-auto', 'mb-1.5');
     }
 
     if (verdictTargetBench) {
@@ -3197,9 +3023,9 @@ function renderVerdictResult(data) {
 
     if (verdict === 'OPTIMAL') {
         if (content) content.classList.add('border-l-emerald-500');
-        title.textContent = 'PROCEEDING APPROVED: All 4 quality gates cleared for Koyal ASR.';
-        verdictBadge.textContent = 'CLEARED [PASS]';
-        verdictBadge.className = 'px-1.5 py-0.2 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 whitespace-nowrap flex-none';
+        title.textContent = 'APPROVED: 4/4 Gates Cleared';
+        verdictBadge.textContent = 'CLEARED';
+        verdictBadge.className = 'px-1.5 py-0.5 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 whitespace-nowrap flex-none';
         iconContainer.innerHTML = '<svg class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
         if (btnEmergency) btnEmergency.classList.add('hidden');
 
@@ -3208,25 +3034,25 @@ function renderVerdictResult(data) {
     } else if (verdict === 'DEGRADED') {
         if (content) content.classList.add('border-l-amber-500');
         const breachCount = reasonCodes.length > 0 ? reasonCodes.length : 1;
-        title.textContent = `PROCEEDING BLOCKED: ${breachCount} Quality Gate(s) Breached.`;
-        verdictBadge.textContent = 'BLOCKED [NO-GO]';
-        verdictBadge.className = 'px-1.5 py-0.2 rounded text-xs font-semibold bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 whitespace-nowrap flex-none';
+        title.textContent = `BLOCKED: ${breachCount} Gate Breach`;
+        verdictBadge.textContent = 'BLOCKED';
+        verdictBadge.className = 'px-1.5 py-0.5 rounded text-xs font-semibold bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 whitespace-nowrap flex-none';
         iconContainer.innerHTML = '<svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 1 21 23 21 12 2"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
         if (btnEmergency) {
             btnEmergency.classList.remove('hidden');
-            btnEmergency.textContent = 'Activate Local Audio Buffer (Stenographer Fallback)';
+            btnEmergency.textContent = 'Local Audio Buffer';
         }
         summaryText.textContent = reasonCodes[0] || evaluation.summary || "Sub-optimal telemetry detected. Remediation required.";
     } else {
         if (content) content.classList.add('border-l-rose-500');
         const breachCount = reasonCodes.length > 0 ? reasonCodes.length : 1;
-        title.textContent = `PROCEEDING BLOCKED: ${breachCount} Quality Gate(s) Breached.`;
-        verdictBadge.textContent = 'BLOCKED [NO-GO]';
-        verdictBadge.className = 'px-1.5 py-0.2 rounded text-xs font-semibold bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-500/30 whitespace-nowrap flex-none';
+        title.textContent = `BLOCKED: ${breachCount} Critical Breach`;
+        verdictBadge.textContent = 'CRITICAL NO-GO';
+        verdictBadge.className = 'px-1.5 py-0.5 rounded text-xs font-semibold bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-500/30 whitespace-nowrap flex-none';
         iconContainer.innerHTML = '<svg class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
         if (btnEmergency) {
             btnEmergency.classList.remove('hidden');
-            btnEmergency.textContent = 'Activate Local Audio Buffer (Stenographer Fallback)';
+            btnEmergency.textContent = 'Local Audio Buffer';
         }
         summaryText.textContent = reasonCodes[0] || evaluation.summary || "Critical telemetry breach. Frame loss will corrupt live transcription.";
     }
@@ -3235,15 +3061,14 @@ function renderVerdictResult(data) {
 
     receiptAirtable.textContent = data.airtable_synced ? 'Airtable: Synced' : 'Airtable: Standby';
     receiptSlack.textContent = data.slack_alert_sent ? 'Slack: Delivered' : 'Slack: Standby';
-    receiptLinear.textContent = data.linear_ticket_created ? 'Linear: ALL-7' : 'Linear: None';
+    receiptLinear.textContent = data.linear_ticket_created ? 'Linear: Logged' : 'Linear: None';
 }
 
-document.getElementById('btn-dismiss-verdict').addEventListener('click', () => {
-    const banner = document.getElementById('verdict-banner');
-    if (banner) {
-        banner.classList.remove('max-h-32', 'opacity-100', 'pointer-events-auto', 'mb-1.5');
-        banner.classList.add('max-h-0', 'opacity-0', 'pointer-events-none', 'mb-0');
-    }
+document.getElementById('btn-dismiss-verdict')?.addEventListener('click', () => {
+    const content = document.getElementById('verdict-content');
+    const idlePosture = document.getElementById('status-idle-posture');
+    if (content) content.classList.add('hidden');
+    if (idlePosture) idlePosture.classList.remove('hidden');
     if (verdictAutoDismissTimer) {
         clearTimeout(verdictAutoDismissTimer);
         verdictAutoDismissTimer = null;
@@ -3257,14 +3082,11 @@ function performResetConsole() {
     stopCourtroomAudio();
     stopMicrophoneTest();
 
-    // Collapse verdict accordion
-    const banner = document.getElementById('verdict-banner');
-    if (banner) {
-        banner.classList.add('max-h-0', 'opacity-0', 'pointer-events-none', 'mb-0');
-        banner.classList.remove('max-h-32', 'opacity-100', 'pointer-events-auto', 'mb-1.5');
-    }
+    currentTargetState = null;
+    isAudioCertified = false;
+    networkHistory = [];
+    drawNetworkStripChart();
 
-    // Clean zero boot state
     const inputCourt = document.getElementById('input-courtroom-id');
     if (inputCourt) {
         inputCourt.value = '';
@@ -3278,10 +3100,15 @@ function performResetConsole() {
     const goldenSelect = document.getElementById('select-golden-profile');
     if (goldenSelect) goldenSelect.value = '';
 
-    const langSelect = document.getElementById('select-koyal-language');
-    if (langSelect) langSelect.value = '';
-
+    updateLanguageModelsForState('');
     setCleanZeroBootState();
+    updateReadinessStepper('idle');
+
+    if (latestRegionsCache && latestRegionsCache.length > 0) {
+        render11StatesDeployment(latestRegionsCache);
+    } else {
+        render11StatesDeployment([]);
+    }
     showUndoToast("Diagnostic console reset to clean slate.");
 }
 
@@ -3400,6 +3227,10 @@ function initFleetSortListeners() {
     document.getElementById('sort-fleet-health')?.addEventListener('click', () => toggleFleetSort('health'));
 }
 
+function getTotalBenchesCount() {
+    return Object.values(STATE_BENCHES).reduce((acc, s) => acc + s.benches.length, 0);
+}
+
 async function pollFleetOverview() {
     try {
         const res = await fetch('/api/v1/courtrooms/status');
@@ -3409,28 +3240,37 @@ async function pollFleetOverview() {
 
         localStorage.setItem('adalat_fleet_cache', JSON.stringify(data));
 
+        const totalBenches = getTotalBenchesCount();
         const totalCourtroomsEl = document.getElementById('stat-total-courtrooms');
-        if (totalCourtroomsEl) totalCourtroomsEl.textContent = '43 Benches';
+        if (totalCourtroomsEl) totalCourtroomsEl.textContent = `${totalBenches} Benches`;
 
+        const activeCount = data.total_active_courtrooms || (data.courtrooms ? data.courtrooms.length : 0);
         const monitoredCountEl = document.getElementById('stat-monitored-count') || document.getElementById('stat-optimal-sessions');
-        if (monitoredCountEl) monitoredCountEl.textContent = `${data.total_active_courtrooms || 4} Monitored`;
+        if (monitoredCountEl) monitoredCountEl.textContent = `${activeCount} Monitored`;
+
+        const pillAll = document.getElementById('fleet-pill-all');
+        if (pillAll) pillAll.textContent = `All (${totalBenches})`;
+        const pillMonitored = document.getElementById('fleet-pill-monitored');
+        if (pillMonitored) pillMonitored.textContent = `Monitored (${activeCount})`;
+        const footerSum = document.getElementById('fleet-modal-footer-summary');
+        if (footerSum) footerSum.textContent = `Showing ${totalBenches} registered courtroom units across ${Object.keys(STATE_BENCHES).length} partner state jurisdictions`;
 
         const fleetHealthEl = document.getElementById('stat-fleet-health');
         if (fleetHealthEl) {
-            const healthVal = data.fleet_health_pct !== undefined ? data.fleet_health_pct : 75.0;
+            const healthVal = data.fleet_health_pct !== undefined ? data.fleet_health_pct : 100.0;
             fleetHealthEl.textContent = `${healthVal.toFixed(1)}%`;
-            if (healthVal < 100.0) {
-                fleetHealthEl.className = "font-mono font-semibold status-degraded-text text-xs";
-            } else {
-                fleetHealthEl.className = "font-mono font-semibold status-optimal-text text-xs";
-            }
+            fleetHealthEl.className = healthVal < 100.0
+                ? "font-mono font-semibold status-degraded-text text-xs"
+                : "font-mono font-semibold status-optimal-text text-xs";
         }
 
         const incCountEl = document.getElementById('stat-incidents-count');
         if (incCountEl) {
-            const incCount = data.recent_critical_incidents || 1;
+            const incCount = data.recent_critical_incidents || 0;
             incCountEl.textContent = `${incCount} P0`;
-            incCountEl.className = "font-mono font-semibold status-critical-text text-xs";
+            incCountEl.className = incCount > 0
+                ? "font-mono font-semibold status-critical-text text-xs"
+                : "font-mono font-semibold status-optimal-text text-xs";
         }
 
         render11StatesDeployment(data.regions || []);
@@ -3444,7 +3284,6 @@ function render11StatesDeployment(regions) {
     const container = document.getElementById('regions-scroll-container');
     if (!container) return;
 
-    // Preserve scroll position of any currently open drawer before re-rendering
     const drawerScrollMap = {};
     container.querySelectorAll('.units-drawer').forEach(d => {
         const s = d.getAttribute('data-drawer-state');
@@ -3454,17 +3293,15 @@ function render11StatesDeployment(regions) {
 
     container.innerHTML = '';
 
-    // All 11 partner state codes in exact sequence
-    const defaultStateCodes = ["DL", "RJ", "UP", "KL", "KA", "AP", "MH", "TN", "WB", "GJ", "MP"];
+    const defaultStateCodes = [...ALL_PARTNER_STATES];
     let allStateCodes = [...defaultStateCodes];
 
-    // Filter by geographic zone
     if (fleetFilters.zone !== 'ALL') {
         const zoneMap = {
-            'NORTH': ['DL', 'RJ', 'UP'],
-            'SOUTH': ['KL', 'KA', 'AP', 'TN'],
-            'WEST': ['MH', 'GJ'],
-            'EAST': ['WB', 'MP']
+            'NORTH': ['DL', 'HR', 'PB', 'RJ'],
+            'SOUTH': ['AP', 'KA', 'KL'],
+            'CENTRAL': ['MP'],
+            'EAST': ['BR', 'OD', 'SK']
         };
         const allowed = zoneMap[fleetFilters.zone] || defaultStateCodes;
         allStateCodes = allStateCodes.filter(c => allowed.includes(c));
@@ -3593,17 +3430,15 @@ function render11StatesDeployment(regions) {
                             <div class="flex items-center space-x-1.5 flex-none">
                                 <div class="flex items-center space-x-1">
                                     ${(function() {
-                                        const samples = Object.values(courtAudioManifest).filter(s => s.state === code);
-                                        const sampleList = samples.length > 0 ? samples : [
-                                            { sample: 'P1', id: `${code}_P1`, language: 'Authentic Judicial Audio', court: stateMeta.name }
-                                        ];
+                                        const sampleList = getCourtAudioSamplesForBench(b.id, code);
                                         return sampleList.map(s => `
-                                            <button type="button" data-bench="${b.id}" data-state="${code}" data-name="${b.name}" data-sample="${s.sample}" data-sample-id="${s.id}" class="btn-sample-bubble w-6 h-6 rounded-full bg-slate-800 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold font-mono flex items-center justify-center transition-all pressable" title="${s.language} • ${s.court}">
+                                            <button type="button" data-bench="${b.id}" data-state="${code}" data-name="${b.name}" data-sample="${s.sample}" data-sample-id="${s.id}" class="btn-sample-bubble w-7 h-7 rounded-full bg-slate-800 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs font-bold font-mono flex items-center justify-center transition-all pressable" title="${s.language} • ${s.court}">
                                                 ${s.sample}
                                             </button>
                                         `).join('');
                                     })()}
                                 </div>
+                                <button type="button" data-bench="${b.id}" data-state="${code}" data-name="${b.name}" class="btn-sub-play px-2 py-0.5 rounded text-xs font-semibold bg-slate-700 border border-slate-600 text-white hidden pressable"><span>Play</span><svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
                                 <button type="button" data-bench="${b.id}" data-state="${code}" data-name="${b.name}" class="btn-sub-test px-2 py-0.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white pressable transition-colors" title="Run pre-flight acoustic and network test">
                                     Test
                                 </button>
@@ -3635,13 +3470,16 @@ function render11StatesDeployment(regions) {
         });
 
         stateCard.querySelectorAll('.btn-sample-bubble').forEach(btn => {
-            btn.addEventListener('click', (e) => {
+            btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
                 const bId = btn.getAttribute('data-bench');
                 const sCode = btn.getAttribute('data-state');
                 const bName = btn.getAttribute('data-name');
                 const sampleId = btn.getAttribute('data-sample-id');
-                selectBenchForDiagnostic(bId, sCode, bName, false);
+                const alreadySelected = document.getElementById('input-courtroom-id')?.value === bId;
+                if (!alreadySelected) {
+                    await selectBenchForDiagnostic(bId, sCode, bName, false);
+                }
                 playCourtroomAudio(sCode, bId, bName, sampleId);
             });
         });
@@ -3669,26 +3507,48 @@ function render11StatesDeployment(regions) {
     });
 }
 
-function setCleanZeroBootState() {
-    document.getElementById('in-latency').value = "";
-    document.getElementById('in-loss').value = "";
-    document.getElementById('in-jitter').value = "";
-    document.getElementById('in-ws-rtt').value = "";
-
+function resetVisualAndMetricState(subText = 'IDLE', passCountText = 'SELECT BENCH', keepRouteBadge = false) {
     const rLat = document.getElementById('readout-latency');
-    if (rLat) rLat.textContent = "--";
+    if (rLat) { rLat.textContent = '--'; rLat.className = 'font-bold text-base tabular-nums font-mono text-[var(--text-muted)]'; }
     const rLoss = document.getElementById('readout-loss');
-    if (rLoss) rLoss.textContent = "--";
+    if (rLoss) { rLoss.textContent = '--'; rLoss.className = 'font-bold text-base tabular-nums font-mono text-[var(--text-muted)]'; }
     const rJit = document.getElementById('readout-jitter');
-    if (rJit) rJit.textContent = "--";
+    if (rJit) { rJit.textContent = '--'; rJit.className = 'font-bold text-base tabular-nums font-mono text-[var(--text-muted)]'; }
     const rRtt = document.getElementById('readout-ws-rtt');
-    if (rRtt) rRtt.textContent = "--";
+    if (rRtt) { rRtt.textContent = '--'; rRtt.className = 'font-bold text-base tabular-nums font-mono text-[var(--text-muted)]'; }
+
+    ['delta-latency', 'delta-loss', 'delta-jitter', 'delta-ws-rtt'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.textContent = '--';
+            el.className = 'text-xs font-bold tabular-nums text-[var(--text-muted)] flex-none ml-auto';
+        }
+    });
+    ['warn-latency', 'warn-loss', 'warn-jitter', 'warn-ws-rtt'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+    });
+    ['bar-latency-fill', 'bar-loss-fill', 'bar-jitter-fill', 'bar-ws-fill'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.style.transform = 'scaleX(0)';
+            el.className = 'h-full bg-slate-500/40 meter-fill w-full';
+        }
+    });
+
+    if (!keepRouteBadge) {
+        const routeBadge = document.getElementById('telemetry-route-badge');
+        if (routeBadge) {
+            routeBadge.textContent = 'Route: Standby';
+            routeBadge.className = 'text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-500/10 px-2 py-0.5 rounded border border-[var(--border-alpha)]';
+        }
+    }
 
     ['gate-latency-badge', 'gate-loss-badge', 'gate-jitter-badge', 'gate-ws-badge'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
             el.textContent = 'STANDBY';
-            el.className = 'w-16 text-center text-xs font-semibold rounded py-0.2 bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20 whitespace-nowrap';
+            el.className = 'text-xs font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-500/10 text-slate-500 border border-slate-500/20 whitespace-nowrap';
         }
     });
 
@@ -3697,12 +3557,12 @@ function setCleanZeroBootState() {
     const donutCount = document.getElementById('donut-gates-pass-count');
     if (donutScore) donutScore.textContent = '--%';
     if (donutSub) {
-        donutSub.textContent = 'IDLE';
-        donutSub.className = 'text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mt-0.5 leading-none';
+        donutSub.textContent = subText;
+        donutSub.className = 'absolute top-1 left-0.5 z-20 text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-500/10 text-[var(--text-secondary)] border border-[var(--border-alpha)] leading-none';
     }
     if (donutCount) {
-        donutCount.textContent = 'SELECT BENCH';
-        donutCount.className = 'text-[9px] font-mono text-[var(--text-muted)] mt-0.5 leading-none';
+        donutCount.textContent = passCountText;
+        donutCount.className = 'font-bold text-xs text-[var(--text-primary)]';
     }
 
     ['pie-slice-snr', 'pie-slice-latency', 'pie-slice-loss', 'pie-slice-jitter'].forEach(id => {
@@ -3714,108 +3574,62 @@ function setCleanZeroBootState() {
         const el = document.getElementById(id);
         if (el) {
             el.textContent = 'STANDBY';
-            el.className = 'text-[9px] px-1 py-0.2 rounded font-bold bg-slate-500/10 text-slate-500 border border-slate-500/20 whitespace-nowrap';
-        }
-    });
-
-    const packetRating = document.getElementById('packet-stability-rating');
-    if (packetRating) {
-        packetRating.textContent = 'Standby • Select Bench';
-        packetRating.className = 'text-xs font-bold px-2 py-0.5 rounded bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20 whitespace-nowrap';
-    }
-
-    const packetBufferPct = document.getElementById('packet-buffer-pct');
-    if (packetBufferPct) packetBufferPct.textContent = 'Standby';
-    const packetBufferFill = document.getElementById('packet-buffer-fill');
-    if (packetBufferFill) packetBufferFill.style.width = '0%';
-
-    const spectralBadge = document.getElementById('spectral-mode-badge');
-    if (spectralBadge) {
-        spectralBadge.textContent = 'Standby';
-        spectralBadge.className = 'text-xs text-slate-500 font-bold px-2 py-0.5 rounded bg-slate-500/10 border border-slate-500/20';
-    }
-
-    const banner = document.getElementById('verdict-banner');
-    if (banner) {
-        banner.classList.add('max-h-0', 'opacity-0', 'pointer-events-none', 'mb-0');
-        banner.classList.remove('max-h-32', 'opacity-100', 'pointer-events-auto', 'mb-1.5');
-    }
-}
-
-function setTelemetryStandbyState(courtroomId, benchName) {
-    // Reset inputs to clean baseline
-    document.getElementById('in-latency').value = "35.0";
-    document.getElementById('in-loss').value = "0.0";
-    document.getElementById('in-jitter').value = "5.0";
-    document.getElementById('in-ws-rtt').value = "45.0";
-
-    const rLat = document.getElementById('readout-latency');
-    if (rLat) rLat.textContent = "--";
-    const rLoss = document.getElementById('readout-loss');
-    if (rLoss) rLoss.textContent = "--";
-    const rJit = document.getElementById('readout-jitter');
-    if (rJit) rJit.textContent = "--";
-    const rRtt = document.getElementById('readout-ws-rtt');
-    if (rRtt) rRtt.textContent = "--";
-
-    ['gate-latency-badge', 'gate-loss-badge', 'gate-jitter-badge', 'gate-ws-badge'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-            el.textContent = 'STANDBY';
-            el.className = 'w-16 text-center text-xs font-semibold rounded py-0.2 bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20 whitespace-nowrap';
-        }
-    });
-
-    const donutScore = document.getElementById('donut-compliance-score');
-    const donutSub = document.getElementById('donut-compliance-subtext');
-    const donutCount = document.getElementById('donut-gates-pass-count');
-    if (donutScore) donutScore.textContent = '--%';
-    if (donutSub) {
-        donutSub.textContent = 'STANDBY';
-        donutSub.className = 'text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mt-0.5 leading-none';
-    }
-    if (donutCount) {
-        donutCount.textContent = 'READY TO TEST';
-        donutCount.className = 'text-[9px] font-mono text-[var(--text-muted)] mt-0.5 leading-none';
-    }
-
-    ['pie-slice-snr', 'pie-slice-latency', 'pie-slice-loss', 'pie-slice-jitter'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.setAttribute('fill', '#64748B');
-    });
-
-    ['pill-gate-snr', 'pill-gate-latency', 'pill-gate-loss', 'pill-gate-jitter'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-            el.textContent = 'STANDBY';
-            el.className = 'text-[9px] px-1 py-0.2 rounded font-bold bg-slate-500/10 text-slate-500 border border-slate-500/20 whitespace-nowrap';
+            el.className = 'text-xs px-1.5 py-0.5 rounded font-bold bg-slate-500/10 text-[var(--text-secondary)] border border-slate-500/20 whitespace-nowrap';
         }
     });
     ['dot-gate-snr', 'dot-gate-latency', 'dot-gate-loss', 'dot-gate-jitter'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.className = 'w-1.5 h-1.5 rounded-full bg-slate-500 flex-none';
     });
-
-    const valSnr = document.getElementById('val-gate-snr');
-    if (valSnr) valSnr.textContent = '-- dB';
-    const valLatGate = document.getElementById('val-gate-latency');
-    if (valLatGate) valLatGate.textContent = '-- ms';
-    const valLossGate = document.getElementById('val-gate-loss');
-    if (valLossGate) valLossGate.textContent = '--%';
-    const valJitGate = document.getElementById('val-gate-jitter');
-    if (valJitGate) valJitGate.textContent = '-- ms';
+    ['val-gate-snr', 'val-gate-latency', 'val-gate-loss', 'val-gate-jitter'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '--';
+    });
 
     const packetRating = document.getElementById('packet-stability-rating');
     if (packetRating) {
-        packetRating.textContent = 'Standby • Unverified';
-        packetRating.className = 'text-xs font-bold px-2 py-0.5 rounded bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20 whitespace-nowrap';
+        packetRating.textContent = keepRouteBadge ? 'Standby • Unverified' : 'Standby • --% Loss';
+        packetRating.className = 'text-xs text-[var(--text-secondary)] font-bold px-2 py-0.5 rounded bg-slate-500/10 border border-[var(--border-alpha)] whitespace-nowrap';
+    }
+    const packetBufferPct = document.getElementById('packet-buffer-pct');
+    if (packetBufferPct) {
+        packetBufferPct.textContent = keepRouteBadge ? 'Ready • Awaiting Probe' : 'Standby (--)';
+        packetBufferPct.className = 'font-bold text-[var(--text-muted)] font-mono text-xs';
+    }
+    const packetBufferFill = document.getElementById('packet-buffer-fill');
+    if (packetBufferFill) {
+        packetBufferFill.style.width = '0%';
+        packetBufferFill.className = 'h-full bg-slate-500/40 rounded-full transition-all duration-300';
     }
 
-    const banner = document.getElementById('verdict-banner');
-    if (banner) {
-        banner.classList.add('max-h-0', 'opacity-0', 'pointer-events-none', 'mb-0');
-        banner.classList.remove('max-h-32', 'opacity-100', 'pointer-events-auto', 'mb-1.5');
-    }
+    const idlePosture = document.getElementById('status-idle-posture');
+    const progressContainer = document.getElementById('progress-container');
+    const verdictContent = document.getElementById('verdict-content');
+    if (progressContainer) progressContainer.classList.add('hidden');
+    if (verdictContent) verdictContent.classList.add('hidden');
+    if (idlePosture) idlePosture.classList.remove('hidden');
+
+    drawLivingPacketStream(0);
+}
+
+function setCleanZeroBootState() {
+    document.getElementById('in-latency').value = "";
+    document.getElementById('in-loss').value = "";
+    document.getElementById('in-jitter').value = "";
+    document.getElementById('in-ws-rtt').value = "";
+    const tierBadge = document.getElementById('bench-tier-badge');
+    if (tierBadge) tierBadge.textContent = 'UNSELECTED';
+
+    resetVisualAndMetricState('IDLE', 'SELECT BENCH', false);
+    drawStandbyAudioVisualizers();
+}
+
+function setTelemetryStandbyState(courtroomId, benchName) {
+    document.getElementById('in-latency').value = "";
+    document.getElementById('in-loss').value = "";
+    document.getElementById('in-jitter').value = "";
+    document.getElementById('in-ws-rtt').value = "";
+    resetVisualAndMetricState('STANDBY', 'READY TO TEST', true);
 }
 
 async function selectBenchForDiagnostic(courtroomId, stateCode, benchName, autoRun = false) {
@@ -3823,7 +3637,7 @@ async function selectBenchForDiagnostic(courtroomId, stateCode, benchName, autoR
     document.getElementById('input-courtroom-id').value = courtroomId;
     document.getElementById('input-state').value = stateCode;
     document.getElementById('input-bench-name').value = benchName;
-    updateLanguageModelsForState(stateCode);
+    updateLanguageModelsForState(stateCode, courtroomId);
 
     const presidingEl = document.getElementById('bench-presiding-text');
     if (presidingEl) {
@@ -3837,24 +3651,18 @@ async function selectBenchForDiagnostic(courtroomId, stateCode, benchName, autoR
 
     autoPairGoldenProfile(courtroomId);
 
-    // Update target courtroom stamps for progress bar and verdict
     const probeTargetBench = document.getElementById('probe-target-bench');
     if (probeTargetBench) probeTargetBench.textContent = `${courtroomId} • ${benchName}`;
     const verdictTargetBench = document.getElementById('verdict-target-bench');
     if (verdictTargetBench) verdictTargetBench.textContent = courtroomId;
 
-    // Explicit Pre-Test Neutral Standby State:
-    // When selecting a courtroom bench before testing, show clean standby indicators (-- ms, READY)
-    // Never pre-populate cached/mock results until the user clicks Verify Courtroom or Test.
     setTelemetryStandbyState(courtroomId, benchName);
-
     updateReadinessStepper('bench_ready');
 
     const input = document.getElementById('input-courtroom-id');
     input.classList.add('border-emerald-500');
     setTimeout(() => input.classList.remove('border-emerald-500'), 500);
 
-    // Re-render regional list to highlight new target
     if (fleetDataCache) {
         render11StatesDeployment(fleetDataCache.regions || []);
     }
@@ -4077,7 +3885,7 @@ function renderIncidentsTable(incidents) {
                 <span class="text-xs ${slackTextClass}">${slackText}</span>
             </td>
             <td class="py-2 px-2">
-                <span class="text-xs font-semibold text-slate-800 dark:text-slate-300 hover:underline">${inc.linear_issue_id || 'ALL-7'}</span>
+                <span class="text-xs font-semibold text-slate-800 dark:text-slate-300 hover:underline">${inc.linear_issue_id || '--'}</span>
             </td>
             <td class="py-2 px-2.5 text-right text-slate-700 dark:text-slate-300 font-medium tabular-nums text-xs" title="${fullTimeStr}">${relTime}</td>
         `;
@@ -4094,25 +3902,38 @@ function renderIncidentsTable(incidents) {
 function openIncidentInspectorModal(inc) {
     const modal = document.getElementById('incident-detail-modal');
     document.getElementById('inc-modal-bench').textContent = `${inc.courtroom_id} (${inc.state})`;
-    document.getElementById('inc-modal-id').textContent = inc.id;
-    document.getElementById('inc-modal-slack').textContent = `${inc.slack_status} (#all-adalat-pulse-alerts)`;
-    document.getElementById('inc-modal-linear').textContent = `${inc.linear_status || 'CREATED ALL-7'} (Team ALL)`;
+    document.getElementById('inc-modal-id').textContent = inc.id || '--';
+    document.getElementById('inc-modal-slack').textContent = inc.slack_status ? `${inc.slack_status} (#all-adalat-pulse-alerts)` : '--';
+    document.getElementById('inc-modal-linear').textContent = inc.linear_issue_id && inc.linear_issue_id !== 'NONE'
+        ? `${inc.linear_status || 'LOGGED'} (${inc.linear_issue_id})`
+        : 'Not Required';
 
     const breachTbody = document.getElementById('inc-modal-breach-tbody');
     breachTbody.innerHTML = '';
 
-    const sampleBreaches = [
-        { param: "Packet Loss", measured: "4.2%", limit: "< 2.0%", impact: "Koyal ASR drops live Indic speech frames" },
-        { param: "Latency", measured: "395 ms", limit: "< 300 ms", impact: "Real-time transcription lag disrupts courtroom stenographer" },
-        { param: "Jitter", measured: "45.0 ms", limit: "< 40 ms", impact: "Audio buffer underflows cause syllabic truncation" },
-        { param: "WS Keepalive", measured: "410 ms", limit: "< 350 ms", impact: "Heartbeat timeout drops WebSocket connection" }
-    ];
+    const rows = [];
+    const snap = fleetDataCache?.courtrooms?.find(c => c.courtroom_id === inc.courtroom_id);
+    if (snap) {
+        if (snap.packet_loss_pct >= 1.0) rows.push({ param: 'Packet Loss', measured: `${snap.packet_loss_pct}%`, limit: '< 2.0%', impact: 'Drops live Indic speech frames during WebSocket streaming' });
+        if (snap.latency_ms >= 120.0) rows.push({ param: 'Uplink Latency', measured: `${snap.latency_ms} ms`, limit: '< 120 ms', impact: 'Increases end-to-end judicial transcript turn lag' });
+        if (snap.jitter_ms >= 15.0) rows.push({ param: 'Network Jitter', measured: `${snap.jitter_ms} ms`, limit: '< 15 ms', impact: 'Causes audio jitter buffer underruns' });
+        if (snap.snr_db > 0 && snap.snr_db < 20.0) rows.push({ param: 'Room SNR', measured: `${snap.snr_db} dB`, limit: '>= 20 dB', impact: 'Background fan/crowd noise lowers recognition confidence' });
+    }
+    if (rows.length === 0) {
+        rows.push({
+            param: inc.severity === 'CLEARED' ? 'All 4 ASR Gates' : (inc.severity || 'Diagnostic'),
+            measured: inc.verdict || inc.severity || '--',
+            limit: inc.severity === 'CLEARED' ? 'Passed' : 'Gate Threshold',
+            impact: inc.details || 'Verified SQLite telemetry log.'
+        });
+    }
 
-    sampleBreaches.forEach(b => {
+    rows.forEach(b => {
         const row = document.createElement('tr');
+        const valColor = inc.severity === 'CLEARED' ? 'text-emerald-500 font-bold' : 'text-rose-400 font-bold';
         row.innerHTML = `
             <td class="py-1.5 px-2.5 font-bold text-[var(--text-primary)]">${b.param}</td>
-            <td class="py-1.5 px-2 text-rose-400 font-bold">${b.measured}</td>
+            <td class="py-1.5 px-2 ${valColor}">${b.measured}</td>
             <td class="py-1.5 px-2 text-[var(--text-muted)]">${b.limit}</td>
             <td class="py-1.5 px-2.5 text-[var(--text-secondary)] font-sans text-xs">${b.impact}</td>
         `;
@@ -4369,13 +4190,14 @@ function openFleetStatusModal(mode = 'ALL') {
 
     const titleEl = document.getElementById('fleet-modal-title');
     const subtitleEl = document.getElementById('fleet-modal-subtitle');
+    const totalCount = getTotalBenchesCount();
 
     if (mode === 'MONITORED') {
         if (titleEl) titleEl.textContent = 'Active Monitored Courtrooms';
         if (subtitleEl) subtitleEl.textContent = 'Live telemetry sessions undergoing active Koyal ASR quality gate verification';
     } else {
         if (titleEl) titleEl.textContent = 'Judicial Fleet Telemetry Matrix';
-        if (subtitleEl) subtitleEl.textContent = 'All 43 courtroom units across 11 partner state jurisdictions';
+        if (subtitleEl) subtitleEl.textContent = `All ${totalCount} courtroom units across 11 partner state jurisdictions`;
     }
 
     // Update active filter pill button
@@ -4395,10 +4217,43 @@ function openComplianceHealthModal() {
     const modal = document.getElementById('compliance-health-modal');
     if (!modal) return;
 
+    const totalRegistered = getTotalBenchesCount();
+    const monitored = fleetDataCache?.total_active_courtrooms || (fleetDataCache?.courtrooms?.length || 0);
+    const regions = (fleetDataCache && fleetDataCache.regions) ? fleetDataCache.regions : [];
+    const optimal = regions.reduce((acc, r) => acc + (r.optimal_count || 0), 0);
+    const critical = regions.reduce((acc, r) => acc + (r.critical_count || 0), 0);
+    const standby = Math.max(0, totalRegistered - monitored);
+    const healthPct = fleetDataCache?.fleet_health_pct !== undefined
+        ? fleetDataCache.fleet_health_pct
+        : (monitored > 0 ? (optimal / monitored) * 100.0 : 100.0);
+
+    const pillEl = document.getElementById('compliance-modal-pill');
+    if (pillEl) {
+        pillEl.textContent = `${healthPct.toFixed(1)}% Optimal`;
+        pillEl.className = `px-2 py-0.5 rounded text-xs font-semibold border ${
+            healthPct < 100.0
+                ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+        }`;
+    }
+    const statMon = document.getElementById('compliance-stat-monitored');
+    const statOpt = document.getElementById('compliance-stat-optimal');
+    const statCrit = document.getElementById('compliance-stat-critical');
+    const statStb = document.getElementById('compliance-stat-standby');
+    const formulaEl = document.getElementById('compliance-formula-text');
+    if (statMon) statMon.textContent = `${monitored} Units`;
+    if (statOpt) statOpt.textContent = `${optimal} Units`;
+    if (statCrit) statCrit.textContent = `${critical} ${critical === 1 ? 'Unit' : 'Units'}`;
+    if (statStb) statStb.textContent = `${standby} Units`;
+    if (formulaEl) {
+        formulaEl.textContent = monitored > 0
+            ? `ASR Quality Gate formula: ${optimal} Optimal / ${monitored} Monitored = ${healthPct.toFixed(1)}% compliance`
+            : 'No monitored sessions logged yet';
+    }
+
     const listContainer = document.getElementById('compliance-states-list');
     if (listContainer) {
         listContainer.innerHTML = '';
-        const regions = (fleetDataCache && fleetDataCache.regions) ? fleetDataCache.regions : [];
 
         regions.forEach(r => {
             const row = document.createElement('div');
@@ -4426,9 +4281,64 @@ function openComplianceHealthModal() {
     modal.classList.remove('hidden');
 }
 
+let activeP0Bench = { id: 'RJ-DC-JPR02', state: 'RJ', name: 'Jaipur District Court Room 02' };
+
 function openP0IncidentModal() {
     const modal = document.getElementById('p0-incident-modal');
     if (!modal) return;
+
+    const critBench = fleetDataCache?.courtrooms?.find(c => c.verdict === 'CRITICAL');
+    const critInc = incidentsCache.find(i => i.severity === 'CRITICAL');
+    const titleEl = document.getElementById('p0-modal-title');
+    const badgeEl = document.getElementById('p0-modal-badge');
+    const subEl = document.getElementById('p0-modal-bench-subtitle');
+    const summaryEl = document.getElementById('p0-modal-summary');
+    const rttEl = document.getElementById('p0-modal-rtt');
+    const lossEl = document.getElementById('p0-modal-loss');
+    const snrEl = document.getElementById('p0-modal-snr');
+    const selectBtn = document.getElementById('btn-p0-select-bench');
+
+    if (critBench) {
+        activeP0Bench = { id: critBench.courtroom_id, state: critBench.state, name: critBench.bench_name };
+        if (titleEl) titleEl.textContent = `Active P0 Incident: ${critBench.courtroom_id}`;
+        if (badgeEl) badgeEl.textContent = critBench.verdict;
+        if (subEl) subEl.textContent = `${critBench.bench_name} (${critBench.state})`;
+        if (summaryEl) summaryEl.textContent = critInc?.details || `Transit RTT at ${critBench.latency_ms} ms and frame loss at ${critBench.packet_loss_pct}%.`;
+        if (rttEl) { rttEl.textContent = `${critBench.latency_ms} ms`; rttEl.className = 'font-mono font-bold text-rose-600 dark:text-rose-400'; }
+        if (lossEl) { lossEl.textContent = `${critBench.packet_loss_pct}%`; lossEl.className = 'font-mono font-bold text-rose-600 dark:text-rose-400'; }
+        if (snrEl) {
+            const snrPass = critBench.snr_db >= 20.0;
+            snrEl.textContent = `${critBench.snr_db} dB [${snrPass ? 'PASS' : 'LOW'}]`;
+            snrEl.className = `font-mono font-bold ${snrPass ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'}`;
+        }
+        if (selectBtn) {
+            selectBtn.textContent = `Switch Active Cockpit to ${critBench.courtroom_id}`;
+            selectBtn.classList.remove('hidden');
+        }
+    } else if (critInc) {
+        activeP0Bench = { id: critInc.courtroom_id, state: critInc.state, name: critInc.courtroom_id };
+        if (titleEl) titleEl.textContent = `Active P0 Incident: ${critInc.courtroom_id}`;
+        if (badgeEl) badgeEl.textContent = critInc.severity;
+        if (subEl) subEl.textContent = critInc.title;
+        if (summaryEl) summaryEl.textContent = critInc.details;
+        if (rttEl) rttEl.textContent = '-- ms';
+        if (lossEl) lossEl.textContent = '--%';
+        if (snrEl) snrEl.textContent = '-- dB';
+        if (selectBtn) {
+            selectBtn.textContent = `Switch Active Cockpit to ${critInc.courtroom_id}`;
+            selectBtn.classList.remove('hidden');
+        }
+    } else {
+        if (titleEl) titleEl.textContent = 'No Active P0 Critical Incidents';
+        if (badgeEl) badgeEl.textContent = 'CLEAR';
+        if (subEl) subEl.textContent = 'All monitored partner benches operating above critical gates';
+        if (summaryEl) summaryEl.textContent = 'Zero P0 incidents currently active across partner jurisdictions.';
+        if (rttEl) rttEl.textContent = '--';
+        if (lossEl) lossEl.textContent = '--';
+        if (snrEl) snrEl.textContent = '--';
+        if (selectBtn) selectBtn.classList.add('hidden');
+    }
+
     modal.classList.remove('hidden');
 }
 
@@ -4461,12 +4371,12 @@ document.getElementById('btn-dismiss-p0-modal')?.addEventListener('click', () =>
 });
 
 document.getElementById('btn-p0-select-bench')?.addEventListener('click', () => {
-    selectBenchForDiagnostic('RJ-DC-JPR02', 'RJ', 'Jaipur District Court Room 02');
+    selectBenchForDiagnostic(activeP0Bench.id, activeP0Bench.state, activeP0Bench.name);
     document.getElementById('p0-incident-modal')?.classList.add('hidden');
 });
 
 document.getElementById('btn-p0-activate-buffer')?.addEventListener('click', () => {
-    showToastNotification('Engaged local 48kHz WAV audio buffer on Court Master terminal.');
+    showUndoToast('Engaged local 48kHz WAV audio buffer on Court Master terminal.', null, 5000);
     document.getElementById('p0-incident-modal')?.classList.add('hidden');
 });
 
@@ -4519,19 +4429,21 @@ function populateCombobox(filterText = '') {
 
     filtered.forEach(b => {
         const tierColor = b.tier === 'HIGH_COURT' 
-            ? 'text-emerald-700 dark:text-emerald-400' 
+            ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20' 
             : b.tier === 'DISTRICT_COURT' 
-            ? 'text-blue-700 dark:text-blue-400' 
-            : 'text-amber-700 dark:text-amber-400';
+            ? 'text-blue-700 dark:text-blue-400 bg-blue-500/10 border-blue-500/20' 
+            : 'text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/20';
         const row = document.createElement('div');
-        row.className = 'p-2 hover:bg-[var(--bg-sub)] cursor-pointer text-xs transition-colors flex items-center justify-between';
+        row.className = 'p-2 hover:bg-[var(--bg-sub)] cursor-pointer text-xs transition-colors flex items-center justify-between gap-2';
         row.innerHTML = `
-            <div>
-                <span class="font-semibold text-xs text-[var(--text-primary)]">${b.id}</span>
-                <span class="text-[var(--text-muted)] text-xs ml-1">(${b.state})</span>
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center space-x-1 min-w-0">
+                    <span class="font-semibold text-xs text-[var(--text-primary)] whitespace-nowrap">${b.id}</span>
+                    <span class="text-[var(--text-muted)] text-xs whitespace-nowrap">(${b.state})</span>
+                </div>
                 <p class="text-[var(--text-secondary)] text-xs truncate">${b.name}</p>
             </div>
-            <span class="text-xs uppercase font-semibold tracking-wider ${tierColor}">${b.tier.replace('_', ' ')}</span>
+            <span class="text-xs uppercase font-semibold tracking-wider px-1.5 py-0.5 rounded border whitespace-nowrap flex-none ${tierColor}">${b.tier.replace('_', ' ')}</span>
         `;
         row.addEventListener('click', () => {
             selectBenchForDiagnostic(b.id, b.state, b.name);
@@ -4580,8 +4492,9 @@ if (btnSyncAirtable) {
         try {
             const res = await fetch('/api/v1/sync/airtable', { method: 'POST' });
             const data = await res.json();
-            if (syncTimeEl) syncTimeEl.textContent = `Synced (${data.synced_count || 43})`;
-            showUndoToast(`Airtable Sync Complete: Synchronized ${data.synced_count || 43} active courtroom records.`, null, 3000);
+            const count = data.synced_count || getTotalBenchesCount();
+            if (syncTimeEl) syncTimeEl.textContent = `Synced (${count})`;
+            showUndoToast(`Airtable Sync Complete: Synchronized ${count} active courtroom records.`, null, 3000);
         } catch (e) {
             if (syncTimeEl) syncTimeEl.textContent = 'Error';
             showUndoToast('Airtable sync error: ' + e.message, null, 3000);
@@ -4597,19 +4510,19 @@ if (btnSyncAirtable) {
 // 15. Keyboard Shortcuts & Helper Functions
 // -------------------------------------------------------------
 function normalizeCourtroomId(raw) {
-    if (!raw) return "DL-HC-CRT04";
+    if (!raw || !raw.trim()) return "";
     let clean = raw.trim().toUpperCase().replace(/\s+/g, '-');
-    if (clean === 'DL' || clean === 'DELHI') clean = 'DL-HC-CRT04';
-    if (clean === 'KL' || clean === 'KERALA') clean = 'KL-HC-CRT01';
-    if (clean === 'KA' || clean === 'KARNATAKA') clean = 'KA-HC-BLR02';
-    if (clean === 'MH' || clean === 'MUMBAI') clean = 'MH-HC-BOM01';
-    if (clean === 'UP' || clean === 'LUCKNOW') clean = 'UP-DC-LKO01';
-    if (clean === 'TN' || clean === 'CHENNAI') clean = 'TN-HC-MAD03';
-    if (clean === 'WB' || clean === 'KOLKATA') clean = 'WB-HC-CAL01';
-    if (clean === 'GJ' || clean === 'AHMEDABAD') clean = 'GJ-HC-AHM02';
-    if (clean === 'RJ' || clean === 'JAIPUR') clean = 'RJ-DC-JPR02';
-    if (clean === 'MP' || clean === 'BHOPAL') clean = 'MP-DC-BPL03';
     if (clean === 'AP' || clean === 'AMARAVATI') clean = 'AP-HC-AMR01';
+    if (clean === 'BR' || clean === 'PATNA' || clean === 'BIHAR') clean = 'BR-HC-PAT01';
+    if (clean === 'DL' || clean === 'DELHI') clean = 'DL-HC-CRT04';
+    if (clean === 'HR' || clean === 'HARYANA' || clean === 'GURUGRAM') clean = 'HR-DC-GGN04';
+    if (clean === 'KA' || clean === 'KARNATAKA' || clean === 'BENGALURU') clean = 'KA-HC-BLR02';
+    if (clean === 'KL' || clean === 'KERALA' || clean === 'ERNAKULAM') clean = 'KL-HC-CRT01';
+    if (clean === 'MP' || clean === 'BHOPAL' || clean === 'JABALPUR') clean = 'MP-HC-JBP01';
+    if (clean === 'OD' || clean === 'ODISHA' || clean === 'CUTTACK') clean = 'OD-HC-CTC01';
+    if (clean === 'PB' || clean === 'PUNJAB' || clean === 'LUDHIANA') clean = 'PB-DC-LDH01';
+    if (clean === 'RJ' || clean === 'JAIPUR' || clean === 'RAJASTHAN') clean = 'RJ-DC-JPR02';
+    if (clean === 'SK' || clean === 'SIKKIM' || clean === 'GANGTOK') clean = 'SK-HC-GTK01';
     return clean;
 }
 
@@ -4761,17 +4674,47 @@ function openHardwareInfoModal() {
     const modal = document.getElementById('hardware-info-modal');
     if (!modal) return;
 
+    const isLive = !!(isMicActive || isAudioCertified);
     const hwSelect = document.getElementById('select-hardware-profile');
     const selectedName = hwSelect?.options[hwSelect.selectedIndex]?.textContent || micDeviceLabel || 'Default Audio Input (Hardware)';
 
     const devNameEl = document.getElementById('hw-modal-device-name');
-    if (devNameEl) devNameEl.textContent = selectedName;
+    if (devNameEl) devNameEl.textContent = isLive ? selectedName : 'Awaiting Calibration';
 
     const sampleRateEl = document.getElementById('hw-modal-sample-rate');
-    if (sampleRateEl) sampleRateEl.textContent = `${(currentSampleRate || 48000).toLocaleString()} Hz`;
+    if (sampleRateEl) sampleRateEl.textContent = isLive ? `${(currentSampleRate || 48000).toLocaleString()} Hz` : '-- Hz';
 
     const snrEl = document.getElementById('hw-modal-snr');
-    if (snrEl) snrEl.textContent = currentSnrDb > 0 ? `${currentSnrDb.toFixed(1)} dB` : 'Pending Calibration';
+    if (snrEl) snrEl.textContent = (isLive && currentSnrDb > 0) ? `${currentSnrDb.toFixed(1)} dB` : 'Pending Calibration';
+
+    const dspStatusEl = document.getElementById('hw-modal-dsp-status');
+    if (dspStatusEl) {
+        dspStatusEl.textContent = isLive ? 'Active' : 'Standby';
+        dspStatusEl.className = isLive ? 'font-semibold text-emerald-600 dark:text-emerald-400 text-xs block mt-0.5' : 'font-semibold text-[var(--text-secondary)] text-xs block mt-0.5';
+    }
+
+    const liveHtml = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>LIVE HARDWARE</span>';
+    const liveCls = 'inline-flex items-center space-x-1 px-1.5 py-0.5 rounded text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
+    const stbHtml = '<span>STANDBY</span>';
+    const stbCls = 'inline-flex items-center space-x-1 px-1.5 py-0.5 rounded text-xs font-mono font-semibold bg-slate-500/10 text-[var(--text-secondary)] border border-[var(--border-alpha)]';
+
+    ['hw-badge-device', 'hw-badge-rate', 'hw-badge-snr', 'hw-badge-dsp'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.innerHTML = isLive ? liveHtml : stbHtml;
+            el.className = isLive ? liveCls : stbCls;
+        }
+    });
+    const badgeAec = document.getElementById('hw-badge-aec');
+    if (badgeAec) {
+        badgeAec.innerHTML = isLive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>LIVE: Enabled</span>' : stbHtml;
+        badgeAec.className = isLive ? liveCls : stbCls;
+    }
+    const badgeAgc = document.getElementById('hw-badge-agc');
+    if (badgeAgc) {
+        badgeAgc.innerHTML = isLive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>LIVE: Active</span>' : stbHtml;
+        badgeAgc.className = isLive ? liveCls : stbCls;
+    }
 
     modal.classList.remove('hidden');
 }
@@ -4813,6 +4756,7 @@ initIncidentFilterTabs();
 initPieChartInteractions();
 initFilterModalControllers();
 initEmergencyFallback();
+updateLanguageModelsForState('');
 clearAudioCanvases();
 updateAcousticBadges();
 loadCourtAudioManifest();
@@ -4824,18 +4768,22 @@ const mainPlayBtn = document.getElementById('btn-play-courtroom-audio');
 if (mainPlayBtn) {
     mainPlayBtn.addEventListener('click', () => {
         const inputBench = document.getElementById('input-courtroom-id');
-        const benchId = inputBench?.value || 'DL-HC-CRT04';
-        const stateCode = (document.getElementById('input-state')?.value) || (benchId.split('-')[0]) || 'DL';
-        const benchName = document.getElementById('input-bench-name')?.value || 'Delhi High Court Bench 04';
-        playCourtroomAudio(stateCode, benchId, benchName);
+        const rawVal = inputBench?.value?.trim();
+        if (!rawVal) {
+            showUndoToast("Select a Courtroom Bench first to play courtroom audio.", null, 3500);
+            inputBench?.focus();
+            return;
+        }
+        const stateCode = (document.getElementById('input-state')?.value) || (rawVal.split('-')[0]) || 'DL';
+        const benchName = document.getElementById('input-bench-name')?.value || rawVal;
+        playCourtroomAudio(stateCode, rawVal, benchName);
     });
 }
-updateReadinessStepper('bench_ready');
+updateReadinessStepper('idle');
 updateFleetSortIndicators();
 updateIncidentSortIndicators();
 renderIncidentsTable(incidentsCache);
 
-// Immediately render all 11 states synchronously so the matrix is never blank on 0ms cold boot
 render11StatesDeployment([]);
 
 try {
@@ -4844,9 +4792,11 @@ try {
         const data = JSON.parse(cachedFleet);
         render11StatesDeployment(data.regions || []);
         const totalCourtroomsEl = document.getElementById('stat-total-courtrooms');
-        if (totalCourtroomsEl) totalCourtroomsEl.textContent = '43 Benches';
+        if (totalCourtroomsEl) totalCourtroomsEl.textContent = `${getTotalBenchesCount()} Benches`;
         const fleetHealthEl = document.getElementById('stat-fleet-health');
-        if (fleetHealthEl) fleetHealthEl.textContent = `${(data.fleet_health_pct !== undefined ? data.fleet_health_pct : 75.0).toFixed(1)}%`;
+        if (fleetHealthEl && data.fleet_health_pct !== undefined) {
+            fleetHealthEl.textContent = `${data.fleet_health_pct.toFixed(1)}%`;
+        }
     }
 } catch (e) {
     console.warn("SWR hydration error:", e);
