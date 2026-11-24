@@ -1270,15 +1270,15 @@ function drawNetworkStripChart() {
         ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
     });
 
-    // Time Indicators along baseline
-    ctx.fillStyle = labelMuted;
-    ctx.font = '8px "IBM Plex Mono", monospace';
+    // Time Indicators along baseline (High-Contrast Bold Typography, Zero Monospace Muting)
+    ctx.fillStyle = isLight ? '#0F172A' : '#38BDF8';
+    ctx.font = 'bold 11px "Inter", -apple-system, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('-60s', 4, canvas.height - 3);
+    ctx.fillText('-60s', 6, canvas.height - 4);
     ctx.textAlign = 'center';
-    ctx.fillText('-30s', canvas.width / 2, canvas.height - 3);
+    ctx.fillText('-30s', canvas.width / 2, canvas.height - 4);
     ctx.textAlign = 'right';
-    ctx.fillText('Live (0s)', canvas.width - 4, canvas.height - 3);
+    ctx.fillText('Live (0s)', canvas.width - 6, canvas.height - 4);
 }
 
 // -------------------------------------------------------------
@@ -1649,26 +1649,19 @@ function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
         ctx.fillStyle = grad;
         ctx.fillRect(x, y, barWidth, h);
 
-        const peakY = canvas.height - 10 - spectralPeakHeights[i];
-        ctx.fillStyle = isLight ? `rgba(4, 120, 87, ${alpha})` : `rgba(52, 211, 153, ${alpha})`;
-        ctx.fillRect(x, peakY - 1, barWidth, 2);
+        // Continuous integrated glowing cap directly atop the bar (Zero floating breaks/glitches)
+        ctx.fillStyle = isLight ? `rgba(16, 185, 129, ${alpha})` : `rgba(52, 211, 153, ${alpha})`;
+        ctx.fillRect(x, y, barWidth, Math.min(3, h));
 
         const dbfs = Math.round(-38 + (h / maxHeight) * 26);
         if (dbfs > peakMaxVal) peakMaxVal = dbfs;
-
-        if (spectralMode === 2 && i % 2 === 0) {
-            ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.7)' : 'rgba(248, 250, 252, 0.7)';
-            ctx.font = '8px "IBM Plex Mono", monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText(`${dbfs}`, x + barWidth / 2, Math.max(9, peakY - 3));
-        }
     }
 
-    ctx.strokeStyle = isLight ? 'rgba(0, 0, 0, 0.1)' : 'rgba(255, 255, 255, 0.1)';
+    ctx.strokeStyle = isLight ? 'rgba(0, 0, 0, 0.12)' : 'rgba(255, 255, 255, 0.12)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(padding, canvas.height - 10);
-    ctx.lineTo(canvas.width - padding, canvas.height - 10);
+    ctx.moveTo(padding, canvas.height - 6);
+    ctx.lineTo(canvas.width - padding, canvas.height - 6);
     ctx.stroke();
 
     const peakEl = document.getElementById('spectral-peak-dbfs');
@@ -1690,7 +1683,8 @@ function drawLivingPacketStream(timeSec) {
     const jit = parseFloat(document.getElementById('in-jitter')?.value) || 4.5;
     const isCritical = loss >= 2.0 || lat >= 350;
 
-    ctx.strokeStyle = isLight ? 'rgba(5, 150, 105, 0.12)' : 'rgba(16, 185, 129, 0.10)';
+    // Carrier Wave Trace
+    ctx.strokeStyle = isLight ? 'rgba(5, 150, 105, 0.18)' : 'rgba(16, 185, 129, 0.16)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     for (let x = 0; x < canvas.width; x += 5) {
@@ -1708,13 +1702,13 @@ function drawLivingPacketStream(timeSec) {
     for (let i = 0; i < packetCount; i++) {
         const x = startX + i * step;
         const waveY = Math.sin(timeSec * 2.5 + i * 0.6) * Math.min(10, jit * 1.2);
-        const y = (canvas.height / 2 - 8) + waveY;
+        const y = (canvas.height / 2 - 4) + waveY;
 
         const isDropped = (isCritical && (i === 3 || i === 8 || i === 14)) || (loss > 0 && i === 7);
         const isHovered = (hoveredPacketIndex === i);
 
         const pWidth = isHovered ? 14 : 10;
-        const pHeight = isHovered ? 20 : 16;
+        const pHeight = isHovered ? 22 : 18;
         const pX = x - pWidth / 2;
         const pY = y - pHeight / 2;
 
@@ -1737,33 +1731,31 @@ function drawLivingPacketStream(timeSec) {
         ctx.fill();
         ctx.shadowBlur = 0;
 
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
         ctx.fillRect(pX + 2, pY + 2, pWidth - 4, 2);
 
         if (isHovered) {
-            const seq = 1000 + i * 4;
             const pktLat = isDropped ? 'DROPPED' : `${(lat + Math.sin(i) * jit).toFixed(1)}ms`;
-            ctx.fillStyle = isLight ? '#0F172A' : '#FFFFFF';
-            ctx.font = 'bold 9px "IBM Plex Mono", monospace';
+            ctx.fillStyle = isLight ? '#0F172A' : '#1E293B';
+            ctx.fillRect(x - 28, pY - 22, 56, 18);
+            ctx.strokeStyle = isLight ? '#059669' : '#10B981';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x - 28, pY - 22, 56, 18);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 11px Inter, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(`#${seq}: ${pktLat}`, x, pY - 6);
+            ctx.fillText(pktLat, x, pY - 9);
         }
     }
 
-    const bufY = canvas.height - 12;
-    ctx.fillStyle = isLight ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.06)';
-    ctx.fillRect(12, bufY, canvas.width - 24, 4);
+    // Clean hairline buffer indicator along bottom, zero blurry text stamps
+    const bufY = canvas.height - 6;
+    ctx.fillStyle = isLight ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)';
+    ctx.fillRect(12, bufY, canvas.width - 24, 3);
 
-    const bufFillW = Math.max(20, (canvas.width - 24) * 0.65);
+    const bufFillW = Math.max(20, (canvas.width - 24) * 0.75);
     ctx.fillStyle = isCritical ? '#EF4444' : (isLight ? '#059669' : '#10B981');
-    ctx.fillRect(12, bufY, bufFillW, 4);
-
-    ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.6)' : 'rgba(248, 250, 252, 0.5)';
-    ctx.font = '8px "IBM Plex Mono", monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('STREAM: 16kHz PCM (50 pkts/s)', 12, bufY - 4);
-    ctx.textAlign = 'right';
-    ctx.fillText('BUFFER: 40ms [SYNC]', canvas.width - 12, bufY - 4);
+    ctx.fillRect(12, bufY, bufFillW, 3);
 }
 
 function initLivingVisualizers() {
@@ -1806,7 +1798,8 @@ function initLivingVisualizers() {
         });
     }
 
-    const donutTile = document.getElementById('tile-compliance-donut');
+    const btnPopoutGates = document.getElementById('btn-popout-view');
+    const btnInspectGates = document.getElementById('btn-inspect-gates');
     const gatesModal = document.getElementById('gates-drilldown-modal');
     const btnCloseGates = document.getElementById('btn-close-gates-drilldown');
     const btnDismissGates = document.getElementById('btn-dismiss-gates-drilldown');
@@ -1857,11 +1850,128 @@ function initLivingVisualizers() {
         if (gatesModal) gatesModal.classList.add('hidden');
     };
 
-    donutTile?.addEventListener('click', openGatesModal);
+    // Full-screen modal triggers on Pop-Out and Inspect
+    btnPopoutGates?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openGatesModal();
+    });
+    btnInspectGates?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openGatesModal();
+    });
     btnCloseGates?.addEventListener('click', closeGatesModal);
     btnDismissGates?.addEventListener('click', closeGatesModal);
     gatesModal?.addEventListener('click', (e) => {
         if (e.target === gatesModal) closeGatesModal();
+    });
+
+    // In-Tile Quadrant Drill-Down Logic
+    function showInTileQuadrantDrilldown(gateKey) {
+        const defaultHeader = document.getElementById('donut-default-header');
+        const defaultCircle = document.getElementById('donut-circle-container');
+        const defaultFooter = document.getElementById('donut-default-footer');
+        const drilldownHeader = document.getElementById('donut-drilldown-header');
+        const drilldownContent = document.getElementById('donut-quadrant-drilldown');
+
+        if (!drilldownHeader || !drilldownContent) return;
+
+        const lat = parseFloat(document.getElementById('in-latency')?.value) || 35.0;
+        const loss = parseFloat(document.getElementById('in-loss')?.value) || 0.0;
+        const jit = parseFloat(document.getElementById('in-jitter')?.value) || 4.5;
+        const snr = currentSnrDb || 28.0;
+
+        const titleEl = document.getElementById('donut-drilldown-title');
+        const nameEl = document.getElementById('in-tile-gate-name');
+        const badgeEl = document.getElementById('in-tile-gate-badge');
+        const valEl = document.getElementById('in-tile-metric-val');
+        const limitEl = document.getElementById('in-tile-metric-limit');
+        const barEl = document.getElementById('in-tile-meter-bar');
+        const sub1 = document.getElementById('in-tile-sub-metric1');
+        const sub2 = document.getElementById('in-tile-sub-metric2');
+
+        if (gateKey === 'snr') {
+            const isPass = snr >= 22.0;
+            if (titleEl) titleEl.textContent = 'Gate 1: Acoustic SNR';
+            if (nameEl) nameEl.textContent = 'Acoustic Signal-to-Noise';
+            if (badgeEl) {
+                badgeEl.textContent = `${snr.toFixed(1)} dB [${isPass ? 'PASS' : 'FAIL'}]`;
+                badgeEl.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+            }
+            if (valEl) valEl.textContent = `${snr.toFixed(1)} dB`;
+            if (limitEl) limitEl.textContent = '> 22.0 dB Floor';
+            if (barEl) barEl.style.width = `${Math.min(100, Math.max(10, (snr / 35.0) * 100))}%`;
+            if (sub1) sub1.textContent = `+${Math.max(0, snr - 22.0).toFixed(1)} dB Margin`;
+            if (sub2) sub2.textContent = 'HP 320 FHD PCM';
+        } else if (gateKey === 'latency') {
+            const isPass = lat < 120.0;
+            if (titleEl) titleEl.textContent = 'Gate 2: Uplink Latency';
+            if (nameEl) nameEl.textContent = 'Network Transit RTT';
+            if (badgeEl) {
+                badgeEl.textContent = `${lat.toFixed(1)} ms [${isPass ? 'PASS' : 'FAIL'}]`;
+                badgeEl.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+            }
+            if (valEl) valEl.textContent = `${lat.toFixed(1)} ms`;
+            if (limitEl) limitEl.textContent = '< 120.0 ms Ceiling';
+            if (barEl) barEl.style.width = `${Math.min(100, Math.max(10, (lat / 200.0) * 100))}%`;
+            if (sub1) sub1.textContent = `${Math.max(0, 120.0 - lat).toFixed(1)} ms Headroom`;
+            if (sub2) sub2.textContent = 'Leased Fiber SLA';
+        } else if (gateKey === 'loss') {
+            const isPass = loss < 1.0;
+            if (titleEl) titleEl.textContent = 'Gate 3: Packet Loss';
+            if (nameEl) nameEl.textContent = 'Frame Drop Rate';
+            if (badgeEl) {
+                badgeEl.textContent = `${loss.toFixed(1)}% [${isPass ? 'PASS' : 'FAIL'}]`;
+                badgeEl.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+            }
+            if (valEl) valEl.textContent = `${loss.toFixed(1)}%`;
+            if (limitEl) limitEl.textContent = '< 1.0% Limit';
+            if (barEl) barEl.style.width = `${loss === 0 ? 100 : Math.max(10, 100 - (loss * 20))}%`;
+            if (sub1) sub1.textContent = 'FEC Active (RS-8/4)';
+            if (sub2) sub2.textContent = 'Buffer 100% Intact';
+        } else if (gateKey === 'jitter') {
+            const isPass = jit < 15.0;
+            if (titleEl) titleEl.textContent = 'Gate 4: Jitter Buffer';
+            if (nameEl) nameEl.textContent = 'Arrival Variation';
+            if (badgeEl) {
+                badgeEl.textContent = `${jit.toFixed(1)} ms [${isPass ? 'PASS' : 'FAIL'}]`;
+                badgeEl.className = `px-2 py-0.5 rounded text-xs font-mono font-bold ${isPass ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+            }
+            if (valEl) valEl.textContent = `${jit.toFixed(1)} ms`;
+            if (limitEl) limitEl.textContent = '< 15.0 ms Limit';
+            if (barEl) barEl.style.width = `${Math.min(100, Math.max(10, (jit / 20.0) * 100))}%`;
+            if (sub1) sub1.textContent = 'Adaptive 20ms Sync';
+            if (sub2) sub2.textContent = '0 Overrun Events';
+        }
+
+        defaultHeader?.classList.add('hidden');
+        defaultCircle?.classList.add('hidden');
+        defaultFooter?.classList.add('hidden');
+        drilldownHeader?.classList.remove('hidden');
+        drilldownContent?.classList.remove('hidden');
+    }
+
+    function hideInTileQuadrantDrilldown() {
+        document.getElementById('donut-default-header')?.classList.remove('hidden');
+        document.getElementById('donut-circle-container')?.classList.remove('hidden');
+        document.getElementById('donut-default-footer')?.classList.remove('hidden');
+        document.getElementById('donut-drilldown-header')?.classList.add('hidden');
+        document.getElementById('donut-quadrant-drilldown')?.classList.add('hidden');
+    }
+
+    document.getElementById('btn-back-donut')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        hideInTileQuadrantDrilldown();
+    });
+    document.getElementById('btn-close-donut-drilldown')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        hideInTileQuadrantDrilldown();
+    });
+
+    ['snr', 'latency', 'loss', 'jitter'].forEach(key => {
+        document.getElementById(`pie-slice-${key}`)?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showInTileQuadrantDrilldown(key);
+        });
     });
 
     const stripCanvas = document.getElementById('network-strip-chart');
@@ -3126,68 +3236,247 @@ function renderCommandResults(query) {
 }
 
 // -------------------------------------------------------------
-// 12. Interactive Header KPI Modals
+// 12. Interactive Header KPI Modals (43 Benches, Monitored, Compliance, P0)
 // -------------------------------------------------------------
-document.getElementById('chip-active')?.addEventListener('click', () => openFleetStatusModal());
-document.getElementById('chip-monitored')?.addEventListener('click', () => openFleetStatusModal());
-document.getElementById('chip-optimal')?.addEventListener('click', () => openFleetStatusModal('OPTIMAL'));
-document.getElementById('chip-fleet')?.addEventListener('click', () => openFleetStatusModal());
-document.getElementById('chip-incidents')?.addEventListener('click', () => {
-    if (incidentsCache.length > 0) {
-        openIncidentInspectorModal(incidentsCache[0]);
-    } else {
-        alert("No active critical P0 incidents logged.");
-    }
-});
+let currentFleetModalFilter = 'ALL';
+let currentFleetModalSearch = '';
 
-function openFleetStatusModal(filterVerdict = null) {
-    const modal = document.getElementById('fleet-status-modal');
+function getAll43CourtroomsFlat() {
+    const list = [];
+    const monitoredMap = new Map();
+    if (fleetDataCache && fleetDataCache.courtrooms) {
+        fleetDataCache.courtrooms.forEach(c => monitoredMap.set(c.courtroom_id, c));
+    }
+
+    Object.keys(STATE_BENCHES).forEach(st => {
+        const stateInfo = STATE_BENCHES[st];
+        stateInfo.benches.forEach(b => {
+            const monitored = monitoredMap.get(b.id);
+            list.push({
+                courtroom_id: b.id,
+                bench_name: b.name,
+                state: st,
+                state_name: stateInfo.name,
+                seat: stateInfo.seat,
+                tier: b.tier,
+                unit: b.unit,
+                is_monitored: !!monitored,
+                verdict: monitored ? monitored.verdict : 'STANDBY',
+                latency_ms: monitored ? monitored.latency_ms : (b.tier === 'HIGH_COURT' ? 34.2 : 48.0),
+                packet_loss_pct: monitored ? monitored.packet_loss_pct : 0.0,
+                snr_db: monitored ? monitored.snr_db : 28.0
+            });
+        });
+    });
+    return list;
+}
+
+function renderFleetStatusTableRows() {
     const tbody = document.getElementById('fleet-modal-tbody');
+    if (!tbody) return;
     tbody.innerHTML = '';
 
-    const courtrooms = (fleetDataCache && fleetDataCache.courtrooms) ? fleetDataCache.courtrooms : [];
-    const displayed = filterVerdict ? courtrooms.filter(c => c.verdict === filterVerdict) : courtrooms;
+    const allBenches = getAll43CourtroomsFlat();
+    const query = currentFleetModalSearch.toLowerCase().trim();
 
-    if (displayed.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-[var(--text-muted)] font-mono">No courtrooms matching criteria. Run pre-flight check to register active benches.</td></tr>';
+    const filtered = allBenches.filter(b => {
+        // Category filter
+        if (currentFleetModalFilter === 'HIGH_COURT' && b.tier !== 'HIGH_COURT') return false;
+        if (currentFleetModalFilter === 'DISTRICT_COURT' && b.tier !== 'DISTRICT_COURT') return false;
+        if (currentFleetModalFilter === 'MONITORED' && !b.is_monitored) return false;
+
+        // Search query
+        if (query) {
+            const matchId = b.courtroom_id.toLowerCase().includes(query);
+            const matchName = b.bench_name.toLowerCase().includes(query);
+            const matchState = b.state.toLowerCase().includes(query) || b.state_name.toLowerCase().includes(query);
+            const matchUnit = b.unit.toLowerCase().includes(query);
+            if (!matchId && !matchName && !matchState && !matchUnit) return false;
+        }
+        return true;
+    });
+
+    const countEl = document.getElementById('fleet-modal-count');
+    if (countEl) countEl.textContent = `${filtered.length} of ${allBenches.length} Benches`;
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-xs text-[var(--text-muted)] font-medium">No courtroom benches match the active search criteria.</td></tr>';
+        return;
+    }
+
+    filtered.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[var(--bg-sub)] transition-colors';
+
+        const statusClass = c.verdict === 'OPTIMAL'
+            ? 'text-emerald-600 dark:text-emerald-400 font-bold'
+            : c.verdict === 'CRITICAL'
+            ? 'text-rose-600 dark:text-rose-400 font-bold'
+            : c.verdict === 'DEGRADED'
+            ? 'text-amber-600 dark:text-amber-400 font-bold'
+            : 'text-[var(--text-muted)] font-medium';
+
+        const tierBadge = c.tier === 'HIGH_COURT'
+            ? '<span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-1 py-0.2 rounded border border-emerald-500/20">HC</span>'
+            : '<span class="text-[11px] font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/10 px-1 py-0.2 rounded border border-sky-500/20">DC</span>';
+
+        tr.innerHTML = `
+            <td class="py-2.5 font-mono font-bold text-[var(--text-primary)] text-xs flex items-center space-x-1.5">
+                ${tierBadge}
+                <span>${c.courtroom_id}</span>
+            </td>
+            <td class="py-2.5 text-xs text-[var(--text-primary)] font-semibold">${c.state}</td>
+            <td class="py-2.5 text-xs text-[var(--text-secondary)]">
+                <div class="truncate max-w-[200px]" title="${c.bench_name}">${c.bench_name}</div>
+                <div class="text-[11px] text-[var(--text-muted)]">${c.unit}</div>
+            </td>
+            <td class="py-2.5 font-mono text-xs ${statusClass}">${c.verdict}</td>
+            <td class="py-2.5 font-mono text-xs text-[var(--text-primary)] font-semibold">${c.latency_ms} ms</td>
+            <td class="py-2.5 font-mono text-xs text-[var(--text-primary)] font-semibold">${c.packet_loss_pct}%</td>
+            <td class="py-2.5 font-mono text-xs text-[var(--text-primary)] font-semibold">${c.snr_db} dB</td>
+            <td class="py-2.5 text-right">
+                <button type="button" class="btn-table-test btn-action-primary px-2.5 py-1 text-xs pressable font-medium">
+                    Test
+                </button>
+            </td>
+        `;
+
+        tr.querySelector('.btn-table-test').addEventListener('click', () => {
+            selectBenchForDiagnostic(c.courtroom_id, c.state, c.bench_name);
+            document.getElementById('fleet-status-modal')?.classList.add('hidden');
+        });
+
+        tbody.appendChild(tr);
+    });
+}
+
+function openFleetStatusModal(mode = 'ALL') {
+    currentFleetModalFilter = mode;
+    currentFleetModalSearch = '';
+
+    const modal = document.getElementById('fleet-status-modal');
+    const searchInput = document.getElementById('fleet-modal-search');
+    if (searchInput) searchInput.value = '';
+
+    const titleEl = document.getElementById('fleet-modal-title');
+    const subtitleEl = document.getElementById('fleet-modal-subtitle');
+
+    if (mode === 'MONITORED') {
+        if (titleEl) titleEl.textContent = 'Active Monitored Courtrooms';
+        if (subtitleEl) subtitleEl.textContent = 'Live telemetry sessions undergoing active Koyal ASR quality gate verification';
     } else {
-        displayed.forEach(c => {
-            const tr = document.createElement('tr');
-            tr.className = 'hover:bg-[var(--bg-sub)] transition-colors';
+        if (titleEl) titleEl.textContent = 'Judicial Fleet Telemetry Matrix';
+        if (subtitleEl) subtitleEl.textContent = 'All 43 courtroom units across 11 partner state jurisdictions';
+    }
 
-            const statusClass = c.verdict === 'OPTIMAL' ? 'text-emerald-400' : c.verdict === 'CRITICAL' ? 'text-rose-400 font-bold' : 'text-amber-400';
+    // Update active filter pill button
+    document.querySelectorAll('.fleet-filter-btn').forEach(btn => {
+        if (btn.getAttribute('data-filter') === mode) {
+            btn.className = 'fleet-filter-btn px-2 py-0.5 text-xs rounded font-medium bg-emerald-600 text-white pressable';
+        } else {
+            btn.className = 'fleet-filter-btn px-2 py-0.5 text-xs rounded font-medium surface-sub text-[var(--text-secondary)] hover:text-[var(--text-primary)] pressable';
+        }
+    });
 
-            tr.innerHTML = `
-                <td class="py-2 font-mono font-bold text-[var(--text-primary)]">${c.courtroom_id}</td>
-                <td class="py-2 text-[var(--text-secondary)]">${c.state}</td>
-                <td class="py-2 font-mono font-semibold ${statusClass}">${c.verdict}</td>
-                <td class="py-2 font-mono text-[var(--text-secondary)]">${c.latency_ms} ms</td>
-                <td class="py-2 font-mono text-[var(--text-secondary)]">${c.packet_loss_pct}%</td>
-                <td class="py-2 font-mono text-[var(--text-secondary)]">${c.snr_db} dB</td>
-                <td class="py-2 text-right">
-                    <button type="button" class="btn-table-test btn-action-primary px-2 py-0.5 text-xs pressable">
-                        Test
-                    </button>
-                </td>
+    renderFleetStatusTableRows();
+    modal?.classList.remove('hidden');
+}
+
+function openComplianceHealthModal() {
+    const modal = document.getElementById('compliance-health-modal');
+    if (!modal) return;
+
+    const listContainer = document.getElementById('compliance-states-list');
+    if (listContainer) {
+        listContainer.innerHTML = '';
+        const regions = (fleetDataCache && fleetDataCache.regions) ? fleetDataCache.regions : [];
+
+        regions.forEach(r => {
+            const row = document.createElement('div');
+            row.className = 'surface-sub p-2 rounded border border-[var(--border-alpha)] flex items-center justify-between';
+
+            const statusClass = r.critical_count > 0
+                ? 'text-rose-600 dark:text-rose-400 font-bold'
+                : 'text-emerald-600 dark:text-emerald-400 font-bold';
+
+            row.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <span class="font-bold text-xs text-[var(--text-primary)]">${r.state}</span>
+                    <span class="text-xs text-[var(--text-secondary)] font-medium">${r.state_name}</span>
+                    <span class="text-[11px] text-[var(--text-muted)] font-mono">(${r.total_courtrooms} units)</span>
+                </div>
+                <div class="flex items-center space-x-3 text-xs">
+                    <span class="text-[var(--text-muted)]">${r.optimal_count} Optimal / ${r.critical_count} Critical</span>
+                    <span class="font-mono font-bold ${statusClass}">${r.healthy_pct}%</span>
+                </div>
             `;
-
-            tr.querySelector('.btn-table-test').addEventListener('click', () => {
-                selectBenchForDiagnostic(c.courtroom_id, c.state, c.bench_name);
-                modal.classList.add('hidden');
-            });
-
-            tbody.appendChild(tr);
+            listContainer.appendChild(row);
         });
     }
 
     modal.classList.remove('hidden');
 }
 
-document.getElementById('btn-close-fleet-modal').addEventListener('click', () => {
-    document.getElementById('fleet-status-modal').classList.add('hidden');
+function openP0IncidentModal() {
+    const modal = document.getElementById('p0-incident-modal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+}
+
+// Wire Header KPI Action Buttons
+document.getElementById('chip-active')?.addEventListener('click', () => openFleetStatusModal('ALL'));
+document.getElementById('chip-monitored')?.addEventListener('click', () => openFleetStatusModal('MONITORED'));
+document.getElementById('chip-fleet')?.addEventListener('click', () => openComplianceHealthModal());
+document.getElementById('chip-incidents')?.addEventListener('click', () => openP0IncidentModal());
+
+// Modal Dismiss / Close Handlers
+document.getElementById('btn-close-fleet-modal')?.addEventListener('click', () => {
+    document.getElementById('fleet-status-modal')?.classList.add('hidden');
 });
-document.getElementById('btn-dismiss-fleet-modal').addEventListener('click', () => {
-    document.getElementById('fleet-status-modal').classList.add('hidden');
+document.getElementById('btn-dismiss-fleet-modal')?.addEventListener('click', () => {
+    document.getElementById('fleet-status-modal')?.classList.add('hidden');
+});
+
+document.getElementById('btn-close-compliance-modal')?.addEventListener('click', () => {
+    document.getElementById('compliance-health-modal')?.classList.add('hidden');
+});
+document.getElementById('btn-dismiss-compliance-modal')?.addEventListener('click', () => {
+    document.getElementById('compliance-health-modal')?.classList.add('hidden');
+});
+
+document.getElementById('btn-close-p0-modal')?.addEventListener('click', () => {
+    document.getElementById('p0-incident-modal')?.classList.add('hidden');
+});
+document.getElementById('btn-dismiss-p0-modal')?.addEventListener('click', () => {
+    document.getElementById('p0-incident-modal')?.classList.add('hidden');
+});
+
+document.getElementById('btn-p0-select-bench')?.addEventListener('click', () => {
+    selectBenchForDiagnostic('RJ-DC-JPR02', 'RJ', 'Jaipur District Court Room 02');
+    document.getElementById('p0-incident-modal')?.classList.add('hidden');
+});
+
+document.getElementById('btn-p0-activate-buffer')?.addEventListener('click', () => {
+    showToastNotification('Engaged local 48kHz WAV audio buffer on Court Master terminal.');
+    document.getElementById('p0-incident-modal')?.classList.add('hidden');
+});
+
+// Modal Search and Filter Tabs Binding
+document.getElementById('fleet-modal-search')?.addEventListener('input', (e) => {
+    currentFleetModalSearch = e.target.value;
+    renderFleetStatusTableRows();
+});
+
+document.querySelectorAll('.fleet-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter') || 'ALL';
+        currentFleetModalFilter = filter;
+        document.querySelectorAll('.fleet-filter-btn').forEach(b => {
+            b.className = 'fleet-filter-btn px-2 py-0.5 text-xs rounded font-medium surface-sub text-[var(--text-secondary)] hover:text-[var(--text-primary)] pressable';
+        });
+        btn.className = 'fleet-filter-btn px-2 py-0.5 text-xs rounded font-medium bg-emerald-600 text-white pressable';
+        renderFleetStatusTableRows();
+    });
 });
 
 // -------------------------------------------------------------

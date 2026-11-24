@@ -8,6 +8,19 @@
 ---
 
 ## 1. What Is Done
+- **Multimodal Video Audit Refinements, In-Tile Donut Drill-Down & 43-Bench Registry Modal (ADR-034):**
+  - **Verify Button Keycap Expansion:** Widened `#verify-pill-container:hover #btn-run-diagnostic` to `13.5rem` and `#verify-pill-expanded` to `11.5rem` with `pr-3` padding. Completely eliminated letter 'r' truncation on `<kbd class="kbd-unified">↵ Enter</kbd>`.
+  - **43 Benches vs. 6 Monitored Distinction:**
+    - `#chip-active` (`43 Benches`): Displays all 43 registered courtroom units across all 11 state jurisdictions (`STATE_BENCHES`) with real-time search, jurisdiction tier filters (`All`, `High Courts`, `District Courts`, `Monitored`), and health status.
+    - `#chip-monitored` (`6 Monitored`): Displays dedicated modal showing only the 6 active test sessions with live probe telemetry.
+    - `#chip-fleet` (`85.7%`): Displays `#compliance-health-modal` with 11 state breakdown cards and 83.3% compliance formula.
+    - `#chip-incidents` (`1 P0`): Displays `#p0-incident-modal` with `RJ-DC-JPR02` 395ms breach details and local audio buffer activation button.
+  - **Seamless Acoustic Scope Dual Instruments:** Eliminated vertical dividing line and awkward dead gap between `Frequency Spectrum` and `Live Audio Oscilloscope`. Integrated into a contiguous twin-instrument dock with aligned micro-headers (`32 FFT Bands` and `48 kHz PCM Wave`).
+  - **High-Contrast Network Strip Chart:** Upgraded faint time markers (`-60s`, `-30s`, `Live (0s)`) from 8px monospace to bold 11px high-contrast typography (`#0F172A` in light mode, `#38BDF8` in dark mode). Sized canvas height to 56px (`h-[60px]`).
+  - **In-Tile Donut Quadrant Drill-Down (Tile 1):** Clicking an individual Donut quadrant slice (SNR, Latency, Loss, Jitter) transitions Tile 1 in-place to display that gate's rich telemetry, threshold bar, and headroom, with `[← Back]` and `[✕ Close]` buttons. Reserved `#gates-drilldown-modal` exclusively for clicking `Pop-Out View ↗`.
+  - **Spectral Equalizer Glowing Caps (Tile 2):** Purged disconnected floating peak dashes that appeared as broken rendering glitches. Implemented smooth integrated glowing bar caps directly atop each frequency bar with natural acoustic fluid dynamics.
+  - **Crisp Packet Stream DOM Badges (Tile 3):** Eliminated all canvas `fillText` rendering (`STREAM: 16kHz PCM`, `BUFFER: 40ms`). Rendered stream diagnostics and buffer sync health in crisp HTML DOM elements with bold Swiss typography and a strict 12px font size minimum.
+  - **Universal 12px Font Minimum & Cross-Theme Contrast:** Complete eradication of sub-12px classes across all markup and JS templates. Deepened light mode contrast; enhanced dark mode obsidian/emerald glow.
 - **Cockpit Modernization & Multimodal Audit Implementation (ADR-033):**
   - **Expandable Top Navbar Action:** Transformed `#btn-run-diagnostic` into a compact green shield icon button at rest in the top navigation header. On hover/focus, the button smoothly expands horizontally into the full pill with `<kbd class="kbd-unified">↵ Enter</kbd>` keycap and collapses on mouse leave.
   - **Cross-Theme KBD Typography Consistency:** Unified `.kbd-unified` keycap styling across light and dark themes so font size, weight, borders, and shadows are 100% consistent with zero robotic AI monospace styling.

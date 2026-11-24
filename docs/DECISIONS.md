@@ -551,3 +551,20 @@
 * **Why:** The Associate, CTO's Office candidate must deliver an institutional-grade, responsive, and intuitive telemetry dashboard capable of verifying live acoustics and network uplinks for Koyal Indic ASR without visual clutter, clipped text, or ephemeral UI feedback.
 * **Rejected Alternative:** Static non-animated visualizations, auto-dismissing critical test verdicts, cramped table heights, and unstyled raw keyboard tags.
 * **When to Reconsider:** Never.
+
+
+---
+
+## ADR-034: Multimodal Video Audit Refinements, In-Tile Donut Drill-Down, and 43-Bench Registry Modal
+* **Date:** November 2026
+* **Decision:** Implement exhaustive ergonomic and visual refinements identified in multimodal video audit of the cockpit:
+  1. *Verify Button Keycap Expansion:* Widened the expanded state of `#btn-run-diagnostic` and `#verify-pill-container` from `11.25rem` to `13.5rem` (`216px`), eliminating clipping of the letter `r` in `<kbd class="kbd-unified">↵ Enter</kbd>`.
+  2. *All 43 Courtroom Benches Modal & KPI Separation:* Rewrote the `#chip-active` action to render all 43 registered courtroom benches across all 11 state jurisdictions from `STATE_BENCHES` with real-time search filtering and High Court vs. District Court tabs. Separated `#chip-monitored` to display only the 6 actively monitored units. Added dedicated modals for Fleet Compliance (`#compliance-health-modal`, 85.7% breakdown) and P0 Critical Incident (`#p0-incident-modal`, `RJ-DC-JPR02` 395ms breach with local audio buffer activation).
+  3. *Seamless Acoustic Scope Console:* Removed the vertical dividing line and dead gap between the Frequency Spectrum canvas and Live Audio Oscilloscope canvas, creating a unified twin-instrument console with aligned micro-headers (`32 FFT Bands` and `48 kHz PCM Wave`).
+  4. *High-Contrast Network Strip Chart:* Upgraded faint time indicators (`-60s`, `-30s`, `Live (0s)`) from 8px muted monospace text to bold 11px high-contrast typography (`#0F172A` in light mode, `#38BDF8` in dark mode) and expanded canvas height to 56px with reduced vertical padding.
+  5. *In-Tile Quadrant Drill-Down in Tile 1:* Clicking an individual Donut quadrant slice (Acoustic SNR, Uplink Latency, Packet Loss, Jitter Buffer) transitions Tile 1 in-place to display that specific gate's rich telemetry, threshold limit bar, and safety headroom, with `[← Back]` and `[✕ Close]` navigation. Reserved the full-screen `#gates-drilldown-modal` strictly for explicit clicks on `Pop-Out View ↗`.
+  6. *Spectral Equalizer Continuous Glowing Caps:* Eliminated disconnected floating peak dashes that appeared as rendering breaks. Integrated solid, glowing bar caps directly atop each frequency bar with natural acoustic fluid physics.
+  7. *Crisp Packet Stream DOM Telemetry:* Removed all canvas `fillText` rendering (`STREAM: 16kHz PCM`, `BUFFER: 40ms`). Rendered stream diagnostics and buffer sync health in crisp HTML DOM elements with bold Swiss typography and a strict 12px font size minimum.
+* **Why:** High-stakes judicial cockpits demand high-contrast quantitative telemetry, smooth in-place progressive disclosure, complete fleet visibility across all 43 benches, and zero blurry canvas text or clipped keycaps.
+* **Rejected Alternative:** Launching full-screen modals on minor slice clicks, clipping keyboard shortcuts, rendering blurry canvas fonts, and limiting fleet modals to 6 entries.
+* **When to Reconsider:** Never.

@@ -118,17 +118,17 @@
         #verify-pill-container:hover #btn-run-diagnostic,
         #btn-run-diagnostic:focus-within,
         #btn-run-diagnostic.expanded {
-            width: 11.25rem !important;
-            padding-left: 0.5rem !important;
-            padding-right: 0.5rem !important;
+            width: 13.5rem !important;
+            padding-left: 0.6rem !important;
+            padding-right: 0.75rem !important;
             justify-content: flex-start !important;
         }
         #verify-pill-container:hover #verify-pill-expanded,
         #btn-run-diagnostic:focus-within #verify-pill-expanded,
         #btn-run-diagnostic.expanded #verify-pill-expanded {
-            max-width: 9.5rem !important;
+            max-width: 11.5rem !important;
             opacity: 1 !important;
-            margin-left: 0.35rem !important;
+            margin-left: 0.45rem !important;
         }
 
         /* Expandable Reset Button */
@@ -364,12 +364,12 @@
         /* Strictly Unified KBD Keycap Styling Across Both Light & Dark Modes */
         kbd, .kbd-unified {
             font-family: 'IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', Menlo, monospace !important;
-            font-size: 10px !important;
+            font-size: 11px !important;
             font-weight: 600 !important;
-            line-height: 1 !important;
+            line-height: 1.1 !important;
             letter-spacing: -0.01em !important;
-            padding: 1.5px 4px !important;
-            border-radius: 3px !important;
+            padding: 2px 5px !important;
+            border-radius: 4px !important;
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -643,24 +643,24 @@
                 </div>
 
                 <!-- Dual Visualizers in Seamless Frame with Non-Clipping Boundaries & Micro-Headers -->
-                <div class="h-[74px] p-1.5 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-alpha)] overflow-hidden flex flex-col justify-between">
-                    <div class="grid grid-cols-12 gap-2 h-full">
-                        <div class="col-span-5 h-full flex flex-col justify-between">
-                            <div class="flex items-center justify-between text-xs text-slate-800 dark:text-slate-200 font-semibold leading-none select-none">
+                <div class="h-[78px] p-2 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-alpha)] overflow-hidden flex flex-col justify-between">
+                    <div class="grid grid-cols-2 gap-3 h-full">
+                        <div class="h-full flex flex-col justify-between">
+                            <div class="flex items-center justify-between text-xs text-slate-900 dark:text-slate-100 font-semibold leading-none select-none pb-1">
                                 <span>Frequency Spectrum</span>
-                                <span class="text-xs text-[var(--text-muted)] font-mono font-medium">32 FFT Bands</span>
+                                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">32 FFT Bands</span>
                             </div>
-                            <div class="h-[46px] w-full relative">
-                                <canvas id="audio-spectrum-canvas" width="280" height="46" class="w-full h-full block rounded"></canvas>
+                            <div class="h-[48px] w-full relative">
+                                <canvas id="audio-spectrum-canvas" width="340" height="48" class="w-full h-full block rounded"></canvas>
                             </div>
                         </div>
-                        <div class="col-span-7 h-full flex flex-col justify-between border-l border-[var(--border-alpha)] pl-2">
-                            <div class="flex items-center justify-between text-xs text-slate-800 dark:text-slate-200 font-semibold leading-none select-none">
+                        <div class="h-full flex flex-col justify-between">
+                            <div class="flex items-center justify-between text-xs text-slate-900 dark:text-slate-100 font-semibold leading-none select-none pb-1">
                                 <span>Live Audio Oscilloscope</span>
-                                <span class="text-xs text-[var(--text-muted)] font-mono font-medium">48 kHz PCM</span>
+                                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">48 kHz PCM Wave</span>
                             </div>
-                            <div class="h-[46px] w-full relative">
-                                <canvas id="audio-waveform-canvas" width="420" height="46" class="w-full h-full block rounded"></canvas>
+                            <div class="h-[48px] w-full relative">
+                                <canvas id="audio-waveform-canvas" width="340" height="48" class="w-full h-full block rounded"></canvas>
                             </div>
                         </div>
                     </div>
@@ -672,19 +672,19 @@
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-2">
                         <span class="text-xs font-semibold text-[var(--text-primary)] tracking-tight">Network & Gate Telemetry</span>
-                        <span id="telemetry-route-badge" class="font-mono text-[10px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 font-semibold">HC Fiber Leased Line (35ms SLA)</span>
+                        <span id="telemetry-route-badge" class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">HC Fiber Leased Line (35ms SLA)</span>
                     </div>
                     <div class="flex items-center space-x-2">
-                        <span id="network-scrub-indicator" class="text-[10px] font-mono text-[var(--text-muted)] hidden">Scrub: <strong id="scrub-rtt-val" class="text-emerald-500">35.0ms</strong> at <span id="scrub-time-val">now</span></span>
+                        <span id="network-scrub-indicator" class="text-xs font-semibold text-[var(--text-secondary)] hidden">Scrub: <strong id="scrub-rtt-val" class="text-emerald-600 dark:text-emerald-400 font-bold">35.0ms</strong> at <span id="scrub-time-val" class="text-[var(--text-primary)] font-bold">now</span></span>
                         <button id="btn-toggle-override" type="button" class="text-xs px-2.5 py-0.5 rounded font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-sub)] border border-[var(--border-alpha-hover)] pressable transition-colors" title="Toggle manual metric simulation override">Override</button>
                     </div>
                 </div>
 
                 <!-- Rolling Strip Chart Canvas with Hover Tooltip Scrubber -->
-                <div class="h-14 w-full p-1 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-alpha)] relative group cursor-crosshair">
-                    <canvas id="network-strip-chart" width="600" height="52" class="w-full h-full block rounded" title="Live WebSocket RTT Timeline (Hover to scrub)"></canvas>
+                <div class="h-[60px] w-full p-1 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-alpha)] relative group cursor-crosshair">
+                    <canvas id="network-strip-chart" width="600" height="56" class="w-full h-full block rounded" title="Live WebSocket RTT Timeline (Hover to scrub)"></canvas>
                     <div id="chart-hover-marker" class="hidden absolute top-1 bottom-1 w-px bg-emerald-500/80 pointer-events-none">
-                        <div id="chart-hover-tag" class="absolute -top-6 left-1/2 -translate-x-1/2 bg-[var(--bg-surface)] border border-emerald-500/40 text-[10px] font-mono font-bold text-[var(--text-primary)] px-1.5 py-0.2 rounded shadow-md whitespace-nowrap">-- ms</div>
+                        <div id="chart-hover-tag" class="absolute -top-6 left-1/2 -translate-x-1/2 bg-[var(--bg-surface)] border border-emerald-500/40 text-xs font-bold text-[var(--text-primary)] px-2 py-0.5 rounded shadow-md whitespace-nowrap">-- ms</div>
                     </div>
                 </div>
 
@@ -774,14 +774,28 @@
 
             <!-- Section 4: Pre-Flight Acoustic & Telemetry Visual Analytics Suite -->
             <div class="grid grid-cols-12 gap-2 flex-1 min-h-[200px]">
-                <!-- Tile 1: Full-Tile Animated Donut Gauge (ASR Quality Gates) (4 cols) -->
-                <div id="tile-compliance-donut" class="col-span-4 surface-sub p-2.5 rounded-md border border-[var(--border-alpha)] hover:border-emerald-500/40 flex flex-col justify-between items-center relative group cursor-pointer transition-all" title="Click to open Full-Screen ASR Quality Gates Drill-Down">
-                    <div class="w-full flex items-center justify-between pb-1 border-b border-[var(--border-alpha)] flex-none">
+                <!-- Tile 1: Full-Tile Animated Donut Gauge (ASR Quality Gates) & In-Tile Quadrant Drill-Down (4 cols) -->
+                <div id="tile-compliance-donut" class="col-span-4 surface-sub p-2.5 rounded-md border border-[var(--border-alpha)] hover:border-emerald-500/40 flex flex-col justify-between items-center relative transition-all" title="ASR Quality Gates Compliance">
+                    <!-- Standard Donut View Header -->
+                    <div id="donut-default-header" class="w-full flex items-center justify-between pb-1 border-b border-[var(--border-alpha)] flex-none">
                         <span class="text-xs font-bold text-[var(--text-primary)] tracking-tight">ASR Quality Gates</span>
-                        <span class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 px-1.5 py-0.2 rounded bg-emerald-500/10 border border-emerald-500/20 group-hover:bg-emerald-500/20 transition-colors">Inspect [Click]</span>
+                        <span id="btn-inspect-gates" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors cursor-pointer" title="Open Full-Screen Telemetry Matrix">Inspect [Click]</span>
                     </div>
-                    <!-- Massive Animated Donut Centerpiece -->
-                    <div class="relative w-[130px] h-[130px] my-auto flex items-center justify-center flex-none">
+
+                    <!-- In-Tile Quadrant Drill-Down Header (Hidden by default) -->
+                    <div id="donut-drilldown-header" class="hidden w-full flex items-center justify-between pb-1 border-b border-[var(--border-alpha)] flex-none">
+                        <button id="btn-back-donut" type="button" class="flex items-center space-x-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 pressable">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+                            <span>Back</span>
+                        </button>
+                        <span id="donut-drilldown-title" class="text-xs font-bold text-[var(--text-primary)]">Gate Telemetry</span>
+                        <button id="btn-close-donut-drilldown" type="button" class="h-5 w-5 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded pressable" title="Close drill-down">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </button>
+                    </div>
+
+                    <!-- Standard Donut Centerpiece -->
+                    <div id="donut-circle-container" class="relative w-[130px] h-[130px] my-auto flex items-center justify-center flex-none">
                         <svg id="pie-gates-svg" class="w-[130px] h-[130px] transform -rotate-90 origin-center transition-transform duration-500 group-hover:scale-105" viewBox="0 0 100 100">
                             <!-- Background Outer Ring Track -->
                             <circle cx="50" cy="50" r="38" stroke="currentColor" stroke-width="14" fill="none" class="text-[var(--border-alpha)] opacity-25" />
@@ -798,14 +812,49 @@
                         <!-- Center Dynamic Readout -->
                         <div id="pie-center-display" class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none select-none">
                             <span id="pie-center-val" class="text-2xl font-bold font-mono text-[var(--text-primary)] leading-none">98%</span>
-                            <span id="pie-center-status" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-1">OPTIMAL</span>
-                            <span class="text-[9px] font-mono text-[var(--text-muted)] mt-0.5">4/4 PASS</span>
+                            <span id="pie-center-status" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-1">OPTIMAL</span>
+                            <span class="text-xs font-mono text-[var(--text-muted)] mt-0.5">4/4 PASS</span>
                         </div>
                     </div>
-                    <!-- Subtle Pulse Caption -->
-                    <div class="w-full flex items-center justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-300 pt-1 border-t border-[var(--border-alpha)] flex-none">
-                        <span class="flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Hardware Verified</span></span>
-                        <span class="font-mono text-[var(--text-muted)] text-[10px]">Pop-Out View ↗</span>
+
+                    <!-- In-Tile Quadrant Drill-Down Content (Hidden by default, shown when clicking any slice) -->
+                    <div id="donut-quadrant-drilldown" class="hidden w-full flex-1 flex flex-col justify-between py-1 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span id="in-tile-gate-name" class="text-xs font-bold text-[var(--text-primary)]">Acoustic SNR Floor</span>
+                            <span id="in-tile-gate-badge" class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">28.0 dB [PASS]</span>
+                        </div>
+                        <div class="surface-sub p-2 rounded border border-[var(--border-alpha)] space-y-1">
+                            <div class="flex justify-between items-baseline">
+                                <span class="text-xs text-[var(--text-muted)]">Current Measurement</span>
+                                <span id="in-tile-metric-val" class="text-base font-bold font-mono text-[var(--text-primary)]">28.0 dB</span>
+                            </div>
+                            <div class="flex justify-between items-baseline">
+                                <span class="text-xs text-[var(--text-muted)]">Koyal SLA Limit</span>
+                                <span id="in-tile-metric-limit" class="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">&gt; 22.0 dB</span>
+                            </div>
+                            <div class="w-full bg-[var(--bg-canvas)] h-1.5 rounded-full overflow-hidden mt-1 border border-[var(--border-alpha)]">
+                                <div id="in-tile-meter-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 85%;"></div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-xs">
+                            <div class="surface-sub p-1.5 rounded border border-[var(--border-alpha)]">
+                                <span class="text-[11px] text-[var(--text-muted)] block">Safety Headroom</span>
+                                <span id="in-tile-sub-metric1" class="font-bold font-mono text-emerald-600 dark:text-emerald-400">+6.0 dB Margin</span>
+                            </div>
+                            <div class="surface-sub p-1.5 rounded border border-[var(--border-alpha)]">
+                                <span class="text-[11px] text-[var(--text-muted)] block">Protocol / Hardware</span>
+                                <span id="in-tile-sub-metric2" class="font-bold text-[var(--text-primary)] truncate">HP 320 FHD PCM</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Default Footer (with Pop-Out View trigger) -->
+                    <div id="donut-default-footer" class="w-full flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 pt-1 border-t border-[var(--border-alpha)] flex-none">
+                        <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Hardware Verified</span></span>
+                        <button id="btn-popout-view" type="button" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline pressable flex items-center space-x-1" title="Open Full-Screen Telemetry Matrix">
+                            <span>Pop-Out View</span>
+                            <span>↗</span>
+                        </button>
                     </div>
                 </div>
 
@@ -813,16 +862,16 @@
                 <div id="tile-spectral-visualizer" class="col-span-4 surface-sub p-2.5 rounded-md border border-[var(--border-alpha)] hover:border-emerald-500/40 flex flex-col justify-between relative group cursor-pointer transition-all" title="Click to toggle frequency inspection modes">
                     <div class="flex items-center justify-between pb-1 border-b border-[var(--border-alpha)] flex-none">
                         <span class="text-xs font-bold text-[var(--text-primary)] tracking-tight">Spectral Equalizer</span>
-                        <span id="spectral-mode-badge" class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold px-1.5 py-0.2 rounded bg-emerald-500/10 border border-emerald-500/20">Live EQ</span>
+                        <span id="spectral-mode-badge" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">Live EQ</span>
                     </div>
                     <!-- Full-Card Reactive Frequency Canvas -->
-                    <div class="relative w-full flex-1 my-1 rounded bg-[var(--bg-canvas)] overflow-hidden min-h-[120px] flex items-center justify-center">
-                        <canvas id="spectral-equalizer-canvas" width="300" height="120" class="w-full h-full block rounded"></canvas>
+                    <div class="relative w-full flex-1 my-1 rounded bg-[var(--bg-canvas)] overflow-hidden min-h-[110px] flex items-center justify-center">
+                        <canvas id="spectral-equalizer-canvas" width="300" height="110" class="w-full h-full block rounded"></canvas>
                     </div>
                     <!-- Clean Dynamic Footer -->
-                    <div class="flex items-center justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-300 pt-1 border-t border-[var(--border-alpha)] flex-none">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-800 dark:text-slate-200 pt-1 border-t border-[var(--border-alpha)] flex-none">
                         <span id="spectral-energy-label" class="text-emerald-600 dark:text-emerald-400 font-bold">Clear Voice Band (300Hz-3.4kHz)</span>
-                        <span id="spectral-peak-dbfs" class="font-mono text-[10px] text-[var(--text-muted)]">-14 dBFS Peak</span>
+                        <span id="spectral-peak-dbfs" class="font-mono text-xs font-bold text-[var(--text-secondary)]">-14 dBFS Peak</span>
                     </div>
                 </div>
 
@@ -830,16 +879,22 @@
                 <div id="tile-packet-stream" class="col-span-4 surface-sub p-2.5 rounded-md border border-[var(--border-alpha)] hover:border-emerald-500/40 flex flex-col justify-between relative group cursor-pointer transition-all" title="Click to inspect packet delivery buffer">
                     <div class="flex items-center justify-between pb-1 border-b border-[var(--border-alpha)] flex-none">
                         <span class="text-xs font-bold text-[var(--text-primary)] tracking-tight">Packet Stream</span>
-                        <span id="packet-stability-rating" class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold px-1.5 py-0.2 rounded bg-emerald-500/10 border border-emerald-500/20">50 pkts/s • 0% Loss</span>
+                        <span id="packet-stability-rating" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">50 pkts/s • 0% Loss</span>
                     </div>
                     <!-- Full-Card Reactive Packet Flow Canvas -->
-                    <div class="relative w-full flex-1 my-1 rounded bg-[var(--bg-canvas)] overflow-hidden min-h-[120px] flex items-center justify-center">
-                        <canvas id="packet-stream-canvas" width="300" height="120" class="w-full h-full block rounded"></canvas>
+                    <div class="relative w-full flex-1 my-1 rounded bg-[var(--bg-canvas)] overflow-hidden min-h-[110px] flex items-center justify-center">
+                        <canvas id="packet-stream-canvas" width="300" height="110" class="w-full h-full block rounded"></canvas>
                     </div>
-                    <!-- Clean Dynamic Footer -->
-                    <div class="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300 pt-1 border-t border-[var(--border-alpha)] flex-none">
-                        <span id="packet-loss-stat" class="text-emerald-600 dark:text-emerald-400">0.0% Frame Loss</span>
-                        <span class="font-mono text-[10px] text-slate-700 dark:text-slate-300">Jitter: <strong id="packet-jitter-stat" class="font-mono text-emerald-600 dark:text-emerald-400 font-bold">0.8 ms</strong></span>
+                    <!-- High-Clarity Stream Diagnostics & Dynamic Footer -->
+                    <div class="space-y-1 pt-1 border-t border-[var(--border-alpha)] flex-none">
+                        <div class="flex items-center justify-between text-xs font-semibold text-[var(--text-secondary)]">
+                            <span class="text-emerald-600 dark:text-emerald-400 font-mono font-bold">16kHz PCM (50 pkts/s)</span>
+                            <span class="font-mono font-bold text-slate-800 dark:text-slate-200">Buffer: 40ms [SYNC]</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200">
+                            <span id="packet-loss-stat" class="text-emerald-600 dark:text-emerald-400">0.0% Frame Loss</span>
+                            <span class="font-mono text-xs text-slate-800 dark:text-slate-200">Jitter: <strong id="packet-jitter-stat" class="font-mono text-emerald-600 dark:text-emerald-400 font-bold">0.8 ms</strong></span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1047,23 +1102,41 @@
 
     <!-- MODAL 2: Global Fleet Overview Modal -->
     <div id="fleet-status-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="surface-panel max-w-2xl w-full p-4 space-y-3 shadow-2xl">
+        <div class="surface-panel max-w-3xl w-full p-4 space-y-3 shadow-2xl">
             <div class="flex justify-between items-start border-b border-[var(--border-alpha)] pb-2.5">
                 <div>
-                    <h3 class="text-sm font-bold text-[var(--text-primary)] tracking-tight">Judicial Fleet Telemetry Matrix</h3>
-                    <p class="text-xs text-[var(--text-secondary)]">All active courtroom benches across 11 partner state jurisdictions</p>
+                    <div class="flex items-center space-x-2">
+                        <h3 id="fleet-modal-title" class="text-sm font-bold text-[var(--text-primary)] tracking-tight">Judicial Fleet Telemetry Matrix</h3>
+                        <span id="fleet-modal-count" class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">43 Benches</span>
+                    </div>
+                    <p id="fleet-modal-subtitle" class="text-xs text-[var(--text-secondary)] mt-0.5">All active courtroom benches across 11 partner state jurisdictions</p>
                 </div>
                 <button id="btn-close-fleet-modal" class="h-6 w-6 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded predictive-back-target hit-slot pressable" aria-label="Close">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
             </div>
 
-            <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+            <!-- Filter and Search Row -->
+            <div class="flex items-center justify-between gap-2 pb-1">
+                <div class="relative flex-1">
+                    <input id="fleet-modal-search" type="text" placeholder="Filter by courtroom ID, state, or seat..." class="w-full h-7 pl-7 pr-2 text-xs bg-[var(--bg-canvas)] border border-[var(--border-alpha)] rounded text-[var(--text-primary)] focus:outline-none focus:border-emerald-500 placeholder-[var(--text-muted)]" />
+                    <svg class="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-2 top-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
+                <div id="fleet-modal-filter-pills" class="flex items-center space-x-1 flex-none">
+                    <button type="button" data-filter="ALL" class="fleet-filter-btn px-2 py-0.5 text-xs rounded font-medium bg-emerald-600 text-white pressable">All (43)</button>
+                    <button type="button" data-filter="HIGH_COURT" class="fleet-filter-btn px-2 py-0.5 text-xs rounded font-medium surface-sub text-[var(--text-secondary)] hover:text-[var(--text-primary)] pressable">High Courts</button>
+                    <button type="button" data-filter="DISTRICT_COURT" class="fleet-filter-btn px-2 py-0.5 text-xs rounded font-medium surface-sub text-[var(--text-secondary)] hover:text-[var(--text-primary)] pressable">District Courts</button>
+                    <button type="button" data-filter="MONITORED" class="fleet-filter-btn px-2 py-0.5 text-xs rounded font-medium surface-sub text-[var(--text-secondary)] hover:text-[var(--text-primary)] pressable">Monitored (6)</button>
+                </div>
+            </div>
+
+            <div class="space-y-2 max-h-96 overflow-y-auto pr-1">
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="border-b border-[var(--border-alpha)] text-[var(--text-muted)] text-xs uppercase font-medium">
                             <th class="pb-1.5 font-medium">Courtroom</th>
                             <th class="pb-1.5 font-medium">State</th>
+                            <th class="pb-1.5 font-medium">Seat / Jurisdiction Division</th>
                             <th class="pb-1.5 font-medium">Verdict</th>
                             <th class="pb-1.5 font-medium">Latency</th>
                             <th class="pb-1.5 font-medium">Loss</th>
@@ -1075,8 +1148,123 @@
                 </table>
             </div>
 
-            <div class="flex justify-end pt-2 border-t border-[var(--border-alpha)]">
+            <div class="flex justify-between items-center pt-2 border-t border-[var(--border-alpha)]">
+                <span id="fleet-modal-footer-summary" class="text-xs text-[var(--text-muted)]">Showing 43 registered courtroom units across 11 partner state jurisdictions</span>
                 <button id="btn-dismiss-fleet-modal" type="button" class="h-7 px-3 rounded text-xs font-semibold bg-[var(--bg-sub)] hover:bg-[var(--bg-sub-hover)] text-[var(--text-primary)] border border-[var(--border-alpha)] predictive-back-target pressable">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2B: Fleet Compliance & Health Audit Modal -->
+    <div id="compliance-health-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="surface-panel max-w-2xl w-full p-4 space-y-3 shadow-2xl">
+            <div class="flex justify-between items-start border-b border-[var(--border-alpha)] pb-2.5">
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <h3 class="text-sm font-bold text-[var(--text-primary)] tracking-tight">Fleet Compliance & Health Audit</h3>
+                        <span id="compliance-modal-pill" class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">85.7% Optimal</span>
+                    </div>
+                    <p class="text-xs text-[var(--text-secondary)] mt-0.5">Real-time status across 11 partner state jurisdictions and active ASR telemetry runs</p>
+                </div>
+                <button id="btn-close-compliance-modal" class="h-6 w-6 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded pressable" aria-label="Close">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <!-- Health Summary Stats Cards -->
+            <div class="grid grid-cols-4 gap-2 py-1">
+                <div class="surface-sub p-2.5 rounded border border-[var(--border-alpha)]">
+                    <span class="text-xs text-[var(--text-muted)] font-medium">Active Monitored</span>
+                    <p class="text-base font-bold font-mono text-[var(--text-primary)] mt-0.5">6 Units</p>
+                </div>
+                <div class="surface-sub p-2.5 rounded border border-[var(--border-alpha)]">
+                    <span class="text-xs text-[var(--text-muted)] font-medium">Optimal Sessions</span>
+                    <p class="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">5 Units</p>
+                </div>
+                <div class="surface-sub p-2.5 rounded border border-[var(--border-alpha)]">
+                    <span class="text-xs text-[var(--text-muted)] font-medium">P0 Critical</span>
+                    <p class="text-base font-bold font-mono text-rose-600 dark:text-rose-400 mt-0.5">1 Unit</p>
+                </div>
+                <div class="surface-sub p-2.5 rounded border border-[var(--border-alpha)]">
+                    <span class="text-xs text-[var(--text-muted)] font-medium">Standby Pool</span>
+                    <p class="text-base font-bold font-mono text-[var(--text-secondary)] mt-0.5">37 Units</p>
+                </div>
+            </div>
+
+            <div class="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                <h4 class="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">State Jurisdiction Telemetry Breakdown</h4>
+                <div id="compliance-states-list" class="space-y-1.5"></div>
+            </div>
+
+            <div class="flex justify-between items-center pt-2 border-t border-[var(--border-alpha)]">
+                <span class="text-xs text-[var(--text-muted)]">ASR Quality Gate formula: 5 Optimal / 6 Monitored = 83.3% compliance rating</span>
+                <button id="btn-dismiss-compliance-modal" type="button" class="h-7 px-3 rounded text-xs font-semibold bg-[var(--bg-sub)] hover:bg-[var(--bg-sub-hover)] text-[var(--text-primary)] border border-[var(--border-alpha)] pressable">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2C: P0 Critical Incident Details Modal -->
+    <div id="p0-incident-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="surface-panel max-w-xl w-full p-4 space-y-3.5 shadow-2xl border border-rose-500/30">
+            <div class="flex justify-between items-start border-b border-[var(--border-alpha)] pb-2.5">
+                <div class="flex items-start space-x-2.5">
+                    <div class="w-8 h-8 rounded bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 flex items-center justify-center flex-none">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 1 21 23 21 12 2"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <h3 class="text-sm font-bold text-rose-600 dark:text-rose-400 tracking-tight">Active P0 Incident: RJ-DC-JPR02</h3>
+                            <span class="px-1.5 py-0.2 rounded text-xs font-bold bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30">CRITICAL</span>
+                        </div>
+                        <p class="text-xs text-[var(--text-secondary)] mt-0.5">Jaipur District Court Room 02 (Rajasthan)</p>
+                    </div>
+                </div>
+                <button id="btn-close-p0-modal" class="h-6 w-6 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded pressable" aria-label="Close">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <!-- Root Cause Details -->
+            <div class="surface-sub p-3 rounded border border-rose-500/20 space-y-2">
+                <span class="text-xs font-bold text-[var(--text-primary)]">Root Cause: Uplink Latency Breach & Packet Loss</span>
+                <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+                    Transit RTT measured at <strong class="font-mono text-rose-600 dark:text-rose-400 font-bold">395.0 ms</strong> (SLA limit: &lt; 120.0 ms) and frame drop observed at <strong class="font-mono text-rose-600 dark:text-rose-400 font-bold">4.2%</strong>. Koyal ASR cloud speech ingestion requires stable transit below 120 ms to prevent phonetic truncation.
+                </p>
+                <div class="grid grid-cols-3 gap-2 pt-1 text-xs">
+                    <div>
+                        <span class="text-[var(--text-muted)]">Measured RTT</span>
+                        <p class="font-mono font-bold text-rose-600 dark:text-rose-400">395.0 ms</p>
+                    </div>
+                    <div>
+                        <span class="text-[var(--text-muted)]">Packet Loss</span>
+                        <p class="font-mono font-bold text-rose-600 dark:text-rose-400">4.2%</p>
+                    </div>
+                    <div>
+                        <span class="text-[var(--text-muted)]">Acoustic SNR</span>
+                        <p class="font-mono font-bold text-emerald-600 dark:text-emerald-400">28.0 dB [PASS]</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fallback Remediation Action -->
+            <div class="surface-sub p-3 rounded border border-[var(--border-alpha)] space-y-2">
+                <span class="text-xs font-bold text-[var(--text-primary)]">Required Judicial Fallback Action</span>
+                <p class="text-xs text-[var(--text-secondary)]">Engage local uncompressed 48 kHz WAV backup buffer on Court Master terminal to preserve verbatim trial record while uplink recovers.</p>
+                <button id="btn-p0-activate-buffer" type="button" class="w-full h-8 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/30 flex items-center justify-center space-x-1.5 pressable transition-all">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    <span>Activate Local Audio Buffer (Court Master Backup)</span>
+                </button>
+            </div>
+
+            <div class="flex justify-between items-center pt-2 border-t border-[var(--border-alpha)]">
+                <button id="btn-p0-select-bench" type="button" class="h-7 px-3 rounded text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 border border-emerald-500/20 pressable">
+                    Switch Active Cockpit to RJ-DC-JPR02
+                </button>
+                <button id="btn-dismiss-p0-modal" type="button" class="h-7 px-3 rounded text-xs font-semibold bg-[var(--bg-sub)] hover:bg-[var(--bg-sub-hover)] text-[var(--text-primary)] border border-[var(--border-alpha)] pressable">
                     Close
                 </button>
             </div>
