@@ -8,6 +8,13 @@
 ---
 
 ## 1. What Is Done
+- **Video Recording Audit (`Screen Recording 2026-11-25 012919.mp4`), Partner-State Reconciliation, Real Web Audio Analyzers & Two-Row Verdict Layout (ADR-038):**
+  - **Reset & Zero-Boot State Hygiene:** Fixed `performResetConsole()` and `setCleanZeroBootState()` so Reset clears `#select-koyal-language` to its disabled placeholder, resets `#delta-*` to `--`, hides all `#warn-*` tags, resets `#telemetry-route-badge` to `Route: Standby`, clears `currentTargetState` (removing stale `ACTIVE` badges), removes `DL-HC-CRT04` text from `#reset-confirm-modal`, and blocks empty Verify/Play clicks instead of silently defaulting to `DL-HC-CRT04`. Fixed `executePreFlightCheck()` and `btn-toggle-override` so hidden standby metric inputs seed cleanly on Verify/Test without displaying fake pre-probe numbers in Standby, while still rejecting invalid inputs in Override mode. Fixed High Court Language Model pairing so Article 348 English High Courts (e.g., `KL-HC-CRT01`) auto-pair to `en-highcourt` rather than District hybrid models.
+  - **Viewport Non-Clipping & Structured Two-Row `#verdict-banner`:** Locked `#verdict-banner` at `h-[68px]` holding three non-overlapping states (`#status-idle-posture`, `#progress-container` + `#skeleton-verdict-loader`, and `#verdict-content`) so Burst Probe progress no longer overlaps the header or Fleet `Filters` button. Split `#verdict-content` into two clean non-colliding flex rows (`flex-1 min-w-0 overflow-hidden` on Row 1 title/badge and Row 2 summary, with `Alignment` and `#btn-emergency-fallback` on Row 2 right) so `Local Audio Buffer` and `Alignment: 30%` never overlap and titles do not truncate. Reserved fixed `h-[52px]` `#courtroom-transcript-slot`, kept metric card warnings on a single line (`whitespace-nowrap overflow-hidden`), fixed `#courtroom-combo-list` tier badge wrapping (`HIGH COURT`), raised all sub-12px typography to `>= 12px` (`text-xs`), and kept bottom analytics Tiles 1–3 unclipped within `100dvh` (`951.2px <= 972px` at `1868x972`).
+  - **Tile 1 ASR Quality Gates Donut Morph:** Enlarged resting SVG (`viewBox="0 0 240 156"`), kept only `--%` / score in center, moved status top-left (`IDLE` / `OPTIMAL` / `FAIL`) and summary to bottom footer (`SELECT BENCH` / `4/4 PASS` / `P0 BREACH`), removed OS `title` attributes, hid `#donut-center-rest` on slice hover, and polar-morphed hovered slices toward their corners opposite a symmetrical 3-segment curved `270°` arc.
+  - **Real Signal Honesty & Dynamic Modals:** Removed all `Math.sin` fake idle/spectrogram generators, 40-point boot seed, and 50-point synthetic uplink bursts; wired Web Audio `AnalyserNode` (`audioMediaElementSource` + `micStream`) whenever mic calibration or courtroom audio is playing, rendering neutral flatlines when idle/paused; replaced hardcoded modal counts/breaches (`ALL-7`, `85.7%`, `6 Units`, `LIVE HARDWARE`, `sampleBreaches`) and `Math.max(6, ...)` with live API data; fixed `showToastNotification` -> `showUndoToast` and removed dead DOM refs.
+  - **True Audio Pause/Resume, Dual Bilingual Teleprompter & 11-State / 46-Bench Reconciliation:** Preserved `currentTime` and frozen transcript words across Pause/Resume without rewinding to `0.0s`; preserved CRITICAL/Optimal bench telemetry when clicking `P1`/`P2` sample bubbles on an already-selected bench; reconciled `src/models.py`, `src/main.py`, `src/database.py` (with SQLite cleanup migration), `tests/`, modals, and `app.js` strictly to Adalat AI's **11 partner states (`AP, BR, DL, HR, KA, KL, MP, OD, PB, RJ, SK`)** and **46 benches**; generated **92 unique per-bench audio recordings** (`src/static/audio/`) with `ffmpeg` fan rumble and 4.2% packet dropouts on `RJ-DC-JPR02` plus synchronized Native Script + English Translation dual teleprompter tracks (`court_audio_manifest.json`).
+  - **Verification:** `.\venv\Scripts\pytest -v tests/` passed (`30 passed in 10.15s`), `node -c src/static/app.js` exited 0, and live browser verification (`http://127.0.0.1:8000` at `1868x972`) passed all functional, layout (`0` overlap, `0` console/page errors), Tile 1 hover, `RJ-DC-JPR02` CRITICAL + `P1`/`P2` audio/teleprompter pause/resume, and Light/Dark contrast checks (`final_step_58.png`, `final_step_71.png`, `final_step_87.png`).
 - **Multimodal Video Audit Implementation, Zero-Boot Slate, Accordion Dropdown, Quadrant Corner-Melt & Multilingual Teleprompter (ADR-037):**
   - **Clean Slate Zero-Boot and Reset State:** Clean page boot or clicking `Reset` renders a pristine cockpit state: `#input-courtroom-id` displays placeholder `"Select Courtroom Bench..."` with empty value, Uplink Baseline and Language Model selectors show blank placeholders, numeric telemetry readouts show `-- ms` and `-- %` with `STANDBY` badges, and the ASR Quality Gates gauge shows `--% IDLE / SELECT BENCH`.
   - **Dedicated Accordion Skeleton Dropdown (Normal Document Flow):** Reverted floating absolute overlay `#verdict-banner`. Relocated the verdict container directly inside the normal document flow below the top bench selectors. Sized with CSS accordion transitions (`max-h-0` to `max-h-32`) and smooth opacity cross-fading. During diagnostic checks, displays an animated skeleton loader, then expands downward cleanly without overlapping or obstructing the Acoustic Scope controls or action buttons.
@@ -210,9 +217,9 @@
 ---
 
 ## 2. Working On Now
-- Completed full multimodal video audit implementation from `Screen Recording 2026-11-24 232024.mp4` (ADR-037), covering all 8 core modules: clean zero boot slate, normal document flow accordion dropdown, eradication of AI styling, quadrant corner-melt morphing in Tile 1, semantic frequency banding and acoustic alerts in Tile 2, dynamic ingestion buffer fill gauge in Tile 3, synchronized real-time word-by-word teleprompter ticker, and authentic multilingual courtroom audio with circular action bubbles (`P1`, `P2`, `P3`).
-- All 7 verification receipts captured and inspected in artifact directory.
-- Background Uvicorn daemon active on port 8000 (`http://localhost:8000`).
+- Completed all 19 audit fixes from `Screen Recording 2026-11-25 012919.mp4` plus follow-up live UI fixes (standby metric baseline seeding, Article 348 High Court language model auto-pairing, and zero-overlap two-row `#verdict-content` layout) under **ADR-038**.
+- Verified `.\venv\Scripts\pytest -v tests/` (`30 passed in 10.15s`), `node -c src/static/app.js` (exit 0), and live E2E browser checks across Dark/Light themes at `1868x972` with `0` console/page errors and `0` bounding-box overlaps.
+- Background Uvicorn daemon remains active on port 8000 (`http://127.0.0.1:8000`).
 
 ---
 
@@ -224,9 +231,8 @@
 ---
 
 ## 4. What To Do Next
-1. Commit all audit, audio library, teleprompter, and accordion dropdown updates to git.
-2. Push to `https://github.com/AllenFletcherAI/adalat-pulse`.
-3. Keep background server daemon active on port 8000.
+1. Push the committed ADR-038 changes to `https://github.com/AllenFletcherAI/adalat-pulse` when ready to publish remotely.
+2. Keep the background Uvicorn daemon running on port 8000 during interactive review.
 
 ---
 
