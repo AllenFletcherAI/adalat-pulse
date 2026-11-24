@@ -25,3 +25,7 @@ data/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Video Recordings & Temporary Scratch
+*.mp4
+scratch/

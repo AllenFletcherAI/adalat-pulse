@@ -600,3 +600,21 @@
 * **Rejected Alternative:** Clamping latency to synthetic values during DevTools throttling, leaving stale verdicts displayed during re-runs, and cutting off acoustic calibration at 4 seconds.
 * **When to Reconsider:** Never.
 
+---
+
+## ADR-037: Cockpit Multimodal Audio & Visual Telemetry Overhaul (Audit Fixes)
+* **Date:** November 2026
+* **Decision:** Implement the 8 core modules identified in multimodal video audit of the cockpit (`Screen Recording 2026-11-24 232024.mp4`):
+  1. *Clean Slate Zero-Boot and Reset State:* At application boot and on clicking `Reset`, the cockpit defaults to an uninitialized state (`--` metrics, flat visualizers, bench selector displaying placeholder). Live polling and telemetry visualization activate only after the operator selects a courtroom bench.
+  2. *Dedicated Accordion Skeleton Dropdown:* Revert floating absolute overlay banner (`#verdict-banner`). Place the diagnostic verdict container directly in normal document flow below the top selectors. On test trigger, expand smoothly downward using an accordion animation with a pulsating skeleton loader during the 5-second probe, then smoothly reveal the final pass/fail diagnostic card.
+  3. *Elimination of AI Fonts & AI Ticks:* Remove generic unicode checkmarks (`✓`) and synthetic AI pill styling. Standardize on clean geometric SVG icons and high-contrast text badges (`PASS`, `FAIL`, `BLOCKED`, `CLEARED`). Enforce WCAG AAA contrast ratios for all labels across light and dark modes.
+  4. *Tile 1 (ASR Quality Gates) Corner Melt & Quadrant Arc Mechanics:* Remove fixed popup card that covers the tile. When hovering over any quadrant, that quadrant detaches and smoothly melts into its corner displaying its detailed metrics in the center, while the remaining three quadrants morph into a continuous interactive curved arc along the opposite perimeter.
+  5. *Tile 2 (Spectral Equalizer) Semantic Banding & Acoustic Alerts:* Group the 32 frequency bars into 3 distinct courtroom acoustic zones: Low-End Rumble (60Hz - 250Hz), Speech Formants (250Hz - 4kHz), and High-End Hiss (4kHz - 16kHz). When acoustic quality degrades or noise floor rises (SNR < 18 dB), low and high bars dynamically flag room rumble or hiss in amber/red.
+  6. *Tile 3 (Packet Stream) Ingestion Buffer Fill Gauge:* Replace static green progress bar with a dynamic Audio Ingestion Buffer Fill Gauge (`Buffer: 98% [Healthy]`). Visualize incoming 20ms audio frames and flash crimson bars on dropped packets during high-loss benchmarks.
+  7. *Synchronized Real-Time Word-by-Word Teleprompter Ticker:* Implement word-by-word streaming ticker driven by millisecond audio timestamps. Words stream from right to left in exact synchronization with audio playback. Highlight the active spoken word and smoothly push past words out without layout clipping.
+  8. *Authentic Multilingual Courtroom Audio & Circular Action Bubbles (`P1`, `P2`, `P3`):* Replace synthetic English TTS files with authentic public courtroom audio recordings across all 11 state jurisdictions (Hindi, Indian English, Kannada, Malayalam, Tamil, Gujarati, Marathi, Bengali, Telugu). Replace bulky block `[Play]` buttons in Fleet Deployment with compact circular action bubbles `P1`, `P2`, `P3` featuring embedded play icons and language tooltips.
+* **Why:** Judicial operators require authentic regional acoustics, zero-clutter non-overlapping layouts, smooth interactive gate inspection, and synchronized teleprompter readouts that reflect real courtroom proceedings.
+* **Rejected Alternative:** Floating banners that cover interface controls, generic English TTS across regional courtrooms, and static visualizer gauges that convey no real-time telemetry.
+* **When to Reconsider:** Never.
+
+

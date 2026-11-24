@@ -1,0 +1,3130 @@
+{
+  "DL_P1": {
+    "id": "DL_P1",
+    "state": "DL",
+    "sample": "P1",
+    "language": "Hindi Judicial (HC Legal Submissions)",
+    "court": "Delhi High Court (Bench 04)",
+    "audio_file": "/static/audio/delhi_p1_hindi.mp3",
+    "full_text": "ndi anwaat perkaastit tuva hai bhi dhi saith perkaasan bhi dhai bhi vats So, pojur parai ekso ekoreksadu pojur dekhaja ga osmhe isi kangreji Sariyag nehir sapilting hindi hai I am not able to understand Pojur yahi toro na hai Hambhi angreji nahi samasar hai thik Sao good Pojur Pojur, ki ulang, if you are keep on arguing The matter in Hindi, I am not able to understand, with reference to Patla 138 of the Full Bill.",
+    "words": [
+      {
+        "word": "ndi",
+        "start": 2.1,
+        "end": 2.76
+      },
+      {
+        "word": "anwaat",
+        "start": 2.76,
+        "end": 3.22
+      },
+      {
+        "word": "perkaastit",
+        "start": 3.22,
+        "end": 3.78
+      },
+      {
+        "word": "tuva",
+        "start": 3.78,
+        "end": 4.08
+      },
+      {
+        "word": "hai",
+        "start": 4.08,
+        "end": 5.0
+      },
+      {
+        "word": "bhi",
+        "start": 5.98,
+        "end": 6.16
+      },
+      {
+        "word": "dhi",
+        "start": 6.16,
+        "end": 6.42
+      },
+      {
+        "word": "saith",
+        "start": 6.42,
+        "end": 6.8
+      },
+      {
+        "word": "perkaasan",
+        "start": 6.8,
+        "end": 7.32
+      },
+      {
+        "word": "bhi",
+        "start": 7.32,
+        "end": 7.44
+      },
+      {
+        "word": "dhai",
+        "start": 7.44,
+        "end": 7.66
+      },
+      {
+        "word": "bhi",
+        "start": 7.66,
+        "end": 7.84
+      },
+      {
+        "word": "vats",
+        "start": 7.84,
+        "end": 8.18
+      },
+      {
+        "word": "So,",
+        "start": 10.62,
+        "end": 11.28
+      },
+      {
+        "word": "pojur",
+        "start": 11.28,
+        "end": 11.94
+      },
+      {
+        "word": "parai",
+        "start": 11.94,
+        "end": 12.66
+      },
+      {
+        "word": "ekso",
+        "start": 12.66,
+        "end": 12.98
+      },
+      {
+        "word": "ekoreksadu",
+        "start": 12.98,
+        "end": 13.31
+      },
+      {
+        "word": "pojur",
+        "start": 14.04,
+        "end": 14.32
+      },
+      {
+        "word": "dekhaja",
+        "start": 14.32,
+        "end": 14.76
+      },
+      {
+        "word": "ga",
+        "start": 14.76,
+        "end": 14.96
+      },
+      {
+        "word": "osmhe",
+        "start": 14.96,
+        "end": 15.28
+      },
+      {
+        "word": "isi",
+        "start": 15.28,
+        "end": 15.58
+      },
+      {
+        "word": "kangreji",
+        "start": 15.58,
+        "end": 16.02
+      },
+      {
+        "word": "Sariyag",
+        "start": 16.02,
+        "end": 16.46
+      },
+      {
+        "word": "nehir",
+        "start": 16.46,
+        "end": 16.82
+      },
+      {
+        "word": "sapilting",
+        "start": 16.82,
+        "end": 17.32
+      },
+      {
+        "word": "hindi",
+        "start": 17.32,
+        "end": 17.68
+      },
+      {
+        "word": "hai",
+        "start": 17.68,
+        "end": 18.0
+      },
+      {
+        "word": "I",
+        "start": 18.0,
+        "end": 18.12
+      },
+      {
+        "word": "am",
+        "start": 18.12,
+        "end": 18.2
+      },
+      {
+        "word": "not",
+        "start": 18.2,
+        "end": 18.36
+      },
+      {
+        "word": "able",
+        "start": 18.36,
+        "end": 18.58
+      },
+      {
+        "word": "to",
+        "start": 18.58,
+        "end": 18.8
+      },
+      {
+        "word": "understand",
+        "start": 18.8,
+        "end": 19.26
+      },
+      {
+        "word": "Pojur",
+        "start": 20.54,
+        "end": 21.2
+      },
+      {
+        "word": "yahi",
+        "start": 21.2,
+        "end": 21.58
+      },
+      {
+        "word": "toro",
+        "start": 21.58,
+        "end": 21.88
+      },
+      {
+        "word": "na",
+        "start": 21.88,
+        "end": 22.08
+      },
+      {
+        "word": "hai",
+        "start": 22.08,
+        "end": 22.22
+      },
+      {
+        "word": "Hambhi",
+        "start": 22.22,
+        "end": 22.62
+      },
+      {
+        "word": "angreji",
+        "start": 22.62,
+        "end": 23.06
+      },
+      {
+        "word": "nahi",
+        "start": 23.06,
+        "end": 23.3
+      },
+      {
+        "word": "samasar",
+        "start": 23.3,
+        "end": 23.7
+      },
+      {
+        "word": "hai",
+        "start": 23.7,
+        "end": 23.86
+      },
+      {
+        "word": "thik",
+        "start": 23.86,
+        "end": 24.06
+      },
+      {
+        "word": "Sao",
+        "start": 24.06,
+        "end": 24.3
+      },
+      {
+        "word": "good",
+        "start": 24.3,
+        "end": 25.18
+      },
+      {
+        "word": "Pojur",
+        "start": 25.18,
+        "end": 26.18
+      },
+      {
+        "word": "Pojur,",
+        "start": 26.18,
+        "end": 26.6
+      },
+      {
+        "word": "ki",
+        "start": 26.6,
+        "end": 27.14
+      },
+      {
+        "word": "ulang,",
+        "start": 27.14,
+        "end": 27.52
+      },
+      {
+        "word": "if",
+        "start": 27.72,
+        "end": 27.88
+      },
+      {
+        "word": "you",
+        "start": 27.88,
+        "end": 27.98
+      },
+      {
+        "word": "are",
+        "start": 27.98,
+        "end": 28.12
+      },
+      {
+        "word": "keep",
+        "start": 28.12,
+        "end": 28.3
+      },
+      {
+        "word": "on",
+        "start": 28.3,
+        "end": 28.7
+      },
+      {
+        "word": "arguing",
+        "start": 28.7,
+        "end": 29.26
+      },
+      {
+        "word": "The",
+        "start": 29.26,
+        "end": 29.48
+      },
+      {
+        "word": "matter",
+        "start": 29.48,
+        "end": 29.78
+      },
+      {
+        "word": "in",
+        "start": 29.78,
+        "end": 30.06
+      },
+      {
+        "word": "Hindi,",
+        "start": 30.06,
+        "end": 30.48
+      },
+      {
+        "word": "I",
+        "start": 30.82,
+        "end": 30.82
+      },
+      {
+        "word": "am",
+        "start": 30.82,
+        "end": 30.9
+      },
+      {
+        "word": "not",
+        "start": 30.9,
+        "end": 31.06
+      },
+      {
+        "word": "able",
+        "start": 31.06,
+        "end": 31.3
+      },
+      {
+        "word": "to",
+        "start": 31.3,
+        "end": 31.52
+      },
+      {
+        "word": "understand,",
+        "start": 31.52,
+        "end": 31.88
+      },
+      {
+        "word": "with",
+        "start": 32.46,
+        "end": 32.56
+      },
+      {
+        "word": "reference",
+        "start": 32.56,
+        "end": 32.9
+      },
+      {
+        "word": "to",
+        "start": 32.9,
+        "end": 33.12
+      },
+      {
+        "word": "Patla",
+        "start": 33.12,
+        "end": 33.44
+      },
+      {
+        "word": "138",
+        "start": 33.44,
+        "end": 34.16
+      },
+      {
+        "word": "of",
+        "start": 34.16,
+        "end": 34.42
+      },
+      {
+        "word": "the",
+        "start": 34.42,
+        "end": 34.56
+      },
+      {
+        "word": "Full",
+        "start": 34.56,
+        "end": 34.76
+      },
+      {
+        "word": "Bill.",
+        "start": 34.76,
+        "end": 34.96
+      }
+    ],
+    "detected_language": "hi"
+  },
+  "DL_P2": {
+    "id": "DL_P2",
+    "state": "DL",
+    "sample": "P2",
+    "language": "Indian English (Division Bench)",
+    "court": "Delhi High Court (Bench 01)",
+    "audio_file": "/static/audio/delhi_p2_english.mp3",
+    "full_text": "Item number 4, High Court of Delhi, Court Room Bench 4. Council, please state your submissions on the interim stay under Order 39. May it please your lordship. The petitioner seeks an add interim stay on the impune tender notice. Under Section 439 and Rule 14, arbitration has already been initiated. Has the Standing Council for the Respondent Received Service of the Petition? Yes, your lordship, Dasty Service was completed on Friday. We seek four weeks to place the Supplementary Affidavit Unrecord. Court Order dictation, issue notice returnable in three weeks. Interim protection granted until the next day of hearing.",
+    "words": [
+      {
+        "word": "Item",
+        "start": 0.0,
+        "end": 0.42
+      },
+      {
+        "word": "number",
+        "start": 0.42,
+        "end": 0.78
+      },
+      {
+        "word": "4,",
+        "start": 0.78,
+        "end": 1.22
+      },
+      {
+        "word": "High",
+        "start": 1.62,
+        "end": 1.78
+      },
+      {
+        "word": "Court",
+        "start": 1.78,
+        "end": 2.02
+      },
+      {
+        "word": "of",
+        "start": 2.02,
+        "end": 2.24
+      },
+      {
+        "word": "Delhi,",
+        "start": 2.24,
+        "end": 2.56
+      },
+      {
+        "word": "Court",
+        "start": 3.06,
+        "end": 3.18
+      },
+      {
+        "word": "Room",
+        "start": 3.18,
+        "end": 3.46
+      },
+      {
+        "word": "Bench",
+        "start": 3.46,
+        "end": 3.78
+      },
+      {
+        "word": "4.",
+        "start": 3.78,
+        "end": 4.52
+      },
+      {
+        "word": "Council,",
+        "start": 5.2,
+        "end": 5.38
+      },
+      {
+        "word": "please",
+        "start": 5.9,
+        "end": 6.22
+      },
+      {
+        "word": "state",
+        "start": 6.22,
+        "end": 6.5
+      },
+      {
+        "word": "your",
+        "start": 6.5,
+        "end": 6.76
+      },
+      {
+        "word": "submissions",
+        "start": 6.76,
+        "end": 7.1
+      },
+      {
+        "word": "on",
+        "start": 7.1,
+        "end": 7.52
+      },
+      {
+        "word": "the",
+        "start": 7.52,
+        "end": 7.64
+      },
+      {
+        "word": "interim",
+        "start": 7.64,
+        "end": 7.94
+      },
+      {
+        "word": "stay",
+        "start": 7.94,
+        "end": 8.26
+      },
+      {
+        "word": "under",
+        "start": 8.26,
+        "end": 8.58
+      },
+      {
+        "word": "Order",
+        "start": 8.58,
+        "end": 8.92
+      },
+      {
+        "word": "39.",
+        "start": 8.92,
+        "end": 9.42
+      },
+      {
+        "word": "May",
+        "start": 10.68,
+        "end": 10.68
+      },
+      {
+        "word": "it",
+        "start": 10.68,
+        "end": 10.9
+      },
+      {
+        "word": "please",
+        "start": 10.9,
+        "end": 11.14
+      },
+      {
+        "word": "your",
+        "start": 11.14,
+        "end": 11.38
+      },
+      {
+        "word": "lordship.",
+        "start": 11.38,
+        "end": 12.04
+      },
+      {
+        "word": "The",
+        "start": 12.84,
+        "end": 12.92
+      },
+      {
+        "word": "petitioner",
+        "start": 12.92,
+        "end": 13.56
+      },
+      {
+        "word": "seeks",
+        "start": 13.56,
+        "end": 13.76
+      },
+      {
+        "word": "an",
+        "start": 13.76,
+        "end": 14.02
+      },
+      {
+        "word": "add",
+        "start": 14.02,
+        "end": 14.18
+      },
+      {
+        "word": "interim",
+        "start": 14.18,
+        "end": 14.58
+      },
+      {
+        "word": "stay",
+        "start": 14.58,
+        "end": 14.84
+      },
+      {
+        "word": "on",
+        "start": 14.84,
+        "end": 15.06
+      },
+      {
+        "word": "the",
+        "start": 15.06,
+        "end": 15.22
+      },
+      {
+        "word": "impune",
+        "start": 15.22,
+        "end": 15.56
+      },
+      {
+        "word": "tender",
+        "start": 15.56,
+        "end": 15.86
+      },
+      {
+        "word": "notice.",
+        "start": 15.86,
+        "end": 16.4
+      },
+      {
+        "word": "Under",
+        "start": 17.36,
+        "end": 17.52
+      },
+      {
+        "word": "Section",
+        "start": 17.52,
+        "end": 17.94
+      },
+      {
+        "word": "439",
+        "start": 17.94,
+        "end": 18.7
+      },
+      {
+        "word": "and",
+        "start": 18.7,
+        "end": 19.08
+      },
+      {
+        "word": "Rule",
+        "start": 19.08,
+        "end": 19.24
+      },
+      {
+        "word": "14,",
+        "start": 19.24,
+        "end": 19.7
+      },
+      {
+        "word": "arbitration",
+        "start": 20.32,
+        "end": 20.92
+      },
+      {
+        "word": "has",
+        "start": 20.92,
+        "end": 21.24
+      },
+      {
+        "word": "already",
+        "start": 21.24,
+        "end": 21.56
+      },
+      {
+        "word": "been",
+        "start": 21.56,
+        "end": 21.9
+      },
+      {
+        "word": "initiated.",
+        "start": 21.9,
+        "end": 22.34
+      },
+      {
+        "word": "Has",
+        "start": 23.48,
+        "end": 23.62
+      },
+      {
+        "word": "the",
+        "start": 23.62,
+        "end": 23.82
+      },
+      {
+        "word": "Standing",
+        "start": 23.82,
+        "end": 24.16
+      },
+      {
+        "word": "Council",
+        "start": 24.16,
+        "end": 24.58
+      },
+      {
+        "word": "for",
+        "start": 24.58,
+        "end": 24.84
+      },
+      {
+        "word": "the",
+        "start": 24.84,
+        "end": 24.96
+      },
+      {
+        "word": "Respondent",
+        "start": 24.96,
+        "end": 25.52
+      },
+      {
+        "word": "Received",
+        "start": 25.52,
+        "end": 25.92
+      },
+      {
+        "word": "Service",
+        "start": 25.92,
+        "end": 26.32
+      },
+      {
+        "word": "of",
+        "start": 26.32,
+        "end": 26.5
+      },
+      {
+        "word": "the",
+        "start": 26.5,
+        "end": 26.64
+      },
+      {
+        "word": "Petition?",
+        "start": 26.64,
+        "end": 27.1
+      },
+      {
+        "word": "Yes,",
+        "start": 27.1,
+        "end": 28.22
+      },
+      {
+        "word": "your",
+        "start": 28.32,
+        "end": 28.46
+      },
+      {
+        "word": "lordship,",
+        "start": 28.46,
+        "end": 29.04
+      },
+      {
+        "word": "Dasty",
+        "start": 29.54,
+        "end": 29.84
+      },
+      {
+        "word": "Service",
+        "start": 29.84,
+        "end": 30.24
+      },
+      {
+        "word": "was",
+        "start": 30.24,
+        "end": 30.58
+      },
+      {
+        "word": "completed",
+        "start": 30.58,
+        "end": 31.0
+      },
+      {
+        "word": "on",
+        "start": 31.0,
+        "end": 31.28
+      },
+      {
+        "word": "Friday.",
+        "start": 31.28,
+        "end": 31.72
+      },
+      {
+        "word": "We",
+        "start": 32.6,
+        "end": 32.8
+      },
+      {
+        "word": "seek",
+        "start": 32.8,
+        "end": 33.0
+      },
+      {
+        "word": "four",
+        "start": 33.0,
+        "end": 33.28
+      },
+      {
+        "word": "weeks",
+        "start": 33.28,
+        "end": 33.54
+      },
+      {
+        "word": "to",
+        "start": 33.54,
+        "end": 33.76
+      },
+      {
+        "word": "place",
+        "start": 33.76,
+        "end": 34.02
+      },
+      {
+        "word": "the",
+        "start": 34.02,
+        "end": 34.28
+      },
+      {
+        "word": "Supplementary",
+        "start": 34.28,
+        "end": 34.92
+      },
+      {
+        "word": "Affidavit",
+        "start": 34.92,
+        "end": 35.5
+      },
+      {
+        "word": "Unrecord.",
+        "start": 35.5,
+        "end": 36.06
+      },
+      {
+        "word": "Court",
+        "start": 37.02,
+        "end": 37.28
+      },
+      {
+        "word": "Order",
+        "start": 37.28,
+        "end": 37.6
+      },
+      {
+        "word": "dictation,",
+        "start": 37.6,
+        "end": 38.26
+      },
+      {
+        "word": "issue",
+        "start": 38.76,
+        "end": 39.0
+      },
+      {
+        "word": "notice",
+        "start": 39.0,
+        "end": 39.38
+      },
+      {
+        "word": "returnable",
+        "start": 39.38,
+        "end": 39.96
+      },
+      {
+        "word": "in",
+        "start": 39.96,
+        "end": 40.16
+      },
+      {
+        "word": "three",
+        "start": 40.16,
+        "end": 40.36
+      },
+      {
+        "word": "weeks.",
+        "start": 40.36,
+        "end": 40.92
+      },
+      {
+        "word": "Interim",
+        "start": 41.84,
+        "end": 42.18
+      },
+      {
+        "word": "protection",
+        "start": 42.18,
+        "end": 42.64
+      },
+      {
+        "word": "granted",
+        "start": 42.64,
+        "end": 43.12
+      },
+      {
+        "word": "until",
+        "start": 43.12,
+        "end": 43.46
+      },
+      {
+        "word": "the",
+        "start": 43.46,
+        "end": 43.6
+      },
+      {
+        "word": "next",
+        "start": 43.6,
+        "end": 43.9
+      },
+      {
+        "word": "day",
+        "start": 43.9,
+        "end": 44.08
+      },
+      {
+        "word": "of",
+        "start": 44.08,
+        "end": 44.3
+      },
+      {
+        "word": "hearing.",
+        "start": 44.3,
+        "end": 44.64
+      }
+    ],
+    "detected_language": "nn"
+  },
+  "KA_P2": {
+    "id": "KA_P2",
+    "state": "KA",
+    "sample": "P2",
+    "language": "Indian English (CrPC Argument)",
+    "court": "Karnataka High Court (Principal Bench)",
+    "audio_file": "/static/audio/karnataka_p2_english.mp3",
+    "full_text": "contact that in a part of the Section 164 capital A of the codependent procedure, compulsory, modific violation. Again, in validating consequences, why they don't do it? You're not to put yet from my compilation of the charge sheet, may just request you a lot to kind of turn to. And I think page 57 and onwards, but I just now take you a lot to the one six",
+    "words": [
+      {
+        "word": "contact",
+        "start": 0.0,
+        "end": 0.34
+      },
+      {
+        "word": "that",
+        "start": 0.34,
+        "end": 0.8
+      },
+      {
+        "word": "in",
+        "start": 0.8,
+        "end": 0.9
+      },
+      {
+        "word": "a",
+        "start": 0.9,
+        "end": 1.0
+      },
+      {
+        "word": "part",
+        "start": 1.0,
+        "end": 1.12
+      },
+      {
+        "word": "of",
+        "start": 1.12,
+        "end": 1.26
+      },
+      {
+        "word": "the",
+        "start": 1.26,
+        "end": 1.3
+      },
+      {
+        "word": "Section",
+        "start": 1.3,
+        "end": 1.42
+      },
+      {
+        "word": "164",
+        "start": 1.42,
+        "end": 1.94
+      },
+      {
+        "word": "capital",
+        "start": 1.94,
+        "end": 2.24
+      },
+      {
+        "word": "A",
+        "start": 2.24,
+        "end": 2.8
+      },
+      {
+        "word": "of",
+        "start": 2.8,
+        "end": 3.02
+      },
+      {
+        "word": "the",
+        "start": 3.02,
+        "end": 3.1
+      },
+      {
+        "word": "codependent",
+        "start": 3.1,
+        "end": 3.38
+      },
+      {
+        "word": "procedure,",
+        "start": 3.38,
+        "end": 3.96
+      },
+      {
+        "word": "compulsory,",
+        "start": 4.74,
+        "end": 5.04
+      },
+      {
+        "word": "modific",
+        "start": 5.1,
+        "end": 5.5
+      },
+      {
+        "word": "violation.",
+        "start": 5.5,
+        "end": 7.24
+      },
+      {
+        "word": "Again,",
+        "start": 8.04,
+        "end": 8.44
+      },
+      {
+        "word": "in",
+        "start": 8.46,
+        "end": 8.58
+      },
+      {
+        "word": "validating",
+        "start": 8.58,
+        "end": 9.18
+      },
+      {
+        "word": "consequences,",
+        "start": 9.18,
+        "end": 10.0
+      },
+      {
+        "word": "why",
+        "start": 11.28,
+        "end": 11.62
+      },
+      {
+        "word": "they",
+        "start": 11.62,
+        "end": 11.8
+      },
+      {
+        "word": "don't",
+        "start": 11.8,
+        "end": 11.96
+      },
+      {
+        "word": "do",
+        "start": 11.96,
+        "end": 12.16
+      },
+      {
+        "word": "it?",
+        "start": 12.16,
+        "end": 12.88
+      },
+      {
+        "word": "You're",
+        "start": 13.2,
+        "end": 13.38
+      },
+      {
+        "word": "not",
+        "start": 13.38,
+        "end": 13.44
+      },
+      {
+        "word": "to",
+        "start": 13.44,
+        "end": 13.58
+      },
+      {
+        "word": "put",
+        "start": 13.58,
+        "end": 13.76
+      },
+      {
+        "word": "yet",
+        "start": 13.76,
+        "end": 14.52
+      },
+      {
+        "word": "from",
+        "start": 14.52,
+        "end": 15.48
+      },
+      {
+        "word": "my",
+        "start": 15.48,
+        "end": 15.66
+      },
+      {
+        "word": "compilation",
+        "start": 15.66,
+        "end": 16.02
+      },
+      {
+        "word": "of",
+        "start": 16.02,
+        "end": 16.22
+      },
+      {
+        "word": "the",
+        "start": 16.22,
+        "end": 16.32
+      },
+      {
+        "word": "charge",
+        "start": 16.32,
+        "end": 16.5
+      },
+      {
+        "word": "sheet,",
+        "start": 16.5,
+        "end": 17.28
+      },
+      {
+        "word": "may",
+        "start": 18.12,
+        "end": 18.28
+      },
+      {
+        "word": "just",
+        "start": 18.28,
+        "end": 18.48
+      },
+      {
+        "word": "request",
+        "start": 18.48,
+        "end": 18.72
+      },
+      {
+        "word": "you",
+        "start": 18.72,
+        "end": 18.86
+      },
+      {
+        "word": "a",
+        "start": 18.86,
+        "end": 18.88
+      },
+      {
+        "word": "lot",
+        "start": 18.88,
+        "end": 18.94
+      },
+      {
+        "word": "to",
+        "start": 18.94,
+        "end": 19.12
+      },
+      {
+        "word": "kind",
+        "start": 19.12,
+        "end": 19.3
+      },
+      {
+        "word": "of",
+        "start": 19.3,
+        "end": 19.42
+      },
+      {
+        "word": "turn",
+        "start": 19.42,
+        "end": 19.54
+      },
+      {
+        "word": "to.",
+        "start": 19.54,
+        "end": 20.0
+      },
+      {
+        "word": "And",
+        "start": 28.76,
+        "end": 29.2
+      },
+      {
+        "word": "I",
+        "start": 29.2,
+        "end": 29.26
+      },
+      {
+        "word": "think",
+        "start": 29.26,
+        "end": 29.4
+      },
+      {
+        "word": "page",
+        "start": 29.4,
+        "end": 29.98
+      },
+      {
+        "word": "57",
+        "start": 29.98,
+        "end": 32.54
+      },
+      {
+        "word": "and",
+        "start": 32.54,
+        "end": 33.46
+      },
+      {
+        "word": "onwards,",
+        "start": 33.46,
+        "end": 35.16
+      },
+      {
+        "word": "but",
+        "start": 35.16,
+        "end": 39.4
+      },
+      {
+        "word": "I",
+        "start": 39.4,
+        "end": 39.52
+      },
+      {
+        "word": "just",
+        "start": 39.52,
+        "end": 39.74
+      },
+      {
+        "word": "now",
+        "start": 39.74,
+        "end": 39.96
+      },
+      {
+        "word": "take",
+        "start": 39.96,
+        "end": 40.22
+      },
+      {
+        "word": "you",
+        "start": 40.22,
+        "end": 40.34
+      },
+      {
+        "word": "a",
+        "start": 40.34,
+        "end": 40.42
+      },
+      {
+        "word": "lot",
+        "start": 40.42,
+        "end": 40.48
+      },
+      {
+        "word": "to",
+        "start": 40.48,
+        "end": 40.64
+      },
+      {
+        "word": "the",
+        "start": 40.64,
+        "end": 40.78
+      },
+      {
+        "word": "one",
+        "start": 40.78,
+        "end": 40.92
+      },
+      {
+        "word": "six",
+        "start": 40.92,
+        "end": 41.06
+      }
+    ],
+    "detected_language": "en"
+  },
+  "KA_P1": {
+    "id": "KA_P1",
+    "state": "KA",
+    "sample": "P1",
+    "language": "Kannada Judicial (High Court Bench)",
+    "court": "Karnataka High Court (Dharwad Bench)",
+    "audio_file": "/static/audio/karnataka_p1_kannada.mp3",
+    "full_text": "contact that in a part of the Section 164 capital A of the codependent procedure, compulsory, modific violation. Again, in validating consequences, why they don't do it? You're not to put yet from my compilation of the charge sheet, may just request you a lot to kind of turn to. And I think page 57 and onwards, but I just now take you a lot to the one six",
+    "words": [
+      {
+        "word": "contact",
+        "start": 0.0,
+        "end": 0.34
+      },
+      {
+        "word": "that",
+        "start": 0.34,
+        "end": 0.8
+      },
+      {
+        "word": "in",
+        "start": 0.8,
+        "end": 0.9
+      },
+      {
+        "word": "a",
+        "start": 0.9,
+        "end": 1.0
+      },
+      {
+        "word": "part",
+        "start": 1.0,
+        "end": 1.12
+      },
+      {
+        "word": "of",
+        "start": 1.12,
+        "end": 1.26
+      },
+      {
+        "word": "the",
+        "start": 1.26,
+        "end": 1.3
+      },
+      {
+        "word": "Section",
+        "start": 1.3,
+        "end": 1.42
+      },
+      {
+        "word": "164",
+        "start": 1.42,
+        "end": 1.94
+      },
+      {
+        "word": "capital",
+        "start": 1.94,
+        "end": 2.24
+      },
+      {
+        "word": "A",
+        "start": 2.24,
+        "end": 2.8
+      },
+      {
+        "word": "of",
+        "start": 2.8,
+        "end": 3.02
+      },
+      {
+        "word": "the",
+        "start": 3.02,
+        "end": 3.1
+      },
+      {
+        "word": "codependent",
+        "start": 3.1,
+        "end": 3.38
+      },
+      {
+        "word": "procedure,",
+        "start": 3.38,
+        "end": 3.96
+      },
+      {
+        "word": "compulsory,",
+        "start": 4.74,
+        "end": 5.04
+      },
+      {
+        "word": "modific",
+        "start": 5.1,
+        "end": 5.5
+      },
+      {
+        "word": "violation.",
+        "start": 5.5,
+        "end": 7.24
+      },
+      {
+        "word": "Again,",
+        "start": 8.04,
+        "end": 8.44
+      },
+      {
+        "word": "in",
+        "start": 8.46,
+        "end": 8.58
+      },
+      {
+        "word": "validating",
+        "start": 8.58,
+        "end": 9.18
+      },
+      {
+        "word": "consequences,",
+        "start": 9.18,
+        "end": 10.0
+      },
+      {
+        "word": "why",
+        "start": 11.28,
+        "end": 11.62
+      },
+      {
+        "word": "they",
+        "start": 11.62,
+        "end": 11.8
+      },
+      {
+        "word": "don't",
+        "start": 11.8,
+        "end": 11.96
+      },
+      {
+        "word": "do",
+        "start": 11.96,
+        "end": 12.16
+      },
+      {
+        "word": "it?",
+        "start": 12.16,
+        "end": 12.88
+      },
+      {
+        "word": "You're",
+        "start": 13.2,
+        "end": 13.38
+      },
+      {
+        "word": "not",
+        "start": 13.38,
+        "end": 13.44
+      },
+      {
+        "word": "to",
+        "start": 13.44,
+        "end": 13.58
+      },
+      {
+        "word": "put",
+        "start": 13.58,
+        "end": 13.76
+      },
+      {
+        "word": "yet",
+        "start": 13.76,
+        "end": 14.52
+      },
+      {
+        "word": "from",
+        "start": 14.52,
+        "end": 15.48
+      },
+      {
+        "word": "my",
+        "start": 15.48,
+        "end": 15.66
+      },
+      {
+        "word": "compilation",
+        "start": 15.66,
+        "end": 16.02
+      },
+      {
+        "word": "of",
+        "start": 16.02,
+        "end": 16.22
+      },
+      {
+        "word": "the",
+        "start": 16.22,
+        "end": 16.32
+      },
+      {
+        "word": "charge",
+        "start": 16.32,
+        "end": 16.5
+      },
+      {
+        "word": "sheet,",
+        "start": 16.5,
+        "end": 17.28
+      },
+      {
+        "word": "may",
+        "start": 18.12,
+        "end": 18.28
+      },
+      {
+        "word": "just",
+        "start": 18.28,
+        "end": 18.48
+      },
+      {
+        "word": "request",
+        "start": 18.48,
+        "end": 18.72
+      },
+      {
+        "word": "you",
+        "start": 18.72,
+        "end": 18.86
+      },
+      {
+        "word": "a",
+        "start": 18.86,
+        "end": 18.88
+      },
+      {
+        "word": "lot",
+        "start": 18.88,
+        "end": 18.94
+      },
+      {
+        "word": "to",
+        "start": 18.94,
+        "end": 19.12
+      },
+      {
+        "word": "kind",
+        "start": 19.12,
+        "end": 19.3
+      },
+      {
+        "word": "of",
+        "start": 19.3,
+        "end": 19.42
+      },
+      {
+        "word": "turn",
+        "start": 19.42,
+        "end": 19.54
+      },
+      {
+        "word": "to.",
+        "start": 19.54,
+        "end": 20.0
+      },
+      {
+        "word": "And",
+        "start": 28.76,
+        "end": 29.2
+      },
+      {
+        "word": "I",
+        "start": 29.2,
+        "end": 29.26
+      },
+      {
+        "word": "think",
+        "start": 29.26,
+        "end": 29.4
+      },
+      {
+        "word": "page",
+        "start": 29.4,
+        "end": 29.98
+      },
+      {
+        "word": "57",
+        "start": 29.98,
+        "end": 32.54
+      },
+      {
+        "word": "and",
+        "start": 32.54,
+        "end": 33.46
+      },
+      {
+        "word": "onwards,",
+        "start": 33.46,
+        "end": 35.16
+      },
+      {
+        "word": "but",
+        "start": 35.16,
+        "end": 39.4
+      },
+      {
+        "word": "I",
+        "start": 39.4,
+        "end": 39.52
+      },
+      {
+        "word": "just",
+        "start": 39.52,
+        "end": 39.74
+      },
+      {
+        "word": "now",
+        "start": 39.74,
+        "end": 39.96
+      },
+      {
+        "word": "take",
+        "start": 39.96,
+        "end": 40.22
+      },
+      {
+        "word": "you",
+        "start": 40.22,
+        "end": 40.34
+      },
+      {
+        "word": "a",
+        "start": 40.34,
+        "end": 40.42
+      },
+      {
+        "word": "lot",
+        "start": 40.42,
+        "end": 40.48
+      },
+      {
+        "word": "to",
+        "start": 40.48,
+        "end": 40.64
+      },
+      {
+        "word": "the",
+        "start": 40.64,
+        "end": 40.78
+      },
+      {
+        "word": "one",
+        "start": 40.78,
+        "end": 40.92
+      },
+      {
+        "word": "six",
+        "start": 40.92,
+        "end": 41.06
+      }
+    ],
+    "detected_language": "en"
+  },
+  "KL_P1": {
+    "id": "KL_P1",
+    "state": "KL",
+    "sample": "P1",
+    "language": "Malayalam Judicial (High Court VC)",
+    "court": "Kerala High Court (Ernakulam)",
+    "audio_file": "/static/audio/kerala_p1_malayalam.mp3",
+    "full_text": "Bihumanapa te haikordidi i rekala uterewināi o laharci peri genikano. Kirkordidi iure utere wa rada kana mende vini de maya peksikun.",
+    "words": [
+      {
+        "word": "Bihumanapa",
+        "start": 0.0,
+        "end": 0.92
+      },
+      {
+        "word": "te",
+        "start": 0.92,
+        "end": 1.1
+      },
+      {
+        "word": "haikordidi",
+        "start": 1.1,
+        "end": 1.68
+      },
+      {
+        "word": "i",
+        "start": 1.68,
+        "end": 1.88
+      },
+      {
+        "word": "rekala",
+        "start": 1.88,
+        "end": 2.26
+      },
+      {
+        "word": "uterewināi",
+        "start": 2.26,
+        "end": 2.88
+      },
+      {
+        "word": "o",
+        "start": 2.88,
+        "end": 2.96
+      },
+      {
+        "word": "laharci",
+        "start": 2.96,
+        "end": 3.38
+      },
+      {
+        "word": "peri",
+        "start": 3.38,
+        "end": 3.62
+      },
+      {
+        "word": "genikano.",
+        "start": 3.62,
+        "end": 4.1
+      },
+      {
+        "word": "Kirkordidi",
+        "start": 5.04,
+        "end": 5.6
+      },
+      {
+        "word": "iure",
+        "start": 5.6,
+        "end": 5.82
+      },
+      {
+        "word": "utere",
+        "start": 5.82,
+        "end": 6.12
+      },
+      {
+        "word": "wa",
+        "start": 6.12,
+        "end": 6.26
+      },
+      {
+        "word": "rada",
+        "start": 6.26,
+        "end": 6.54
+      },
+      {
+        "word": "kana",
+        "start": 6.54,
+        "end": 6.74
+      },
+      {
+        "word": "mende",
+        "start": 6.74,
+        "end": 7.0
+      },
+      {
+        "word": "vini",
+        "start": 7.0,
+        "end": 7.22
+      },
+      {
+        "word": "de",
+        "start": 7.22,
+        "end": 7.4
+      },
+      {
+        "word": "maya",
+        "start": 7.4,
+        "end": 7.68
+      },
+      {
+        "word": "peksikun.",
+        "start": 7.68,
+        "end": 8.16
+      }
+    ],
+    "detected_language": "mi"
+  },
+  "KL_P2": {
+    "id": "KL_P2",
+    "state": "KL",
+    "sample": "P2",
+    "language": "Indian English (Commercial Appeal)",
+    "court": "Kerala High Court (Bench 02)",
+    "audio_file": "/static/audio/kerala_p2_english.mp3",
+    "full_text": "Item number 12, Kerala High Court Commercial Division Comself, please place your submissions on the jurisdiction under Section 9 of the Arbitration Act.",
+    "words": [
+      {
+        "word": "Item",
+        "start": 0.0,
+        "end": 0.6
+      },
+      {
+        "word": "number",
+        "start": 0.6,
+        "end": 1.04
+      },
+      {
+        "word": "12,",
+        "start": 1.04,
+        "end": 1.6
+      },
+      {
+        "word": "Kerala",
+        "start": 1.92,
+        "end": 2.2
+      },
+      {
+        "word": "High",
+        "start": 2.2,
+        "end": 2.46
+      },
+      {
+        "word": "Court",
+        "start": 2.46,
+        "end": 2.76
+      },
+      {
+        "word": "Commercial",
+        "start": 2.76,
+        "end": 3.28
+      },
+      {
+        "word": "Division",
+        "start": 3.28,
+        "end": 3.86
+      },
+      {
+        "word": "Comself,",
+        "start": 4.4,
+        "end": 5.32
+      },
+      {
+        "word": "please",
+        "start": 5.6,
+        "end": 5.92
+      },
+      {
+        "word": "place",
+        "start": 5.92,
+        "end": 6.36
+      },
+      {
+        "word": "your",
+        "start": 6.36,
+        "end": 6.7
+      },
+      {
+        "word": "submissions",
+        "start": 6.7,
+        "end": 7.18
+      },
+      {
+        "word": "on",
+        "start": 7.18,
+        "end": 7.66
+      },
+      {
+        "word": "the",
+        "start": 7.66,
+        "end": 7.78
+      },
+      {
+        "word": "jurisdiction",
+        "start": 7.78,
+        "end": 8.24
+      },
+      {
+        "word": "under",
+        "start": 8.24,
+        "end": 8.88
+      },
+      {
+        "word": "Section",
+        "start": 8.88,
+        "end": 9.26
+      },
+      {
+        "word": "9",
+        "start": 9.26,
+        "end": 9.68
+      },
+      {
+        "word": "of",
+        "start": 9.68,
+        "end": 10.08
+      },
+      {
+        "word": "the",
+        "start": 10.08,
+        "end": 10.22
+      },
+      {
+        "word": "Arbitration",
+        "start": 10.22,
+        "end": 10.84
+      },
+      {
+        "word": "Act.",
+        "start": 10.84,
+        "end": 11.28
+      }
+    ],
+    "detected_language": "en"
+  },
+  "TN_P1": {
+    "id": "TN_P1",
+    "state": "TN",
+    "sample": "P1",
+    "language": "Tamil Judicial (High Court Bench)",
+    "court": "Madras High Court (Principal Seat)",
+    "audio_file": "/static/audio/tamilnadu_p1_tamil.mp3",
+    "full_text": "மதிப்பிருக்கும் ஏன்னை உயர் நீத்தி வந்தும் வழக்குயின் அரவுத்து நான்கும் எனக்கால் தடையும் தறவு கோரி மன்தார் வைத்தார் சார்வில் சமர்பிக்கிறேன",
+    "words": [
+      {
+        "word": "மதிப்பிருக்கும்",
+        "start": 0.0,
+        "end": 1.06
+      },
+      {
+        "word": "ஏன்னை",
+        "start": 1.06,
+        "end": 1.68
+      },
+      {
+        "word": "உயர்",
+        "start": 1.68,
+        "end": 2.06
+      },
+      {
+        "word": "நீத்தி",
+        "start": 2.06,
+        "end": 2.42
+      },
+      {
+        "word": "வந்தும்",
+        "start": 2.42,
+        "end": 2.82
+      },
+      {
+        "word": "வழக்குயின்",
+        "start": 2.82,
+        "end": 3.9
+      },
+      {
+        "word": "அரவுத்து",
+        "start": 3.9,
+        "end": 4.46
+      },
+      {
+        "word": "நான்கும்",
+        "start": 4.46,
+        "end": 5.08
+      },
+      {
+        "word": "எனக்கால்",
+        "start": 5.68,
+        "end": 6.56
+      },
+      {
+        "word": "தடையும்",
+        "start": 6.56,
+        "end": 7.08
+      },
+      {
+        "word": "தறவு",
+        "start": 7.08,
+        "end": 7.42
+      },
+      {
+        "word": "கோரி",
+        "start": 7.42,
+        "end": 7.82
+      },
+      {
+        "word": "மன்தார்",
+        "start": 7.82,
+        "end": 8.4
+      },
+      {
+        "word": "வைத்தார்",
+        "start": 8.4,
+        "end": 8.54
+      },
+      {
+        "word": "சார்வில்",
+        "start": 8.54,
+        "end": 8.92
+      },
+      {
+        "word": "சமர்பிக்கிறேன",
+        "start": 8.92,
+        "end": 9.76
+      }
+    ],
+    "detected_language": "ta"
+  },
+  "TN_P2": {
+    "id": "TN_P2",
+    "state": "TN",
+    "sample": "P2",
+    "language": "Indian English (Appellate Division)",
+    "court": "Madras High Court (Madurai Bench)",
+    "audio_file": "/static/audio/tamilnadu_p2_english.mp3",
+    "full_text": "Item number 8 Madras High Coat My Lords, we are seeking an urgent adentrim injunction against the impune tender notification.",
+    "words": [
+      {
+        "word": "Item",
+        "start": 0.0,
+        "end": 0.68
+      },
+      {
+        "word": "number",
+        "start": 0.68,
+        "end": 1.12
+      },
+      {
+        "word": "8",
+        "start": 1.12,
+        "end": 1.58
+      },
+      {
+        "word": "Madras",
+        "start": 1.58,
+        "end": 2.26
+      },
+      {
+        "word": "High",
+        "start": 2.26,
+        "end": 2.58
+      },
+      {
+        "word": "Coat",
+        "start": 2.58,
+        "end": 3.44
+      },
+      {
+        "word": "My",
+        "start": 3.44,
+        "end": 4.22
+      },
+      {
+        "word": "Lords,",
+        "start": 4.22,
+        "end": 4.6
+      },
+      {
+        "word": "we",
+        "start": 4.98,
+        "end": 5.06
+      },
+      {
+        "word": "are",
+        "start": 5.06,
+        "end": 5.22
+      },
+      {
+        "word": "seeking",
+        "start": 5.22,
+        "end": 5.56
+      },
+      {
+        "word": "an",
+        "start": 5.56,
+        "end": 5.88
+      },
+      {
+        "word": "urgent",
+        "start": 5.88,
+        "end": 6.22
+      },
+      {
+        "word": "adentrim",
+        "start": 6.22,
+        "end": 6.8
+      },
+      {
+        "word": "injunction",
+        "start": 6.8,
+        "end": 7.44
+      },
+      {
+        "word": "against",
+        "start": 7.44,
+        "end": 7.9
+      },
+      {
+        "word": "the",
+        "start": 7.9,
+        "end": 8.22
+      },
+      {
+        "word": "impune",
+        "start": 8.22,
+        "end": 8.66
+      },
+      {
+        "word": "tender",
+        "start": 8.66,
+        "end": 9.0
+      },
+      {
+        "word": "notification.",
+        "start": 9.0,
+        "end": 9.66
+      }
+    ],
+    "detected_language": "en"
+  },
+  "GJ_P1": {
+    "id": "GJ_P1",
+    "state": "GJ",
+    "sample": "P1",
+    "language": "Gujarati Judicial (High Court)",
+    "court": "Gujarat High Court (Chief Justice Court)",
+    "audio_file": "/static/audio/gujarat_p1_gujarati.mp3",
+    "full_text": "Madhiniya Gujarat Vadya Dalat, Vishesh Devani Arji Kramak Bhai. Vajgala Nastay Matay Arjadar Vati Vinambra Rajuad Karvama A.B.H.",
+    "words": [
+      {
+        "word": "Madhiniya",
+        "start": 0.0,
+        "end": 0.92
+      },
+      {
+        "word": "Gujarat",
+        "start": 0.92,
+        "end": 1.4
+      },
+      {
+        "word": "Vadya",
+        "start": 1.4,
+        "end": 1.9
+      },
+      {
+        "word": "Dalat,",
+        "start": 1.9,
+        "end": 2.3
+      },
+      {
+        "word": "Vishesh",
+        "start": 2.54,
+        "end": 3.0
+      },
+      {
+        "word": "Devani",
+        "start": 3.0,
+        "end": 3.54
+      },
+      {
+        "word": "Arji",
+        "start": 3.54,
+        "end": 3.98
+      },
+      {
+        "word": "Kramak",
+        "start": 3.98,
+        "end": 4.5
+      },
+      {
+        "word": "Bhai.",
+        "start": 4.5,
+        "end": 5.32
+      },
+      {
+        "word": "Vajgala",
+        "start": 5.86,
+        "end": 6.28
+      },
+      {
+        "word": "Nastay",
+        "start": 6.28,
+        "end": 6.84
+      },
+      {
+        "word": "Matay",
+        "start": 6.84,
+        "end": 7.32
+      },
+      {
+        "word": "Arjadar",
+        "start": 7.32,
+        "end": 7.9
+      },
+      {
+        "word": "Vati",
+        "start": 7.9,
+        "end": 8.24
+      },
+      {
+        "word": "Vinambra",
+        "start": 8.24,
+        "end": 8.74
+      },
+      {
+        "word": "Rajuad",
+        "start": 8.74,
+        "end": 9.26
+      },
+      {
+        "word": "Karvama",
+        "start": 9.26,
+        "end": 9.84
+      },
+      {
+        "word": "A",
+        "start": 9.84,
+        "end": 10.08
+      },
+      {
+        "word": ".B",
+        "start": 10.08,
+        "end": 10.22
+      },
+      {
+        "word": ".H.",
+        "start": 10.22,
+        "end": 10.46
+      }
+    ],
+    "detected_language": "hi"
+  },
+  "GJ_P2": {
+    "id": "GJ_P2",
+    "state": "GJ",
+    "sample": "P2",
+    "language": "Indian English (GST Division)",
+    "court": "Gujarat High Court (Court No. 03)",
+    "audio_file": "/static/audio/gujarat_p2_english.mp3",
+    "full_text": "Special civil application under Article 26 of the Constitution of India. The show caused notice issued under Section 74 is barred by limitation.",
+    "words": [
+      {
+        "word": "Special",
+        "start": 0.0,
+        "end": 0.7
+      },
+      {
+        "word": "civil",
+        "start": 0.7,
+        "end": 1.02
+      },
+      {
+        "word": "application",
+        "start": 1.02,
+        "end": 1.72
+      },
+      {
+        "word": "under",
+        "start": 1.72,
+        "end": 2.26
+      },
+      {
+        "word": "Article",
+        "start": 2.26,
+        "end": 2.74
+      },
+      {
+        "word": "26",
+        "start": 2.74,
+        "end": 3.44
+      },
+      {
+        "word": "of",
+        "start": 3.44,
+        "end": 4.04
+      },
+      {
+        "word": "the",
+        "start": 4.04,
+        "end": 4.18
+      },
+      {
+        "word": "Constitution",
+        "start": 4.18,
+        "end": 4.64
+      },
+      {
+        "word": "of",
+        "start": 4.64,
+        "end": 5.24
+      },
+      {
+        "word": "India.",
+        "start": 5.24,
+        "end": 5.66
+      },
+      {
+        "word": "The",
+        "start": 6.46,
+        "end": 6.62
+      },
+      {
+        "word": "show",
+        "start": 6.62,
+        "end": 6.86
+      },
+      {
+        "word": "caused",
+        "start": 6.86,
+        "end": 7.26
+      },
+      {
+        "word": "notice",
+        "start": 7.26,
+        "end": 7.64
+      },
+      {
+        "word": "issued",
+        "start": 7.64,
+        "end": 8.12
+      },
+      {
+        "word": "under",
+        "start": 8.12,
+        "end": 8.58
+      },
+      {
+        "word": "Section",
+        "start": 8.58,
+        "end": 8.98
+      },
+      {
+        "word": "74",
+        "start": 8.98,
+        "end": 9.62
+      },
+      {
+        "word": "is",
+        "start": 9.62,
+        "end": 10.24
+      },
+      {
+        "word": "barred",
+        "start": 10.24,
+        "end": 10.64
+      },
+      {
+        "word": "by",
+        "start": 10.64,
+        "end": 10.82
+      },
+      {
+        "word": "limitation.",
+        "start": 10.82,
+        "end": 11.3
+      }
+    ],
+    "detected_language": "en"
+  },
+  "MH_P1": {
+    "id": "MH_P1",
+    "state": "MH",
+    "sample": "P1",
+    "language": "Marathi Judicial (High Court)",
+    "court": "Bombay High Court (Appellate Side)",
+    "audio_file": "/static/audio/maharashtra_p1_marathi.mp3",
+    "full_text": "Manneya Mumbai Uttanaayale, Anterims Thagiti Arzavar Yačika Karthyacha Vati Ne Yukti Vad Sadar Karitaayi. Kanesh Thanaayaleza Adesh Avaitahi.",
+    "words": [
+      {
+        "word": "Manneya",
+        "start": 0.0,
+        "end": 0.8
+      },
+      {
+        "word": "Mumbai",
+        "start": 0.8,
+        "end": 1.22
+      },
+      {
+        "word": "Uttanaayale,",
+        "start": 1.22,
+        "end": 2.28
+      },
+      {
+        "word": "Anterims",
+        "start": 2.58,
+        "end": 3.12
+      },
+      {
+        "word": "Thagiti",
+        "start": 3.12,
+        "end": 3.62
+      },
+      {
+        "word": "Arzavar",
+        "start": 3.62,
+        "end": 4.3
+      },
+      {
+        "word": "Yačika",
+        "start": 4.3,
+        "end": 4.84
+      },
+      {
+        "word": "Karthyacha",
+        "start": 4.84,
+        "end": 5.48
+      },
+      {
+        "word": "Vati",
+        "start": 5.48,
+        "end": 5.76
+      },
+      {
+        "word": "Ne",
+        "start": 5.76,
+        "end": 6.04
+      },
+      {
+        "word": "Yukti",
+        "start": 6.04,
+        "end": 6.36
+      },
+      {
+        "word": "Vad",
+        "start": 6.36,
+        "end": 6.68
+      },
+      {
+        "word": "Sadar",
+        "start": 6.68,
+        "end": 7.1
+      },
+      {
+        "word": "Karitaayi.",
+        "start": 7.1,
+        "end": 8.0
+      },
+      {
+        "word": "Kanesh",
+        "start": 8.76,
+        "end": 9.08
+      },
+      {
+        "word": "Thanaayaleza",
+        "start": 9.08,
+        "end": 10.0
+      },
+      {
+        "word": "Adesh",
+        "start": 10.0,
+        "end": 10.5
+      },
+      {
+        "word": "Avaitahi.",
+        "start": 10.5,
+        "end": 11.22
+      }
+    ],
+    "detected_language": "mr"
+  },
+  "MH_P2": {
+    "id": "MH_P2",
+    "state": "MH",
+    "sample": "P2",
+    "language": "Indian English (Commercial Division)",
+    "court": "Bombay High Court (Original Side)",
+    "audio_file": "/static/audio/maharashtra_p2_english.mp3",
+    "full_text": "Commercial suit number 24 Bombay High Court. May it please your lordship, we press for urgent ad interim relief in terms of prayer clause A.",
+    "words": [
+      {
+        "word": "Commercial",
+        "start": 0.0,
+        "end": 0.68
+      },
+      {
+        "word": "suit",
+        "start": 0.68,
+        "end": 1.16
+      },
+      {
+        "word": "number",
+        "start": 1.16,
+        "end": 1.58
+      },
+      {
+        "word": "24",
+        "start": 1.58,
+        "end": 2.26
+      },
+      {
+        "word": "Bombay",
+        "start": 2.26,
+        "end": 3.06
+      },
+      {
+        "word": "High",
+        "start": 3.06,
+        "end": 3.32
+      },
+      {
+        "word": "Court.",
+        "start": 3.32,
+        "end": 3.9
+      },
+      {
+        "word": "May",
+        "start": 4.76,
+        "end": 4.82
+      },
+      {
+        "word": "it",
+        "start": 4.82,
+        "end": 5.14
+      },
+      {
+        "word": "please",
+        "start": 5.14,
+        "end": 5.42
+      },
+      {
+        "word": "your",
+        "start": 5.42,
+        "end": 5.8
+      },
+      {
+        "word": "lordship,",
+        "start": 5.8,
+        "end": 6.52
+      },
+      {
+        "word": "we",
+        "start": 6.88,
+        "end": 6.94
+      },
+      {
+        "word": "press",
+        "start": 6.94,
+        "end": 7.22
+      },
+      {
+        "word": "for",
+        "start": 7.22,
+        "end": 7.6
+      },
+      {
+        "word": "urgent",
+        "start": 7.6,
+        "end": 7.96
+      },
+      {
+        "word": "ad",
+        "start": 7.96,
+        "end": 8.34
+      },
+      {
+        "word": "interim",
+        "start": 8.34,
+        "end": 8.64
+      },
+      {
+        "word": "relief",
+        "start": 8.64,
+        "end": 9.12
+      },
+      {
+        "word": "in",
+        "start": 9.12,
+        "end": 9.46
+      },
+      {
+        "word": "terms",
+        "start": 9.46,
+        "end": 9.82
+      },
+      {
+        "word": "of",
+        "start": 9.82,
+        "end": 10.16
+      },
+      {
+        "word": "prayer",
+        "start": 10.16,
+        "end": 10.4
+      },
+      {
+        "word": "clause",
+        "start": 10.4,
+        "end": 10.8
+      },
+      {
+        "word": "A.",
+        "start": 10.8,
+        "end": 11.16
+      }
+    ],
+    "detected_language": "en"
+  },
+  "UP_P1": {
+    "id": "UP_P1",
+    "state": "UP",
+    "sample": "P1",
+    "language": "Hindi Judicial (Allahabad HC)",
+    "court": "Allahabad High Court (Court No. 01)",
+    "audio_file": "/static/audio/up_p1_hindi.mp3",
+    "full_text": "Manni ilahabad utchenyaayale apradhek apil sankya ikyaavun. Ya chika karta ki agrim zamanat ya chika par vinnumer nivedan hai ki kui sankya aprad nehi banta.",
+    "words": [
+      {
+        "word": "Manni",
+        "start": 0.0,
+        "end": 0.78
+      },
+      {
+        "word": "ilahabad",
+        "start": 0.78,
+        "end": 1.6
+      },
+      {
+        "word": "utchenyaayale",
+        "start": 1.6,
+        "end": 2.66
+      },
+      {
+        "word": "apradhek",
+        "start": 2.66,
+        "end": 3.56
+      },
+      {
+        "word": "apil",
+        "start": 3.56,
+        "end": 4.0
+      },
+      {
+        "word": "sankya",
+        "start": 4.0,
+        "end": 4.46
+      },
+      {
+        "word": "ikyaavun.",
+        "start": 4.46,
+        "end": 5.52
+      },
+      {
+        "word": "Ya",
+        "start": 5.96,
+        "end": 6.24
+      },
+      {
+        "word": "chika",
+        "start": 6.24,
+        "end": 6.56
+      },
+      {
+        "word": "karta",
+        "start": 6.56,
+        "end": 6.92
+      },
+      {
+        "word": "ki",
+        "start": 6.92,
+        "end": 7.24
+      },
+      {
+        "word": "agrim",
+        "start": 7.24,
+        "end": 7.62
+      },
+      {
+        "word": "zamanat",
+        "start": 7.62,
+        "end": 8.16
+      },
+      {
+        "word": "ya",
+        "start": 8.16,
+        "end": 8.4
+      },
+      {
+        "word": "chika",
+        "start": 8.4,
+        "end": 8.72
+      },
+      {
+        "word": "par",
+        "start": 8.72,
+        "end": 9.0
+      },
+      {
+        "word": "vinnumer",
+        "start": 9.0,
+        "end": 9.4
+      },
+      {
+        "word": "nivedan",
+        "start": 9.4,
+        "end": 9.96
+      },
+      {
+        "word": "hai",
+        "start": 9.96,
+        "end": 10.34
+      },
+      {
+        "word": "ki",
+        "start": 10.34,
+        "end": 10.62
+      },
+      {
+        "word": "kui",
+        "start": 10.62,
+        "end": 10.92
+      },
+      {
+        "word": "sankya",
+        "start": 10.92,
+        "end": 11.4
+      },
+      {
+        "word": "aprad",
+        "start": 11.4,
+        "end": 11.88
+      },
+      {
+        "word": "nehi",
+        "start": 11.88,
+        "end": 12.26
+      },
+      {
+        "word": "banta.",
+        "start": 12.26,
+        "end": 12.6
+      }
+    ],
+    "detected_language": "hi"
+  },
+  "UP_P2": {
+    "id": "UP_P2",
+    "state": "UP",
+    "sample": "P2",
+    "language": "Indian English (High Court Division)",
+    "court": "Allahabad High Court (Lucknow Bench)",
+    "audio_file": "/static/audio/up_p2_english.mp3",
+    "full_text": "3rd Petition No. 104 Allahabad High Court Council submits that the impuned recovery citation was issued in complete violation of natural justice",
+    "words": [
+      {
+        "word": "3rd",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": "Petition",
+        "start": 0.52,
+        "end": 1.04
+      },
+      {
+        "word": "No.",
+        "start": 1.04,
+        "end": 1.38
+      },
+      {
+        "word": "104",
+        "start": 2.38,
+        "end": 2.48
+      },
+      {
+        "word": "Allahabad",
+        "start": 2.48,
+        "end": 3.42
+      },
+      {
+        "word": "High",
+        "start": 3.42,
+        "end": 3.74
+      },
+      {
+        "word": "Court",
+        "start": 3.74,
+        "end": 4.22
+      },
+      {
+        "word": "Council",
+        "start": 4.52,
+        "end": 5.38
+      },
+      {
+        "word": "submits",
+        "start": 5.38,
+        "end": 6.06
+      },
+      {
+        "word": "that",
+        "start": 6.06,
+        "end": 6.4
+      },
+      {
+        "word": "the",
+        "start": 6.4,
+        "end": 6.64
+      },
+      {
+        "word": "impuned",
+        "start": 6.64,
+        "end": 7.08
+      },
+      {
+        "word": "recovery",
+        "start": 7.08,
+        "end": 7.54
+      },
+      {
+        "word": "citation",
+        "start": 7.54,
+        "end": 8.22
+      },
+      {
+        "word": "was",
+        "start": 8.22,
+        "end": 8.82
+      },
+      {
+        "word": "issued",
+        "start": 8.82,
+        "end": 9.24
+      },
+      {
+        "word": "in",
+        "start": 9.24,
+        "end": 9.58
+      },
+      {
+        "word": "complete",
+        "start": 9.58,
+        "end": 10.06
+      },
+      {
+        "word": "violation",
+        "start": 10.06,
+        "end": 10.7
+      },
+      {
+        "word": "of",
+        "start": 10.7,
+        "end": 11.18
+      },
+      {
+        "word": "natural",
+        "start": 11.18,
+        "end": 11.56
+      },
+      {
+        "word": "justice",
+        "start": 11.56,
+        "end": 12.0
+      }
+    ],
+    "detected_language": "en"
+  },
+  "RJ_P1": {
+    "id": "RJ_P1",
+    "state": "RJ",
+    "sample": "P1",
+    "language": "Hindi Judicial (Rajasthan HC)",
+    "court": "Rajasthan High Court (Jaipur Bench)",
+    "audio_file": "/static/audio/rajasthan_p1_hindi.mp3",
+    "full_text": "Rajasthan Uttshaniayale Jaipur Pete Niamit Zamanat Avidan",
+    "words": [
+      {
+        "word": "Rajasthan",
+        "start": 0.0,
+        "end": 0.98
+      },
+      {
+        "word": "Uttshaniayale",
+        "start": 0.98,
+        "end": 1.96
+      },
+      {
+        "word": "Jaipur",
+        "start": 1.96,
+        "end": 2.64
+      },
+      {
+        "word": "Pete",
+        "start": 2.64,
+        "end": 3.42
+      },
+      {
+        "word": "Niamit",
+        "start": 3.42,
+        "end": 4.5
+      },
+      {
+        "word": "Zamanat",
+        "start": 4.5,
+        "end": 5.06
+      },
+      {
+        "word": "Avidan",
+        "start": 5.06,
+        "end": 5.68
+      }
+    ],
+    "detected_language": "pa"
+  },
+  "RJ_P2": {
+    "id": "RJ_P2",
+    "state": "RJ",
+    "sample": "P2",
+    "language": "Indian English (Civil Roster)",
+    "court": "Rajasthan High Court (Jodhpur Bench)",
+    "audio_file": "/static/audio/rajasthan_p2_english.mp3",
+    "full_text": "Rajasthan Uttshaniayale Jaipur Pete Niamit Zamanat Avidan",
+    "words": [
+      {
+        "word": "Rajasthan",
+        "start": 0.0,
+        "end": 0.98
+      },
+      {
+        "word": "Uttshaniayale",
+        "start": 0.98,
+        "end": 1.96
+      },
+      {
+        "word": "Jaipur",
+        "start": 1.96,
+        "end": 2.64
+      },
+      {
+        "word": "Pete",
+        "start": 2.64,
+        "end": 3.42
+      },
+      {
+        "word": "Niamit",
+        "start": 3.42,
+        "end": 4.5
+      },
+      {
+        "word": "Zamanat",
+        "start": 4.5,
+        "end": 5.06
+      },
+      {
+        "word": "Avidan",
+        "start": 5.06,
+        "end": 5.68
+      }
+    ],
+    "detected_language": "pa"
+  },
+  "WB_P2": {
+    "id": "WB_P2",
+    "state": "WB",
+    "sample": "P2",
+    "language": "Indian English (Constitutional Bench)",
+    "court": "Calcutta High Court (Principal Bench)",
+    "audio_file": "/static/audio/wb_p2_english.mp3",
+    "full_text": "Item No. 3, High Coat at Calcutta. My Lords, the Petitioner challenges the arbitrary cancellation of the mining leaves.",
+    "words": [
+      {
+        "word": "Item",
+        "start": 0.0,
+        "end": 0.66
+      },
+      {
+        "word": "No.",
+        "start": 0.66,
+        "end": 0.92
+      },
+      {
+        "word": "3,",
+        "start": 1.08,
+        "end": 1.42
+      },
+      {
+        "word": "High",
+        "start": 1.76,
+        "end": 1.94
+      },
+      {
+        "word": "Coat",
+        "start": 1.94,
+        "end": 2.28
+      },
+      {
+        "word": "at",
+        "start": 2.28,
+        "end": 2.48
+      },
+      {
+        "word": "Calcutta.",
+        "start": 2.48,
+        "end": 3.44
+      },
+      {
+        "word": "My",
+        "start": 4.08,
+        "end": 4.22
+      },
+      {
+        "word": "Lords,",
+        "start": 4.22,
+        "end": 4.62
+      },
+      {
+        "word": "the",
+        "start": 4.94,
+        "end": 5.04
+      },
+      {
+        "word": "Petitioner",
+        "start": 5.04,
+        "end": 5.72
+      },
+      {
+        "word": "challenges",
+        "start": 5.72,
+        "end": 6.18
+      },
+      {
+        "word": "the",
+        "start": 6.18,
+        "end": 6.66
+      },
+      {
+        "word": "arbitrary",
+        "start": 6.66,
+        "end": 7.04
+      },
+      {
+        "word": "cancellation",
+        "start": 7.04,
+        "end": 7.74
+      },
+      {
+        "word": "of",
+        "start": 7.74,
+        "end": 8.28
+      },
+      {
+        "word": "the",
+        "start": 8.28,
+        "end": 8.4
+      },
+      {
+        "word": "mining",
+        "start": 8.4,
+        "end": 8.66
+      },
+      {
+        "word": "leaves.",
+        "start": 8.66,
+        "end": 9.1
+      }
+    ],
+    "detected_language": "en"
+  },
+  "MP_P1": {
+    "id": "MP_P1",
+    "state": "MP",
+    "sample": "P1",
+    "language": "Hindi Judicial (MP High Court)",
+    "court": "Madhya Pradesh High Court (Jabalpur)",
+    "audio_file": "/static/audio/mp_p1_hindi.mp3",
+    "full_text": "Manmiya Madhya Pradesh Ucchanyaayali, Pratham Apeel Sankhya Bayaalis Vidvahn Vicharunyaayali's Nirana Kervirud Yachika Karthaki Dalili Rastud",
+    "words": [
+      {
+        "word": "Manmiya",
+        "start": 0.0,
+        "end": 0.92
+      },
+      {
+        "word": "Madhya",
+        "start": 0.92,
+        "end": 1.3
+      },
+      {
+        "word": "Pradesh",
+        "start": 1.3,
+        "end": 1.72
+      },
+      {
+        "word": "Ucchanyaayali,",
+        "start": 1.72,
+        "end": 2.74
+      },
+      {
+        "word": "Pratham",
+        "start": 3.26,
+        "end": 3.6
+      },
+      {
+        "word": "Apeel",
+        "start": 3.6,
+        "end": 4.02
+      },
+      {
+        "word": "Sankhya",
+        "start": 4.02,
+        "end": 4.44
+      },
+      {
+        "word": "Bayaalis",
+        "start": 4.44,
+        "end": 5.74
+      },
+      {
+        "word": "Vidvahn",
+        "start": 5.74,
+        "end": 6.74
+      },
+      {
+        "word": "Vicharunyaayali's",
+        "start": 6.74,
+        "end": 8.08
+      },
+      {
+        "word": "Nirana",
+        "start": 8.08,
+        "end": 8.4
+      },
+      {
+        "word": "Kervirud",
+        "start": 8.4,
+        "end": 9.02
+      },
+      {
+        "word": "Yachika",
+        "start": 9.02,
+        "end": 9.68
+      },
+      {
+        "word": "Karthaki",
+        "start": 9.68,
+        "end": 10.24
+      },
+      {
+        "word": "Dalili",
+        "start": 10.24,
+        "end": 10.74
+      },
+      {
+        "word": "Rastud",
+        "start": 10.74,
+        "end": 11.42
+      }
+    ],
+    "detected_language": "hi"
+  },
+  "AP_P1": {
+    "id": "AP_P1",
+    "state": "AP",
+    "sample": "P1",
+    "language": "Telugu Judicial (AP High Court)",
+    "court": "Andhra Pradesh High Court (Amaravati)",
+    "audio_file": "/static/audio/ap_p1_telugu.mp3",
+    "full_text": "2. uğravania",
+    "words": [
+      {
+        "word": "2.",
+        "start": 0.0,
+        "end": 0.5
+      },
+      {
+        "word": "uğravania",
+        "start": 7.58,
+        "end": 8.42
+      },
+      {
+        "word": "",
+        "start": 8.42,
+        "end": 8.44
+      }
+    ],
+    "detected_language": "te"
+  }
+}

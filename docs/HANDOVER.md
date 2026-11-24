@@ -8,6 +8,16 @@
 ---
 
 ## 1. What Is Done
+- **Multimodal Video Audit Implementation, Zero-Boot Slate, Accordion Dropdown, Quadrant Corner-Melt & Multilingual Teleprompter (ADR-037):**
+  - **Clean Slate Zero-Boot and Reset State:** Clean page boot or clicking `Reset` renders a pristine cockpit state: `#input-courtroom-id` displays placeholder `"Select Courtroom Bench..."` with empty value, Uplink Baseline and Language Model selectors show blank placeholders, numeric telemetry readouts show `-- ms` and `-- %` with `STANDBY` badges, and the ASR Quality Gates gauge shows `--% IDLE / SELECT BENCH`.
+  - **Dedicated Accordion Skeleton Dropdown (Normal Document Flow):** Reverted floating absolute overlay `#verdict-banner`. Relocated the verdict container directly inside the normal document flow below the top bench selectors. Sized with CSS accordion transitions (`max-h-0` to `max-h-32`) and smooth opacity cross-fading. During diagnostic checks, displays an animated skeleton loader, then expands downward cleanly without overlapping or obstructing the Acoustic Scope controls or action buttons.
+  - **Elimination of AI Fonts & AI Ticks:** Removed generic unicode checkmarks (`✓`) and AI styling. Standardized on clean geometric SVG icons and text badges (`CLEARED [PASS]`, `BLOCKED [NO-GO]`, `CRITICAL [P0]`, `STANDBY`) with high-contrast WCAG AAA typography across both light and dark modes.
+  - **Tile 1 (ASR Quality Gates) Corner Melt & Quadrant Arc Mechanics:** Removed blocking popup card that covered the tile. When hovering over any quadrant slice (SNR, Latency, Packet Loss, Jitter), that quadrant slice smoothly detaches and melts into its corner displaying its detailed metrics, limits, and status in the center hole, while the remaining three quadrants morph into a continuous interactive curved arc along the opposite perimeter.
+  - **Tile 2 (Spectral Equalizer) Semantic Banding & Acoustic Alerts:** Grouped the 32 frequency bars into 3 distinct courtroom acoustic zones: `Low (60-250Hz)` for room rumble/HVAC, `Voice (250Hz-4kHz)` for speech formants, and `High (4-16kHz)` for hiss. When acoustic quality degrades or noise floor rises (`SNR < 18 dB`), low and high bars dynamically flag room rumble or hiss in amber and red.
+  - **Tile 3 (Packet Stream) Ingestion Buffer Fill Gauge:** Replaced static green progress bar with a dynamic Audio Ingestion Buffer Fill Gauge (`ASR Ingestion Buffer: 97% [Healthy]`). Visualizes incoming 20ms audio frames in real time and flashes crimson bars on dropped packets during high-loss benchmarks.
+  - **Synchronized Real-Time Word-by-Word Teleprompter Ticker:** Implemented word-by-word streaming ticker driven by millisecond audio timestamps. Words stream from right to left in exact synchronization with audio playback. Highlights the active spoken word in an emerald pill and smoothly pushes past words out without layout clipping.
+  - **Authentic Multilingual Courtroom Audio & Circular Action Bubbles (`P1`, `P2`, `P3`):** Replaced synthetic English TTS files with authentic public courtroom audio recordings across all 11 state jurisdictions (Hindi, Indian English, Kannada, Malayalam, Tamil, Gujarati, Marathi, Bengali, Telugu). Replaced bulky block `[Play]` buttons in Fleet Deployment with compact circular action bubbles `P1`, `P2`, `P3` featuring embedded play icons and language tooltips.
+  - **Automated Verification:** Authored and ran `scratch/verify_multimodal_audit_suite.js`, capturing 7 visual receipt screenshots verifying clean zero boot, corner melt hover, fleet action bubbles, synchronized teleprompter streaming, accordion skeleton probe, final verdict in normal document flow, and light mode contrast.
 - **Multimodal Video Audit Fixes, True Network Throttling & Ergonomic Calibration (ADR-036):**
   - **Microphone Calibration Ergonomics & Active Countdown:** Expanded sampling duration from 4 seconds to 8 seconds. Added live countdown display on `#mic-btn-label` (`Listening: 8s... 7s...`). Supported manual early termination when clicking `#btn-toggle-mic` during calibration. Replaced 2-second auto-dismiss toast with a persistent certification card displaying measured SNR, sample rate, and an explicit `[✕]` dismiss button.
   - **Acoustic Hardware Profile Badges:** Added explicit status badges to every parameter row in `#hardware-info-modal` distinguishing `[LIVE HARDWARE]` (green pulse indicator) from `[KOYAL SPECIFICATION]` (neutral institutional slate badge).
@@ -200,7 +210,8 @@
 ---
 
 ## 2. Working On Now
-- Completed full multimodal video audit fixes with true DevTools network throttling support, 8-second countdown acoustic calibration, explicit live hardware badges, Rajasthan P0 ground truth preservation, and animated skeleton verdict reset.
+- Completed full multimodal video audit implementation from `Screen Recording 2026-11-24 232024.mp4` (ADR-037), covering all 8 core modules: clean zero boot slate, normal document flow accordion dropdown, eradication of AI styling, quadrant corner-melt morphing in Tile 1, semantic frequency banding and acoustic alerts in Tile 2, dynamic ingestion buffer fill gauge in Tile 3, synchronized real-time word-by-word teleprompter ticker, and authentic multilingual courtroom audio with circular action bubbles (`P1`, `P2`, `P3`).
+- All 7 verification receipts captured and inspected in artifact directory.
 - Background Uvicorn daemon active on port 8000 (`http://localhost:8000`).
 
 ---
@@ -213,7 +224,7 @@
 ---
 
 ## 4. What To Do Next
-1. Commit all audit, calibration, throttling, and skeleton verdict updates to git.
+1. Commit all audit, audio library, teleprompter, and accordion dropdown updates to git.
 2. Push to `https://github.com/AllenFletcherAI/adalat-pulse`.
 3. Keep background server daemon active on port 8000.
 
