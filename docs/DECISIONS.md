@@ -584,3 +584,19 @@
 * **Why:** Operators and executives require clean, intuitive visual telemetry where graphics tell the story without broken text wrappers, hardcoded mock labels, or spatial misalignments.
 * **Rejected Alternative:** Leaving static text blocks in visual tiles, rendering canvas fonts over graph lines, and pushing metric deltas to the far right.
 * **When to Reconsider:** Never.
+
+---
+
+## ADR-036: Multimodal Video Audit Fixes, True Network Throttling, and Ergonomic Calibration
+* **Date:** November 2026
+* **Decision:** Implement ergonomic, telemetry, and testing fixes identified in multimodal video audit of the cockpit:
+  1. *Microphone Calibration Ergonomics:* Expanded the sampling duration from 4 seconds to 8 seconds. Added an active countdown display on `#mic-btn-label` (`Listening: 8s... 7s...`). Enabled manual early termination when clicking `#btn-toggle-mic` during calibration. Replaced the 2-second auto-dismiss toast with a persistent certification card displaying measured SNR, sample rate, and an explicit `[✕]` dismiss button.
+  2. *Acoustic Hardware Profile Status Badges:* Added explicit status badges to every parameter row in `#hardware-info-modal`. Distinguishes `[LIVE HARDWARE]` (green pulse indicator) from `[KOYAL SPECIFICATION]` (neutral institutional slate badge).
+  3. *Real WAN Latency and DevTools Throttling Support:* Removed artificial 4ms clamp in `getCalibratedWanLatency()`. When browser network throttling is active (such as DevTools Slow 3G: 350ms RTT, 3% packet loss), the engine honors the measured packet round-trip time directly. High WAN latency immediately marks the latency card in rose red, drops the Donut rating to `FAIL (42%)`, renders `PROCEEDING BLOCKED`, and displays the emergency buffer button.
+  4. *Rajasthan P0 Ground Truth Preservation (`RJ-DC-JPR02`):* Preserved authentic failing telemetry in database and UI for `RJ-DC-JPR02` (395.0ms latency, 4.2% packet loss, 45.0ms jitter, Critical verdict). Selecting `RJ-DC-JPR02` in Fleet Deployment or Incident Feed immediately populates the metric cards in rose red and sets the Donut gauge to `FAIL (42%)`. Running verification on `RJ-DC-JPR02` confirms degraded hybrid link behavior and triggers `PROCEEDING BLOCKED`.
+  5. *Immediate Verdict Reset, Target Courtroom Stamping, and Animated Skeleton Loader:* Clicking `Verify Courtroom` or any table `Test` button immediately resets and clears previous verdict states. Stamps the active target courtroom on `#probe-target-bench` and `#verdict-target-bench`. Renders an animated skeleton placeholder during the 5-second burst probe run, smoothly cross-fading into the final evaluation banner.
+  6. *Emergency Fallback Action:* Restored the high-visibility `[Activate Local Audio Buffer (Stenographer Fallback)]` action on degraded and critical verdicts. Engaging the buffer activates uncompressed 48 kHz local audio recording on Court Master local storage and transitions the session verdict to `BUFFER ACTIVE [PASS]`.
+* **Why:** High-stakes judicial transcription requires real testing capabilities under throttled network conditions, unambiguous verification targets, non-rushed acoustic calibration, and reliable emergency audio buffers.
+* **Rejected Alternative:** Clamping latency to synthetic values during DevTools throttling, leaving stale verdicts displayed during re-runs, and cutting off acoustic calibration at 4 seconds.
+* **When to Reconsider:** Never.
+

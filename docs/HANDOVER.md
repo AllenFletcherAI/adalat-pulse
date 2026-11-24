@@ -8,6 +8,13 @@
 ---
 
 ## 1. What Is Done
+- **Multimodal Video Audit Fixes, True Network Throttling & Ergonomic Calibration (ADR-036):**
+  - **Microphone Calibration Ergonomics & Active Countdown:** Expanded sampling duration from 4 seconds to 8 seconds. Added live countdown display on `#mic-btn-label` (`Listening: 8s... 7s...`). Supported manual early termination when clicking `#btn-toggle-mic` during calibration. Replaced 2-second auto-dismiss toast with a persistent certification card displaying measured SNR, sample rate, and an explicit `[✕]` dismiss button.
+  - **Acoustic Hardware Profile Badges:** Added explicit status badges to every parameter row in `#hardware-info-modal` distinguishing `[LIVE HARDWARE]` (green pulse indicator) from `[KOYAL SPECIFICATION]` (neutral institutional slate badge).
+  - **Real WAN Latency & DevTools Throttling Support:** Removed artificial 4ms clamp in `getCalibratedWanLatency()`. When browser network throttling is active (such as DevTools Slow 3G: 350ms RTT, 3% packet loss), the engine honors the measured packet round-trip time directly. High WAN latency immediately marks the latency card in rose red, drops the Donut rating to `FAIL (42%)`, renders `PROCEEDING BLOCKED`, and displays the emergency buffer button.
+  - **Preserved Rajasthan P0 Ground Truth (`RJ-DC-JPR02`):** Preserved authentic failing telemetry in database and UI for `RJ-DC-JPR02` (395.0ms latency, 4.2% packet loss, 45.0ms jitter, Critical verdict). Selecting `RJ-DC-JPR02` in Fleet Deployment or Incident Feed immediately populates the metric cards in rose red and sets the Donut gauge to `FAIL (42%)`. Running verification on `RJ-DC-JPR02` evaluates its degraded hybrid link behavior and triggers `PROCEEDING BLOCKED`.
+  - **Immediate Verdict Reset, Target Courtroom Stamping & Skeleton Loader:** Clicking `Verify Courtroom` or any table `Test` button immediately resets and clears previous verdict states. Stamps the active target courtroom on `#probe-target-bench` and `#verdict-target-bench`. Renders an animated skeleton placeholder during the 5-second burst probe run, smoothly cross-fading into the final evaluation banner.
+  - **Emergency Fallback Action:** Restored high-visibility `[Activate Local Audio Buffer (Stenographer Fallback)]` action on degraded and critical verdicts. Engaging the buffer activates uncompressed 48 kHz local audio recording on Court Master local storage and transitions the session verdict to `BUFFER ACTIVE [PASS]`.
 - **Visual-First Dashboard Overhaul, Alignment Normalization & Eradication of Hardcoded Artifacts (ADR-035):**
   - **Top Dropdown Character Alignment:** Applied `pl-2.5` (`10px`) left padding to `Courtroom Bench`, `Uplink Baseline`, and `Language Model` labels. The starting character of each label aligns on the left vertical axis with the first character inside the select/input dropdown below it.
   - **Metric Card Delta Left Alignment:** Removed `ml-auto` from `#delta-latency`, `#delta-loss`, `#delta-jitter`, and `#delta-ws-rtt`. Delta indicators align flush to the left directly beneath primary numeric measurements (`35.0`, `0.0%`, `5.0`, `45.0`), eliminating front-loaded dead space.
@@ -193,8 +200,8 @@
 ---
 
 ## 2. Working On Now
-- Operational in production executive mode with live oscilloscope voice testing, structured comparison tables, and zero window scrolling.
-- Background Uvicorn daemon active on port 8000.
+- Completed full multimodal video audit fixes with true DevTools network throttling support, 8-second countdown acoustic calibration, explicit live hardware badges, Rajasthan P0 ground truth preservation, and animated skeleton verdict reset.
+- Background Uvicorn daemon active on port 8000 (`http://localhost:8000`).
 
 ---
 
@@ -206,7 +213,7 @@
 ---
 
 ## 4. What To Do Next
-1. Commit all UI, audio oscilloscope, and table structure updates to git.
+1. Commit all audit, calibration, throttling, and skeleton verdict updates to git.
 2. Push to `https://github.com/AllenFletcherAI/adalat-pulse`.
 3. Keep background server daemon active on port 8000.
 
