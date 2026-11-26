@@ -3,6 +3,8 @@
 import os
 import json
 import time
+import asyncio
+import random
 from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 from typing import List, Dict, Any, Optional
@@ -31,6 +33,7 @@ from src.database import (
     get_latest_courtrooms,
     get_courtroom_history,
     get_recent_incidents,
+    get_courtroom_history,
     get_golden_profiles,
     get_golden_profile,
     save_interview_interaction,
@@ -99,28 +102,92 @@ async def serve_dashboard():
 async def websocket_telemetry_probe(websocket: WebSocket):
     """Real-time WebSocket ping/pong probe to measure actual courtroom network latency and jitter.
 
-    Clients send timestamped frames; server echoes back instantly.
-    Allows client to measure actual RTT, jitter, and packet drop without mock numbers.
+    Accepts optional courtroom_id query param so active persistent router faults in SQLite
+    manifest at the real transport layer (delayed async echo and dropped packets) without
+    client-side hardcoded overrides.
     """
     await websocket.accept()
+    courtroom_id = (websocket.query_params.get("courtroom_id") or "").strip().upper()
+    fault_latency_ms = 0.0
+    fault_jitter_ms = 0.0
+    fault_drop_rate = 0.0
+
+    if courtroom_id:
+        try:
+            hist = get_courtroom_history(courtroom_id, limit=1)
+            if hist:
+                latest = hist[0]
+                if latest.get("verdict") == "CRITICAL":
+                    lat_val = float(latest.get("latency_ms") or 0.0)
+                    loss_val = float(latest.get("packet_loss_pct") or 0.0)
+                    jit_val = float(latest.get("jitter_ms") or 12.0)
+                    if lat_val >= 180.0 or loss_val >= 2.0:
+                        fault_latency_ms = max(lat_val, 350.0) if lat_val >= 180.0 else 45.0
+                        fault_jitter_ms = min(max(jit_val, 8.0), 60.0)
+                        fault_drop_rate = min(max(loss_val / 100.0, 0.03), 0.12) if loss_val >= 2.0 else 0.0
+        except Exception:
+            pass
+
+    send_lock = asyncio.Lock()
+    pending_tasks: set[asyncio.Task] = set()
+    rng = random.Random()
+
+    async def send_delayed_pong(seq_num: int, client_ts_val: Any):
+        # WHY: Run per-frame fault delay concurrently so a 50-packet 10Hz burst finishes in ~5.4s
+        # instead of serializing delays across all queued pings.
+        try:
+            if fault_drop_rate > 0.0:
+                drop_stride = max(10, int(round(1.0 / fault_drop_rate)))
+                if seq_num > 0 and (seq_num % drop_stride == (drop_stride // 2)):
+                    return
+
+            if fault_latency_ms > 0.0:
+                jitter_offset = rng.uniform(-fault_jitter_ms * 0.45, fault_jitter_ms * 0.45)
+                delay_s = max(0.02, (fault_latency_ms + jitter_offset) / 1000.0)
+                await asyncio.sleep(delay_s)
+
+            server_ts = time.time() * 1000
+            payload = json.dumps({
+                "seq": seq_num,
+                "client_ts": client_ts_val,
+                "server_ts": server_ts,
+                "status": "PONG"
+            })
+            async with send_lock:
+                await websocket.send_text(payload)
+        except Exception:
+            pass
+
     try:
         while True:
             text = await websocket.receive_text()
             data = json.loads(text)
             client_ts = data.get("client_ts", 0)
-            seq = data.get("seq", 0)
-            server_ts = time.time() * 1000  # ms
+            seq = int(data.get("seq", 0))
 
-            await websocket.send_text(json.dumps({
-                "seq": seq,
-                "client_ts": client_ts,
-                "server_ts": server_ts,
-                "status": "PONG"
-            }))
+            if fault_latency_ms > 0.0 or fault_drop_rate > 0.0:
+                task = asyncio.create_task(send_delayed_pong(seq, client_ts))
+                pending_tasks.add(task)
+                task.add_done_callback(pending_tasks.discard)
+            else:
+                server_ts = time.time() * 1000
+                async with send_lock:
+                    await websocket.send_text(json.dumps({
+                        "seq": seq,
+                        "client_ts": client_ts,
+                        "server_ts": server_ts,
+                        "status": "PONG"
+                    }))
     except WebSocketDisconnect:
         pass
     except Exception:
-        await websocket.close()
+        try:
+            await websocket.close()
+        except Exception:
+            pass
+    finally:
+        for t in list(pending_tasks):
+            t.cancel()
 
 
 @app.post("/api/v1/telemetry/report", response_model=TelemetryResponse)
@@ -179,7 +246,7 @@ async def get_fleet_courtroom_status():
     regions: List[RegionalStats] = []
     verdict_counts = {"OPTIMAL": 0, "DEGRADED": 0, "CRITICAL": 0}
 
-    incidents = get_recent_incidents(20)
+    incidents = get_recent_incidents(50)
     # Only active (unresolved/unclosed) incidents impact current health
     critical_incident_states = {
         inc["state"] for inc in incidents 
@@ -335,7 +402,7 @@ async def get_single_courtroom_history(courtroom_id: str, limit: int = 50):
 
 
 @app.get("/api/v1/incidents")
-async def get_incidents_feed(limit: int = 20):
+async def get_incidents_feed(limit: int = 50):
     """Retrieves live incident feed with Slack and Linear dispatch receipts."""
     incidents = get_recent_incidents(limit)
     return {"count": len(incidents), "incidents": incidents}
