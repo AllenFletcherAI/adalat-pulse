@@ -6,57 +6,59 @@ const ALL_PARTNER_STATES = ['AP', 'BR', 'DL', 'HR', 'KA', 'KL', 'MP', 'OD', 'PB'
 
 const JURISDICTION_LANGUAGE_MODELS = {
     'AP': [
-        { id: 'te-en-hybrid', name: 'Telugu-English Hybrid (District & Commercial)', badge: 'Koyal Indic 600M' },
-        { id: 'te-judicial', name: 'Telugu Judicial (Koyal-te 120M RO)', badge: 'District & Taluka' },
-        { id: 'en-highcourt', name: 'English High Court (Art. 348 Amaravati)', badge: 'Document Ready' }
+        { id: 'te-en-hybrid', name: 'Telugu-English (District)', badge: 'Koyal Indic 600M' },
+        { id: 'te-judicial', name: 'Telugu Judicial (120M RO)', badge: 'District & Taluka' },
+        { id: 'en-highcourt', name: 'English HC (Amaravati)', badge: 'Document Ready' }
     ],
     'BR': [
-        { id: 'hi-en-hybrid', name: 'Hindi-English Bilingual (Patna HC Art. 348(2))', badge: 'Koyal Indic 600M' },
-        { id: 'hi-judicial', name: 'Hindi Judicial (Koyal-hi 120M RO)', badge: 'Devanagari RO' },
-        { id: 'en-highcourt', name: 'English High Court (Koyal-en RO)', badge: 'Document Ready' }
+        { id: 'hi-en-hybrid', name: 'Hindi-English (Patna HC)', badge: 'Koyal Indic 600M' },
+        { id: 'hi-judicial', name: 'Hindi Judicial (120M RO)', badge: 'Devanagari RO' },
+        { id: 'en-highcourt', name: 'English HC (Koyal-en)', badge: 'Document Ready' }
     ],
     'DL': [
-        { id: 'en-highcourt', name: 'English High Court (Art. 348 New Delhi)', badge: 'Document Ready' },
-        { id: 'hi-en-hybrid', name: 'Hindi-English Hybrid (Delhi District Courts)', badge: 'Koyal Indic 600M' },
-        { id: 'hi-judicial', name: 'Hindi Judicial (Koyal-hi 120M RO)', badge: 'Devanagari RO' }
+        { id: 'en-highcourt', name: 'English HC (New Delhi)', badge: 'Document Ready' },
+        { id: 'hi-en-hybrid', name: 'Hindi-English (District)', badge: 'Koyal Indic 600M' },
+        { id: 'hi-judicial', name: 'Hindi Judicial (120M RO)', badge: 'Devanagari RO' }
     ],
     'HR': [
-        { id: 'hi-en-hybrid', name: 'Hindi-English Hybrid (Haryana District Courts)', badge: 'Koyal Indic 600M' },
-        { id: 'hi-judicial', name: 'Hindi Judicial (Koyal-hi 120M RO)', badge: 'Devanagari RO' },
-        { id: 'en-highcourt', name: 'English High Court (Art. 348 Chandigarh)', badge: 'Document Ready' }
+        { id: 'hi-en-hybrid', name: 'Hindi-English (Haryana)', badge: 'Koyal Indic 600M' },
+        { id: 'hi-judicial', name: 'Hindi Judicial (120M RO)', badge: 'Devanagari RO' },
+        { id: 'en-highcourt', name: 'English HC (Chandigarh)', badge: 'Document Ready' }
     ],
     'KA': [
-        { id: 'kn-en-hybrid', name: 'Kannada-English Hybrid (District & Sessions)', badge: 'Koyal Indic 600M' },
-        { id: 'kn-judicial', name: 'Kannada Judicial (Koyal-kn 120M RO)', badge: 'District & Taluka' },
-        { id: 'en-highcourt', name: 'English High Court (Art. 348 Bengaluru)', badge: 'Document Ready' }
+        { id: 'kn-en-hybrid', name: 'Kannada-English (District)', badge: 'Koyal Indic 600M' },
+        { id: 'kn-judicial', name: 'Kannada Judicial (120M)', badge: 'District & Taluka' },
+        { id: 'en-highcourt', name: 'English HC (Bengaluru)', badge: 'Document Ready' }
     ],
     'KL': [
-        { id: 'ml-en-hybrid', name: 'Malayalam-English Hybrid (District & Taluka)', badge: 'Koyal Indic 600M' },
-        { id: 'ml-judicial', name: 'Malayalam Judicial (Koyal-ml 120M RO)', badge: 'State Mandate' },
-        { id: 'en-highcourt', name: 'English High Court (Art. 348 Ernakulam)', badge: 'Document Ready' }
+        { id: 'ml-en-hybrid', name: 'Malayalam-EN (District)', badge: 'Koyal Indic 600M' },
+        { id: 'ml-judicial', name: 'Malayalam Judicial (120M)', badge: 'State Mandate' },
+        { id: 'en-highcourt', name: 'English HC (Ernakulam)', badge: 'Document Ready' }
     ],
     'MP': [
-        { id: 'hi-judicial', name: 'Hindi Judicial (Art. 348(2) Jabalpur HC)', badge: 'Devanagari RO' },
-        { id: 'hi-en-hybrid', name: 'Hindi-English Bilingual (Indore & Bhopal)', badge: 'Koyal Indic 600M' },
-        { id: 'en-highcourt', name: 'English High Court (Koyal-en RO)', badge: 'Document Ready' }
+        { id: 'hi-judicial', name: 'Hindi Judicial (Jabalpur)', badge: 'Devanagari RO' },
+        { id: 'hi-en-hybrid', name: 'Hindi-English (Indore/BPL)', badge: 'Koyal Indic 600M' },
+        { id: 'en-highcourt', name: 'English HC (Koyal-en)', badge: 'Document Ready' }
     ],
     'OD': [
-        { id: 'en-highcourt', name: 'English High Court & Commercial (Art. 348 Cuttack)', badge: 'Document Ready' },
-        { id: 'en-district-od', name: 'Indian English District Record (Odisha)', badge: 'Koyal-en RO' }
+        { id: 'en-highcourt', name: 'English HC (Cuttack)', badge: 'Document Ready' },
+        { id: 'od-en-hybrid', name: 'Odia-English (District)', badge: 'Koyal Indic 600M' },
+        { id: 'en-district-od', name: 'English District (Odisha)', badge: 'Koyal-en RO' }
     ],
     'PB': [
-        { id: 'pa-en-hybrid', name: 'Punjabi-English Hybrid (Gurmukhi + Legal EN)', badge: 'Koyal Indic 600M' },
-        { id: 'pa-judicial', name: 'Punjabi Judicial (Gurmukhi District Courts)', badge: 'District & Taluka' },
-        { id: 'en-highcourt', name: 'English High Court (Art. 348 Chandigarh)', badge: 'Document Ready' }
+        { id: 'pa-en-hybrid', name: 'Punjabi-English (Hybrid)', badge: 'Koyal Indic 600M' },
+        { id: 'pa-judicial', name: 'Punjabi Judicial (120M)', badge: 'District & Taluka' },
+        { id: 'en-highcourt', name: 'English HC (Chandigarh)', badge: 'Document Ready' }
     ],
     'RJ': [
-        { id: 'hi-judicial', name: 'Hindi Judicial (Koyal-hi 120M RO)', badge: 'Devanagari RO' },
-        { id: 'hi-en-hybrid', name: 'Hindi-English Bilingual (Art. 348(2) Rajasthan HC)', badge: 'Koyal Indic 600M' },
-        { id: 'en-highcourt', name: 'English High Court (Koyal-en RO)', badge: 'Document Ready' }
+        { id: 'hi-judicial', name: 'Hindi Judicial (120M RO)', badge: 'Devanagari RO' },
+        { id: 'hi-en-hybrid', name: 'Hindi-English (Raj HC)', badge: 'Koyal Indic 600M' },
+        { id: 'en-highcourt', name: 'English HC (Jodhpur)', badge: 'Document Ready' }
     ],
     'SK': [
-        { id: 'ne-en-hybrid', name: 'Nepali-English Hybrid (Gangtok & Namchi DC)', badge: 'Koyal Indic 600M' },
-        { id: 'en-highcourt', name: 'English High Court (Art. 348 Gangtok HC)', badge: 'Document Ready' }
+        { id: 'ne-en-hybrid', name: 'Nepali-English (Gangtok)', badge: 'Koyal Indic 600M' },
+        { id: 'en-judicial', name: 'English-Lepcha (District)', badge: 'District & Taluka' },
+        { id: 'en-highcourt', name: 'English HC (Gangtok)', badge: 'Document Ready' }
     ]
 };
 
@@ -67,6 +69,11 @@ let activeAudioMeta = null;
 let courtAudioManifest = {};
 let teleprompterAnimFrame = null;
 let audioMediaElementSource = null;
+let isDiagnosticProbing = false;
+let isProbeSnapshotActive = false;
+let testedProbeHistory = [];
+let liveProbeHistory = [];
+let latestEvaluationData = null;
 
 function isCourtAudioActivelyPlaying() {
     const player = document.getElementById('courtroom-audio-player');
@@ -166,9 +173,19 @@ function renderDualTeleprompterTrack(trackEl, wordList, curTime) {
     let html = '';
     for (let i = startIdx; i < endIdx; i++) {
         const w = wordList[i];
-        if (i === activeIdx) {
+        const status = w.status || 'ok';
+        const isCurrent = (i === activeIdx);
+        const isPast = (i < activeIdx);
+
+        if (status === 'drop') {
+            const ringCls = isCurrent ? ' ring-1 ring-rose-500 font-bold' : (isPast ? ' opacity-80' : '');
+            html += `<span class="word-drop${ringCls}" data-court-tooltip="Packet drop corrupted spoken frame">[DROP] ${w.word}</span>`;
+        } else if (status === 'noise') {
+            const noiseCls = isCurrent ? ' font-bold ring-1 ring-amber-500/70' : (isPast ? ' opacity-85' : '');
+            html += `<span class="word-noise${noiseCls}" data-court-tooltip="High ceiling-fan noise floor masked word">${w.word}</span>`;
+        } else if (isCurrent) {
             html += `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/40">${w.word}</span>`;
-        } else if (i < activeIdx) {
+        } else if (isPast) {
             html += `<span class="text-[var(--text-muted)] opacity-65">${w.word}</span>`;
         } else {
             html += `<span class="text-[var(--text-primary)]">${w.word}</span>`;
@@ -426,18 +443,18 @@ function initTile1QuadrantMorphing() {
     const sliceLoss = document.getElementById('pie-slice-loss');
     if (!stage || !sliceSnr) return;
 
-    const CX = 120;
-    const CY = 78;
-    const R_IN = 46;
-    const R_OUT = 66;
+    const CX = 140;
+    const CY = 90;
+    const R_IN = 44;
+    const R_OUT = 68;
 
     // Order clockwise in SVG screen angles:
     // Top-Left (snr: 225°), Top-Right (latency: 315°), Bottom-Right (jitter: 45°), Bottom-Left (loss: 135°)
     const QUADRANTS = {
-        snr:     { angle: 225, ux: -0.7071, uy: -0.7071, name: 'Audio SNR Floor', target: '> 18 dB Min',   valId: 'val-gate-snr',     pillId: 'pill-gate-snr' },
-        latency: { angle: 315, ux:  0.7071, uy: -0.7071, name: 'Uplink Latency',  target: '< 120 ms Max',  valId: 'val-gate-latency', pillId: 'pill-gate-latency' },
-        jitter:  { angle:  45, ux:  0.7071, uy:  0.7071, name: 'Jitter Buffer',   target: '< 15 ms Max',   valId: 'val-gate-jitter',  pillId: 'pill-gate-jitter' },
-        loss:    { angle: 135, ux: -0.7071, uy:  0.7071, name: 'Packet Loss',     target: '< 1.0% Max',    valId: 'val-gate-loss',    pillId: 'pill-gate-loss' }
+        snr:     { angle: 225, ux: -0.7071, uy: -0.7071, name: 'Audio SNR Floor', target: '> 18 dB',   valId: 'val-gate-snr',     pillId: 'pill-gate-snr' },
+        latency: { angle: 315, ux:  0.7071, uy: -0.7071, name: 'Uplink Latency',  target: '< 120 ms',  valId: 'val-gate-latency', pillId: 'pill-gate-latency' },
+        jitter:  { angle:  45, ux:  0.7071, uy:  0.7071, name: 'Jitter Buffer',   target: '< 15 ms',   valId: 'val-gate-jitter',  pillId: 'pill-gate-jitter' },
+        loss:    { angle: 135, ux: -0.7071, uy:  0.7071, name: 'Packet Loss',     target: '< 1.0%',    valId: 'val-gate-loss',    pillId: 'pill-gate-loss' }
     };
     const ORDER = ['snr', 'latency', 'jitter', 'loss'];
     const sliceElements = { snr: sliceSnr, latency: sliceLat, jitter: sliceJit, loss: sliceLoss };
@@ -447,33 +464,33 @@ function initTile1QuadrantMorphing() {
         if (!focusKey) {
             ORDER.forEach(k => {
                 const a = QUADRANTS[k].angle;
-                out[k] = { cx: CX, cy: CY, rIn: R_IN, rOut: R_OUT, start: a - 43, end: a + 43, opacity: 0.92 };
+                out[k] = { cx: CX, cy: CY, rIn: R_IN, rOut: R_OUT, start: a - 42, end: a + 42, opacity: 0.94 };
             });
             return out;
         }
         const f = QUADRANTS[focusKey];
-        // Pull hovered quadrant toward its corner well clear of center readout
+        // Pull active slice decisively into its outer corner wing well outside center text
         out[focusKey] = {
-            cx: CX + f.ux * 34,
-            cy: CY + f.uy * 16,
-            rIn: 48,
+            cx: CX + f.ux * 54,
+            cy: CY + f.uy * 26,
+            rIn: 52,
             rOut: 70,
-            start: f.angle - 38,
-            end: f.angle + 38,
+            start: f.angle - 32,
+            end: f.angle + 32,
             opacity: 1.0
         };
 
-        // Other 3 quadrants merge smoothly into ONE uniform, symmetrical 270-degree 3-segment arc opposite focus corner
+        // Other 3 slices reform into a wide opposing perimeter arc strictly outside r=64 cavity
         const focusIdx = ORDER.indexOf(focusKey);
         const othersClockwise = [
             ORDER[(focusIdx + 1) % 4],
             ORDER[(focusIdx + 2) % 4],
             ORDER[(focusIdx + 3) % 4]
         ];
-        const oppCx = CX - f.ux * 8;
-        const oppCy = CY - f.uy * 5;
+        const oppCx = CX - f.ux * 22;
+        const oppCy = CY - f.uy * 10;
         const arcCenter = f.angle + 180;
-        const centers = [arcCenter - 88, arcCenter, arcCenter + 88];
+        const centers = [arcCenter - 70, arcCenter, arcCenter + 70];
         othersClockwise.forEach((k, i) => {
             // Keep angle unwrapped closest to rest angle so tween never spins backwards
             const restA = QUADRANTS[k].angle;
@@ -483,11 +500,11 @@ function initTile1QuadrantMorphing() {
             out[k] = {
                 cx: oppCx,
                 cy: oppCy,
-                rIn: 46,
-                rOut: 64,
-                start: cA - 42,
-                end: cA + 42,
-                opacity: 0.85
+                rIn: 64,
+                rOut: 78,
+                start: cA - 30,
+                end: cA + 30,
+                opacity: 0.84
             };
         });
         return out;
@@ -562,14 +579,14 @@ function initTile1QuadrantMorphing() {
         if (hoverPill) {
             hoverPill.textContent = currentPill;
             if (currentPill.includes('PASS') || currentPill.includes('CLEARED') || currentPill.includes('OPTIMAL')) {
-                hoverPill.className = 'text-xs font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
-                if (hoverVal) hoverVal.className = 'text-base font-bold font-mono text-emerald-600 dark:text-emerald-400 leading-tight my-0.5';
+                hoverPill.className = 'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
+                if (hoverVal) hoverVal.className = 'text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 leading-tight my-0.5';
             } else if (currentPill.includes('CRITICAL') || currentPill.includes('FAIL') || currentPill.includes('BREACH')) {
-                hoverPill.className = 'text-xs font-mono font-bold px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20';
-                if (hoverVal) hoverVal.className = 'text-base font-bold font-mono text-rose-600 dark:text-rose-400 leading-tight my-0.5';
+                hoverPill.className = 'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20';
+                if (hoverVal) hoverVal.className = 'text-sm font-bold font-mono text-rose-600 dark:text-rose-400 leading-tight my-0.5';
             } else {
-                hoverPill.className = 'text-xs font-mono font-bold px-1.5 py-0.2 rounded bg-slate-500/15 text-[var(--text-secondary)] border border-[var(--border-alpha)]';
-                if (hoverVal) hoverVal.className = 'text-base font-bold font-mono text-[var(--text-primary)] leading-tight my-0.5';
+                hoverPill.className = 'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-slate-500/15 text-[var(--text-secondary)] border border-[var(--border-alpha)]';
+                if (hoverVal) hoverVal.className = 'text-sm font-bold font-mono text-[var(--text-primary)] leading-tight my-0.5';
             }
         }
 
@@ -1418,7 +1435,7 @@ function certifyAcousticHardware() {
 
 let idleAudioAnimationId = null;
 
-function drawStandbyAudioVisualizers(statusText = 'Signal: Standby') {
+function drawStandbyAudioVisualizers(statusText = 'Standby') {
     if (idleAudioAnimationId) {
         cancelAnimationFrame(idleAudioAnimationId);
         idleAudioAnimationId = null;
@@ -1428,6 +1445,13 @@ function drawStandbyAudioVisualizers(statusText = 'Signal: Standby') {
     const isLight = document.documentElement.classList.contains('light');
     const bg = isLight ? '#F8FAFC' : '#0A0D14';
     const hairline = isLight ? 'rgba(100,116,139,0.28)' : 'rgba(148,163,184,0.25)';
+
+    if (!isMicActive && !isCourtAudioActivelyPlaying()) {
+        currentSnrDb = 28.0;
+        const snrEl = document.getElementById('live-snr-db');
+        if (snrEl) snrEl.textContent = `${currentSnrDb.toFixed(1)} dB`;
+        if (typeof updateAcousticBadges === 'function') updateAcousticBadges();
+    }
 
     if (specCanvas) {
         const specCtx = specCanvas.getContext('2d');
@@ -1463,7 +1487,7 @@ function drawStandbyAudioVisualizers(statusText = 'Signal: Standby') {
     }
     if (modeBadge) {
         modeBadge.textContent = statusText.includes('Paused') ? 'Paused' : 'Standby';
-        modeBadge.className = 'text-xs text-[var(--text-secondary)] font-bold px-2 py-0.5 rounded bg-slate-500/10 border border-[var(--border-alpha)]';
+        modeBadge.className = 'text-[11px] text-[var(--text-secondary)] font-bold px-1.5 py-0.5 rounded bg-slate-500/10 border border-[var(--border-alpha)] whitespace-nowrap';
     }
 
     drawLivingSpectralEqualizer(0, null);
@@ -1520,26 +1544,36 @@ function drawRealTimeAudioVisualizers() {
             specCtx.fillRect(x, y, barWidth, barHeight);
         }
 
-        // 2. Draw Real Time-Domain Oscilloscope Waveform
+        // 2. Draw Real Time-Domain Oscilloscope Waveform (3.8x speech gain + center reference line)
         waveCtx.fillStyle = bg;
         waveCtx.fillRect(0, 0, waveCanvas.width, waveCanvas.height);
+
+        const midY = waveCanvas.height / 2.0;
+        waveCtx.strokeStyle = isLight ? 'rgba(100,116,139,0.22)' : 'rgba(148,163,184,0.20)';
+        waveCtx.lineWidth = 1;
+        waveCtx.beginPath();
+        waveCtx.moveTo(0, midY);
+        waveCtx.lineTo(waveCanvas.width, midY);
+        waveCtx.stroke();
+
         waveCtx.lineWidth = 1.75;
         waveCtx.strokeStyle = (activeAudioMeta && activeAudioMeta.is_degraded) ? '#F59E0B' : (isLight ? '#059669' : '#10B981');
         waveCtx.beginPath();
 
         const sliceWidth = waveCanvas.width / timeData.length;
+        const visualGain = 3.8;
         let x = 0;
         let sumSquares = 0;
         for (let i = 0; i < timeData.length; i++) {
-            const v = timeData[i] / 128.0;
-            const y = (v * waveCanvas.height) / 2.0;
-            const deltaNorm = v - 1.0;
+            const deltaNorm = (timeData[i] - 128.0) / 128.0;
             sumSquares += deltaNorm * deltaNorm;
+            const scaled = Math.max(-0.92, Math.min(0.92, deltaNorm * visualGain));
+            const y = midY + scaled * (waveCanvas.height * 0.46);
             if (i === 0) waveCtx.moveTo(x, y);
             else waveCtx.lineTo(x, y);
             x += sliceWidth;
         }
-        waveCtx.lineTo(waveCanvas.width, waveCanvas.height / 2.0);
+        waveCtx.lineTo(waveCanvas.width, midY);
         waveCtx.stroke();
 
         // Update SNR readout truthfully when mic or degraded court audio is sampled
@@ -1816,22 +1850,17 @@ function autoPairGoldenProfile(courtroomId) {
     }
 
     if (!isOverrideMode) {
-        const targets = GOLDEN_TARGETS[pairedProfile];
-        if (targets) {
-            document.getElementById('in-latency').value = targets.latency.toFixed(1);
-            document.getElementById('in-loss').value = targets.loss.toFixed(1);
-            document.getElementById('in-jitter').value = targets.jitter.toFixed(1);
-            document.getElementById('in-ws-rtt').value = targets.ws_rtt.toFixed(1);
+        // Keep inputs blank in standby; only populate actual measurements when probe completes.
+        if (!isDiagnosticProbing) {
+            return;
         }
     }
-
-    updateLiveVisualFigures();
 }
 
-function updateLiveVisualFigures() {
+function updateLiveVisualFigures(evaluationData = latestEvaluationData) {
     const rawLat = document.getElementById('in-latency')?.value ?? '';
     const hasBench = !!(document.getElementById('input-courtroom-id')?.value?.trim());
-    if (!hasBench || rawLat === '') {
+    if (!hasBench || rawLat === '' || isDiagnosticProbing) {
         return;
     }
 
@@ -2003,8 +2032,8 @@ function updateLiveVisualFigures() {
         }
     }
 
-    // 5. Dynamic Pre-Flight Visual Analytics Update
-    updateVisualAnalyticsDeck(latIn, lossIn, jitIn, rttIn);
+    // 5. Dynamic Pre-Flight Visual Analytics Update (authoritative alignment when evaluated)
+    updateVisualAnalyticsDeck(latIn, lossIn, jitIn, rttIn, evaluationData);
 }
 
 let activePieHoverGate = null;
@@ -2021,14 +2050,15 @@ function initPieChartInteractions() {
     initLivingVisualizers();
 }
 
-function updateVisualAnalyticsDeck(lat, loss, jit, rtt) {
-    const isCritical = loss >= 2.0 || lat >= 350;
+function updateVisualAnalyticsDeck(lat, loss, jit, rtt, evaluationData = latestEvaluationData) {
+    const backendVerdict = evaluationData?.verdict || null;
+    const isCritical = backendVerdict ? (backendVerdict === 'CRITICAL') : (loss >= 2.0 || lat >= 350);
     const isSnrPass = currentSnrDb >= 20.0;
     const isLatPass = lat < 120.0;
     const isLossPass = loss < 1.0;
     const isJitPass = jit < 15.0;
     const passedCount = (isSnrPass ? 1 : 0) + (isLatPass ? 1 : 0) + (isLossPass ? 1 : 0) + (isJitPass ? 1 : 0);
-    const isPassing = passedCount === 4;
+    const isPassing = backendVerdict ? (backendVerdict === 'OPTIMAL') : (passedCount === 4);
 
     const sliceSnr = document.getElementById('pie-slice-snr');
     const sliceLat = document.getElementById('pie-slice-latency');
@@ -2040,9 +2070,13 @@ function updateVisualAnalyticsDeck(lat, loss, jit, rtt) {
     if (sliceLoss) sliceLoss.setAttribute('fill', isLossPass ? '#047857' : (loss < 2.0 ? '#F59E0B' : '#EF4444'));
     if (sliceJit) sliceJit.setAttribute('fill', isJitPass ? '#34D399' : (jit < 30.0 ? '#F59E0B' : '#EF4444'));
 
-    let compositeScorePct = Math.round((passedCount / 4.0) * 100);
-    if (passedCount === 4) compositeScorePct = 98;
-    if (isCritical) compositeScorePct = 42;
+    let compositeScorePct;
+    const alignPctRaw = evaluationData?.golden_alignment?.alignment_pct;
+    if (typeof alignPctRaw === 'number' && !Number.isNaN(alignPctRaw)) {
+        compositeScorePct = Number(alignPctRaw.toFixed(1));
+    } else {
+        compositeScorePct = Math.round((passedCount / 4.0) * 100);
+    }
 
     const donutScore = document.getElementById('donut-compliance-score');
     const donutSub = document.getElementById('donut-compliance-subtext');
@@ -2050,7 +2084,7 @@ function updateVisualAnalyticsDeck(lat, loss, jit, rtt) {
     if (donutScore) donutScore.textContent = `${compositeScorePct}%`;
     if (donutSub) {
         donutSub.textContent = isCritical ? 'FAIL' : (isPassing ? 'OPTIMAL' : 'DEGRADED');
-        donutSub.className = `absolute top-1 left-0.5 z-20 text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border leading-none ${
+        donutSub.className = `absolute top-0.5 left-0.5 z-20 text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border leading-none ${
             isCritical
                 ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
                 : isPassing
@@ -2102,14 +2136,14 @@ function updateVisualAnalyticsDeck(lat, loss, jit, rtt) {
     const rateEl = document.getElementById('packet-stability-rating');
     if (rateEl) {
         if (isCritical) {
-            rateEl.textContent = `Packet Loss • ${loss.toFixed(1)}%`;
-            rateEl.className = 'text-xs font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25';
+            rateEl.textContent = `Loss • ${loss.toFixed(1)}%`;
+            rateEl.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25 whitespace-nowrap';
         } else if (jit > 15.0) {
             rateEl.textContent = `Jitter • ${jit.toFixed(1)}ms`;
-            rateEl.className = 'text-xs font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25';
+            rateEl.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 whitespace-nowrap';
         } else {
-            rateEl.textContent = `Live Stream • ${loss.toFixed(1)}% Loss`;
-            rateEl.className = 'text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25';
+            rateEl.textContent = `Stream • ${loss.toFixed(1)}%`;
+            rateEl.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 whitespace-nowrap';
         }
     }
 
@@ -2117,9 +2151,21 @@ function updateVisualAnalyticsDeck(lat, loss, jit, rtt) {
     drawLivingPacketStream(performance.now() / 1000);
 }
 
+function syncCanvasDisplayResolution(canvas) {
+    if (!canvas) return { width: 300, height: 86 };
+    const rectW = Math.round(canvas.clientWidth || canvas.width || 300);
+    const rectH = Math.round(canvas.clientHeight || canvas.height || 86);
+    if (rectW > 20 && rectH > 20 && (canvas.width !== rectW || canvas.height !== rectH)) {
+        canvas.width = rectW;
+        canvas.height = rectH;
+    }
+    return { width: canvas.width, height: canvas.height };
+}
+
 function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
     const canvas = document.getElementById('spectral-equalizer-canvas');
     if (!canvas) return;
+    syncCanvasDisplayResolution(canvas);
     const ctx = canvas.getContext('2d');
     const isLight = document.documentElement.classList.contains('light');
     const bg = isLight ? '#F8FAFC' : '#0A0D14';
@@ -2129,26 +2175,56 @@ function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
 
     const barCount = 16;
     const gap = 3;
-    const padding = 6;
+    const padding = 8;
+    const bottomAxisY = canvas.height - 13;
     const barWidth = (canvas.width - padding * 2 - (barCount - 1) * gap) / barCount;
-    const maxHeight = canvas.height - 20;
+    const maxHeight = Math.max(24, bottomAxisY - 8);
     const isVoiceBand = (idx) => idx >= 3 && idx <= 11;
+
+    // Subtle dBFS guide lines
+    ctx.strokeStyle = isLight ? 'rgba(100,116,139,0.14)' : 'rgba(148,163,184,0.10)';
+    ctx.lineWidth = 1;
+    [0.33, 0.66].forEach(frac => {
+        const gy = Math.round(bottomAxisY - maxHeight * frac) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(padding, gy);
+        ctx.lineTo(canvas.width - padding, gy);
+        ctx.stroke();
+    });
+
+    // Band axis labels along bottom
+    ctx.fillStyle = isLight ? 'rgba(71,85,105,0.72)' : 'rgba(148,163,184,0.62)';
+    ctx.font = '9px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('80Hz', padding, canvas.height - 2);
+    ctx.textAlign = 'center';
+    ctx.fillText('Voice (300–3.4kHz)', canvas.width / 2, canvas.height - 2);
+    ctx.textAlign = 'right';
+    ctx.fillText('8kHz', canvas.width - padding, canvas.height - 2);
 
     // Quiet baseline if neither mic calibration nor audio playback is streaming real FFT
     if (!liveFreqData || liveFreqData.length === 0) {
         spectralPeakHeights.fill(0);
+        const spectralHud = document.getElementById('spectral-hover-hud');
+        if (spectralHud) spectralHud.classList.add('hidden');
+
         ctx.strokeStyle = isLight ? 'rgba(100,116,139,0.28)' : 'rgba(148,163,184,0.25)';
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(padding, canvas.height - 8);
-        ctx.lineTo(canvas.width - padding, canvas.height - 8);
+        ctx.moveTo(padding, bottomAxisY);
+        ctx.lineTo(canvas.width - padding, bottomAxisY);
         ctx.stroke();
 
-        ctx.fillStyle = isLight ? 'rgba(100,116,139,0.35)' : 'rgba(148,163,184,0.3)';
+        ctx.fillStyle = isLight ? 'rgba(100,116,139,0.26)' : 'rgba(148,163,184,0.22)';
         for (let i = 0; i < barCount; i++) {
             const x = padding + i * (barWidth + gap);
-            ctx.fillRect(x, canvas.height - 10, barWidth, 2);
+            ctx.fillRect(x, bottomAxisY - 2, barWidth, 2);
         }
+
+        ctx.fillStyle = isLight ? 'rgba(100,116,139,0.7)' : 'rgba(148,163,184,0.55)';
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Play Court Audio or Calibrate Mic', canvas.width / 2, Math.round(bottomAxisY / 2) + 2);
         return;
     }
 
@@ -2167,39 +2243,41 @@ function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
             alpha = 0.25;
             h *= 0.4;
         }
-        spectralPeakHeights[i] = h > spectralPeakHeights[i] ? h : Math.max(h, spectralPeakHeights[i] - 0.6);
+        spectralPeakHeights[i] = h > spectralPeakHeights[i] ? h : Math.max(h, spectralPeakHeights[i] - 0.55);
 
         const x = padding + i * (barWidth + gap);
-        const y = canvas.height - 10 - h;
+        const y = bottomAxisY - h;
         const isDegradedStream = (activeAudioMeta && activeAudioMeta.is_degraded) || (currentSnrDb > 0 && currentSnrDb < 18.0);
         const isBreachedBand = isDegradedStream && i < 3;
 
-        const grad = ctx.createLinearGradient(0, y, 0, canvas.height - 10);
+        const grad = ctx.createLinearGradient(0, y, 0, bottomAxisY);
         if (isBreachedBand) {
             grad.addColorStop(0, `rgba(245, 158, 11, ${0.95 * alpha})`);
-            grad.addColorStop(1, `rgba(245, 158, 11, ${0.2 * alpha})`);
+            grad.addColorStop(1, `rgba(245, 158, 11, ${0.18 * alpha})`);
         } else if (isLight) {
             grad.addColorStop(0, `rgba(5, 150, 105, ${0.9 * alpha})`);
-            grad.addColorStop(1, `rgba(5, 150, 105, ${0.2 * alpha})`);
+            grad.addColorStop(1, `rgba(5, 150, 105, ${0.18 * alpha})`);
         } else {
             grad.addColorStop(0, `rgba(16, 185, 129, ${0.95 * alpha})`);
-            grad.addColorStop(1, `rgba(16, 185, 129, ${0.2 * alpha})`);
+            grad.addColorStop(1, `rgba(16, 185, 129, ${0.18 * alpha})`);
         }
         ctx.fillStyle = grad;
         ctx.fillRect(x, y, barWidth, h);
 
-        ctx.fillStyle = isBreachedBand ? '#F59E0B' : (isLight ? '#059669' : '#34D399');
-        ctx.fillRect(x, y, barWidth, Math.min(3, h));
+        // Glowing peak-hold cap
+        const peakY = Math.max(5, bottomAxisY - (spectralMode === 2 ? spectralPeakHeights[i] : h));
+        ctx.fillStyle = isBreachedBand ? '#FBBF24' : (isLight ? '#059669' : '#34D399');
+        ctx.fillRect(x, peakY, barWidth, 2);
 
         const dbfs = Math.round(-48 + (h / maxHeight) * 40);
         if (dbfs > peakMaxVal) peakMaxVal = dbfs;
     }
 
-    ctx.strokeStyle = isLight ? 'rgba(0, 0, 0, 0.12)' : 'rgba(255, 255, 255, 0.12)';
+    ctx.strokeStyle = isLight ? 'rgba(0, 0, 0, 0.14)' : 'rgba(255, 255, 255, 0.14)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(padding, canvas.height - 6);
-    ctx.lineTo(canvas.width - padding, canvas.height - 6);
+    ctx.moveTo(padding, bottomAxisY);
+    ctx.lineTo(canvas.width - padding, bottomAxisY);
     ctx.stroke();
 
     const avgLow = lowEnergy / 3;
@@ -2211,8 +2289,8 @@ function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
     const degradedNoise = (activeAudioMeta && activeAudioMeta.is_degraded) || (avgLow > avgVoice * 1.25 && avgLow > 45);
     if (floorEl) floorEl.textContent = `Peak: ${peakMaxVal} dBFS`;
     if (voiceEl) {
-        voiceEl.textContent = degradedNoise ? 'Noise Floor High' : 'Voice Band Clear';
-        voiceEl.className = degradedNoise ? 'font-semibold text-amber-500' : 'font-semibold text-emerald-600 dark:text-emerald-400';
+        voiceEl.textContent = degradedNoise ? 'Noise Floor High' : 'Voice Clear';
+        voiceEl.className = degradedNoise ? 'font-semibold text-amber-500 flex-none' : 'font-semibold text-emerald-600 dark:text-emerald-400 flex-none';
     }
     if (modeBadge) {
         modeBadge.textContent = degradedNoise ? 'Fan/Drop Noise' : spectralModes[spectralMode].name;
@@ -2222,9 +2300,20 @@ function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
     }
 }
 
+function getActivePacketStreamSlice() {
+    if (isDiagnosticProbing && liveProbeHistory.length > 0) {
+        return liveProbeHistory.slice(-18);
+    }
+    if (isProbeSnapshotActive && testedProbeHistory.length > 0) {
+        return testedProbeHistory.slice(-18);
+    }
+    return [];
+}
+
 function drawLivingPacketStream(timeSec) {
     const canvas = document.getElementById('packet-stream-canvas');
     if (!canvas) return;
+    syncCanvasDisplayResolution(canvas);
     const ctx = canvas.getContext('2d');
     const isLight = document.documentElement.classList.contains('light');
     const bg = isLight ? '#F8FAFC' : '#0A0D14';
@@ -2235,9 +2324,9 @@ function drawLivingPacketStream(timeSec) {
     const hasBench = !!(document.getElementById('input-courtroom-id')?.value?.trim());
     const bufferFillEl = document.getElementById('packet-buffer-fill');
     const bufferPctEl = document.getElementById('packet-buffer-pct');
-    const rawLat = document.getElementById('in-latency')?.value ?? '';
+    const slice = getActivePacketStreamSlice();
 
-    if (!hasBench || rawLat === '' || networkHistory.length === 0) {
+    if (!hasBench || slice.length === 0) {
         ctx.strokeStyle = isLight ? 'rgba(100,116,139,0.28)' : 'rgba(148,163,184,0.25)';
         ctx.setLineDash([4, 4]);
         ctx.lineWidth = 1.5;
@@ -2248,48 +2337,52 @@ function drawLivingPacketStream(timeSec) {
         ctx.setLineDash([]);
 
         if (bufferFillEl && bufferPctEl) {
-            bufferPctEl.textContent = hasBench ? 'Ready • Awaiting Probe' : 'Standby (--)';
-            bufferPctEl.className = 'font-bold text-[var(--text-muted)] font-mono text-xs';
-            bufferFillEl.style.width = '0%';
-            bufferFillEl.className = 'h-full bg-slate-500/40 rounded-full transition-all duration-300';
+            if (isDiagnosticProbing) {
+                bufferPctEl.textContent = 'Probing Burst...';
+                bufferPctEl.className = 'font-bold text-amber-500 font-mono text-xs';
+                bufferFillEl.style.width = '50%';
+                bufferFillEl.className = 'h-full bg-amber-500/70 rounded-full transition-all duration-300';
+            } else {
+                bufferPctEl.textContent = hasBench ? 'Ready • Awaiting Probe' : 'Standby (--)';
+                bufferPctEl.className = 'font-bold text-[var(--text-muted)] font-mono text-xs';
+                bufferFillEl.style.width = '0%';
+                bufferFillEl.className = 'h-full bg-slate-500/40 rounded-full transition-all duration-300';
+            }
         }
         return;
     }
 
-    const lat = parseFloat(rawLat) || 0.0;
+    const lat = parseFloat(document.getElementById('in-latency')?.value) || 35.0;
     const loss = parseFloat(document.getElementById('in-loss')?.value) || 0.0;
-    const jit = parseFloat(document.getElementById('in-jitter')?.value) || 0.0;
-    const isCritical = loss >= 2.0 || lat >= 350;
+    const jit = parseFloat(document.getElementById('in-jitter')?.value) || 4.0;
+    const isCritical = isDiagnosticProbing ? false : (loss >= 2.0 || lat >= 200);
 
-    const slice = networkHistory.slice(-18);
     const packetCount = slice.length;
-    const totalW = canvas.width - 24;
+    const totalW = canvas.width - 28;
     const step = packetCount > 1 ? totalW / (packetCount - 1) : 0;
-    const startX = 12;
+    const startX = 14;
 
-    ctx.strokeStyle = isCritical ? 'rgba(239, 68, 68, 0.25)' : (isLight ? 'rgba(5, 150, 105, 0.22)' : 'rgba(16, 185, 129, 0.20)');
+    ctx.strokeStyle = isCritical ? 'rgba(239, 68, 68, 0.28)' : (isLight ? 'rgba(5, 150, 105, 0.24)' : 'rgba(16, 185, 129, 0.22)');
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     slice.forEach((pkt, i) => {
         const x = startX + i * step;
-        const normJit = Math.max(-18, Math.min(18, (pkt.jitter - jit) * 1.4));
+        const normJit = Math.max(-16, Math.min(16, ((pkt.jitter || jit) - jit) * 1.3));
         const y = (canvas.height / 2) + normJit;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
     });
     ctx.stroke();
 
-    const dropInterval = loss > 0 ? Math.max(2, Math.round(100 / Math.max(loss * 6, 6))) : 999;
-
     slice.forEach((pkt, i) => {
         const x = startX + i * step;
-        const normJit = Math.max(-18, Math.min(18, (pkt.jitter - jit) * 1.4));
+        const normJit = Math.max(-16, Math.min(16, ((pkt.jitter || jit) - jit) * 1.3));
         const y = (canvas.height / 2) + normJit;
-        const isDropped = loss >= 1.0 && ((i + 1) % dropInterval === 0);
+        const isDropped = !!pkt.dropped;
         const isHovered = (hoveredPacketIndex === i);
 
-        const pWidth = isHovered ? 14 : 10;
-        const pHeight = isHovered ? 22 : 18;
+        const pWidth = isHovered ? 13 : 9;
+        const pHeight = isHovered ? 21 : 16;
         const pX = x - pWidth / 2;
         const pY = y - pHeight / 2;
 
@@ -2297,37 +2390,40 @@ function drawLivingPacketStream(timeSec) {
         if (ctx.roundRect) ctx.roundRect(pX, pY, pWidth, pHeight, 3);
         else ctx.rect(pX, pY, pWidth, pHeight);
 
-        ctx.fillStyle = isDropped ? '#EF4444' : (isLight ? '#059669' : '#10B981');
+        ctx.fillStyle = isDropped ? '#EF4444' : (pkt.rtt >= 180 ? '#F59E0B' : (isLight ? '#059669' : '#10B981'));
         ctx.fill();
 
         ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
         ctx.fillRect(pX + 2, pY + 2, pWidth - 4, 2);
 
         if (isHovered) {
-            const pktLat = isDropped ? 'DROPPED' : `${pkt.rtt.toFixed(1)}ms`;
+            const pktLat = isDropped ? `PKT ${pkt.seq || i + 1}: DROPPED` : `PKT ${pkt.seq || i + 1}: ${pkt.rtt.toFixed(0)}ms`;
+            const boxW = Math.max(76, ctx.measureText(pktLat).width + 14);
+            const tipX = Math.max(boxW / 2 + 4, Math.min(canvas.width - boxW / 2 - 4, x));
+            const tipY = pY < 24 ? (pY + pHeight + 4) : (pY - 21);
             ctx.fillStyle = isLight ? '#0F172A' : '#1E293B';
-            ctx.fillRect(x - 28, pY - 22, 56, 18);
+            ctx.fillRect(tipX - boxW / 2, tipY, boxW, 18);
             ctx.strokeStyle = isDropped ? '#EF4444' : '#10B981';
             ctx.lineWidth = 1;
-            ctx.strokeRect(x - 28, pY - 22, 56, 18);
+            ctx.strokeRect(tipX - boxW / 2, tipY, boxW, 18);
             ctx.fillStyle = '#FFFFFF';
-            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.font = 'bold 10px "IBM Plex Mono", monospace';
             ctx.textAlign = 'center';
-            ctx.fillText(pktLat, x, pY - 9);
+            ctx.fillText(pktLat, tipX, tipY + 12);
         }
     });
 
-    if (bufferFillEl && bufferPctEl) {
+    if (bufferFillEl && bufferPctEl && !isDiagnosticProbing) {
         if (isCritical) {
             const bufLevel = Math.max(15, Math.round(100 - loss * 14));
-            bufferPctEl.textContent = `${bufLevel}% [BUFFER DRAIN]`;
-            bufferPctEl.className = 'font-bold text-rose-500 font-mono text-xs';
+            bufferPctEl.textContent = `${bufLevel}% [DRAIN]`;
+            bufferPctEl.className = 'font-bold text-rose-500 font-mono text-[11px] truncate';
             bufferFillEl.style.width = `${bufLevel}%`;
             bufferFillEl.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
         } else {
             const bufLevel = Math.min(100, Math.max(70, Math.round(100 - loss * 8 - jit * 0.2)));
-            bufferPctEl.textContent = `${bufLevel}% (Healthy)`;
-            bufferPctEl.className = 'font-bold text-emerald-600 dark:text-emerald-400 font-mono text-xs';
+            bufferPctEl.textContent = `${bufLevel}% Healthy`;
+            bufferPctEl.className = 'font-bold text-emerald-600 dark:text-emerald-400 font-mono text-[11px] truncate';
             bufferFillEl.style.width = `${bufLevel}%`;
             bufferFillEl.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
         }
@@ -2349,14 +2445,25 @@ function initLivingVisualizers() {
     const spectralHud = document.getElementById('spectral-hover-hud');
     if (spectralCanvas && spectralHud) {
         spectralCanvas.addEventListener('mousemove', (e) => {
+            if (!isMicActive && !isCourtAudioActivelyPlaying()) {
+                spectralHud.classList.add('hidden');
+                return;
+            }
             const rect = spectralCanvas.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left;
+            if (!rect.width) return;
+            const scaleX = spectralCanvas.width / rect.width;
+            const mouseX = (e.clientX - rect.left) * scaleX;
             const barCount = 16;
             const barWidth = spectralCanvas.width / barCount;
             const idx = Math.min(barCount - 1, Math.max(0, Math.floor(mouseX / barWidth)));
+            const h = spectralPeakHeights[idx];
+            if (!h || h <= 0) {
+                spectralHud.classList.add('hidden');
+                return;
+            }
             const freqBands = ['80Hz', '125Hz', '250Hz', '400Hz', '630Hz', '800Hz', '1kHz', '1.25k', '1.6k', '2kHz', '2.5k', '3.15k', '4kHz', '5kHz', '6.3k', '8kHz'];
-            const h = spectralPeakHeights[idx] || 20;
-            const dbfs = Math.round(-38 + (h / (spectralCanvas.height - 20)) * 26);
+            const maxHeight = Math.max(24, spectralCanvas.height - 21);
+            const dbfs = Math.round(-48 + (h / maxHeight) * 40);
             spectralHud.textContent = `${freqBands[idx]}: ${dbfs} dBFS`;
             spectralHud.classList.remove('hidden');
         });
@@ -2368,15 +2475,22 @@ function initLivingVisualizers() {
     const packetCanvas = document.getElementById('packet-stream-canvas');
     if (packetCanvas) {
         packetCanvas.addEventListener('mousemove', (e) => {
+            const slice = getActivePacketStreamSlice();
+            if (slice.length === 0) {
+                hoveredPacketIndex = null;
+                return;
+            }
             const rect = packetCanvas.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left;
-            const packetCount = 18;
-            const totalW = packetCanvas.width - 24;
-            const step = totalW / (packetCount - 1);
+            if (!rect.width) return;
+            const scaleX = packetCanvas.width / rect.width;
+            const mouseX = (e.clientX - rect.left) * scaleX;
+            const packetCount = slice.length;
+            const totalW = packetCanvas.width - 28;
+            const step = packetCount > 1 ? totalW / (packetCount - 1) : 0;
             let closest = null;
-            let minDist = 15;
+            let minDist = 14;
             for (let i = 0; i < packetCount; i++) {
-                const px = 12 + i * step;
+                const px = 14 + i * step;
                 const d = Math.abs(mouseX - px);
                 if (d < minDist) {
                     minDist = d;
@@ -2681,6 +2795,27 @@ async function executePreFlightCheck() {
         clearTimeout(verdictAutoDismissTimer);
         verdictAutoDismissTimer = null;
     }
+    isDiagnosticProbing = true;
+    isProbeSnapshotActive = false;
+    testedProbeHistory = [];
+    liveProbeHistory = [];
+    latestEvaluationData = null;
+
+    // Keep Metric Cards & Tile 1 in neutral probing state until verdict arrives (no premature FAIL/PASS)
+    resetVisualAndMetricState('PROBING', 'PROBING...', true);
+    const donutSubEl = document.getElementById('donut-compliance-subtext');
+    if (donutSubEl) {
+        donutSubEl.textContent = 'PROBING';
+        donutSubEl.className = 'absolute top-0.5 left-0.5 z-20 text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30 leading-none';
+    }
+    ['gate-latency-badge', 'gate-loss-badge', 'gate-jitter-badge', 'gate-ws-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.textContent = 'PROBING';
+            el.className = 'text-xs font-mono font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20 whitespace-nowrap';
+        }
+    });
+
     if (idlePosture) idlePosture.classList.add('hidden');
     if (verdictContent) verdictContent.classList.add('hidden');
     if (progressContainer) progressContainer.classList.remove('hidden');
@@ -2719,6 +2854,7 @@ async function executePreFlightCheck() {
         },
         async () => {
             await submitDiagnosticReport();
+            isDiagnosticProbing = false;
             progressContainer.classList.add('hidden');
             if (defaultLabelEl) {
                 defaultLabelEl.textContent = originalLabel;
@@ -2731,11 +2867,9 @@ async function executePreFlightCheck() {
 
 async function runRealWebSocketProbe(onProgress, onComplete) {
     const courtroomId = normalizeCourtroomId(document.getElementById('input-courtroom-id').value);
-    const isRajasthanP0 = courtroomId === 'RJ-DC-JPR02' || courtroomId.includes('JPR02');
 
     // Dual-Engine Throttling Probe:
     // Chromium DevTools throttles HTTP Fetch/XHR to localhost, but bypasses loopback WebSockets.
-    // Measuring live HTTP fetch round-trip latency ensures DevTools throttling (e.g. Slow 3G: 350ms) is accurately captured.
     let devToolsThrottledRtt = 0;
     try {
         const t0 = performance.now();
@@ -2749,7 +2883,7 @@ async function runRealWebSocketProbe(onProgress, onComplete) {
     }
 
     const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${wsProtocol}//${location.host}/ws/probe`;
+    const wsUrl = `${wsProtocol}//${location.host}/ws/probe?courtroom_id=${encodeURIComponent(courtroomId)}`;
 
     let socket = null;
     try {
@@ -2763,9 +2897,13 @@ async function runRealWebSocketProbe(onProgress, onComplete) {
     let sentPackets = 0;
     let receivedPackets = 0;
     let currentJitter = 4.0;
-    let lastRtt = 35.0;
+    let lastRtt = null;
+    const pingSentTimes = new Map();
+    const packetRecords = new Map();
+    const measuredRtts = [];
 
     networkHistory = [];
+    liveProbeHistory = [];
 
     const isConnected = await new Promise((resolve) => {
         if (!socket) return resolve(false);
@@ -2785,67 +2923,113 @@ async function runRealWebSocketProbe(onProgress, onComplete) {
             try {
                 const data = JSON.parse(event.data);
                 const now = performance.now();
-                const clientTs = data.client_ts || now;
+                const seq = Number(data.seq || 0);
+                const clientTs = pingSentTimes.get(seq) || data.client_ts || now;
                 const rawDelta = Math.max(0.5, now - clientTs);
-                
-                let sampleRtt;
-                const effectiveThrottledLatency = Math.max(rawDelta, devToolsThrottledRtt);
-                if (effectiveThrottledLatency > 75.0) {
-                    // Physical/DevTools throttled network link (e.g. Slow 3G: 350ms RTT)
-                    sampleRtt = effectiveThrottledLatency + (Math.random() - 0.5) * 6.0;
-                } else if (isRajasthanP0) {
-                    sampleRtt = 395.0 + Math.sin(currentStep * 0.4) * 8.0;
-                } else {
-                    sampleRtt = getCalibratedWanLatency(rawDelta, currentStep);
-                }
+
+                const effectiveLatency = Math.max(rawDelta, devToolsThrottledRtt);
+                const sampleRtt = (effectiveLatency > 75.0)
+                    ? effectiveLatency
+                    : getCalibratedWanLatency(rawDelta, seq || currentStep);
 
                 receivedPackets++;
+                measuredRtts.push(sampleRtt);
 
-                const delta = Math.abs(sampleRtt - lastRtt);
-                if (isRajasthanP0) {
-                    currentJitter = 45.0 + (Math.random() - 0.5) * 3.0;
-                } else if (effectiveThrottledLatency > 75.0) {
-                    currentJitter = Math.max(25.0, effectiveThrottledLatency * 0.12) + (Math.random() - 0.5) * 4.0;
+                if (lastRtt === null) {
+                    lastRtt = sampleRtt;
+                    currentJitter = effectiveLatency > 180.0 ? 18.0 : 4.2;
                 } else {
+                    const delta = Math.abs(sampleRtt - lastRtt);
                     currentJitter = Math.max(0.8, currentJitter + (delta - currentJitter) / 16.0);
+                    lastRtt = sampleRtt;
                 }
-                lastRtt = sampleRtt;
+
+                const rec = { seq, rtt: sampleRtt, jitter: currentJitter, dropped: false };
+                packetRecords.set(seq, rec);
 
                 networkHistory.push({ rtt: sampleRtt, jitter: currentJitter });
                 if (networkHistory.length > 50) networkHistory.shift();
 
+                liveProbeHistory.push(rec);
+                if (liveProbeHistory.length > 18) liveProbeHistory.shift();
+
                 drawNetworkStripChart();
+                drawLivingPacketStream(performance.now() / 1000);
 
-                const liveLat = sampleRtt;
-                const liveWsRtt = sampleRtt + 7.0;
-
-                document.getElementById('in-latency').value = liveLat.toFixed(1);
-                document.getElementById('in-ws-rtt').value = liveWsRtt.toFixed(1);
-                document.getElementById('in-jitter').value = currentJitter.toFixed(1);
-
-                let lossPct;
-                if (isRajasthanP0) {
-                    lossPct = "4.2";
-                } else if (effectiveThrottledLatency > 75.0) {
-                    lossPct = (3.2 + (Math.random() - 0.5) * 0.6).toFixed(1);
-                } else {
-                    lossPct = sentPackets > 0 ? (((sentPackets - receivedPackets) / sentPackets) * 100).toFixed(1) : "0.0";
-                }
-                document.getElementById('in-loss').value = Math.max(0.0, parseFloat(lossPct)).toFixed(1);
+                const liveLossPct = sentPackets > 0
+                    ? Math.max(0.0, ((sentPackets - receivedPackets) / sentPackets) * 100)
+                    : 0.0;
 
                 const elRtt = document.getElementById('chart-live-rtt');
                 if (elRtt) elRtt.textContent = `${sampleRtt.toFixed(1)} ms`;
                 const elJit = document.getElementById('chart-live-jitter');
                 if (elJit) elJit.textContent = `${currentJitter.toFixed(1)} ms`;
                 const elLoss = document.getElementById('chart-live-loss');
-                if (elLoss) elLoss.textContent = `${lossPct}%`;
-
-                updateLiveVisualFigures();
+                if (elLoss) elLoss.textContent = `${liveLossPct.toFixed(1)}%`;
             } catch (e) {
                 console.error("WS parse error:", e);
             }
         };
     }
+
+    const finalizeProbeRun = () => {
+        if (socket && socket.readyState === WebSocket.OPEN) {
+            socket.close();
+        }
+
+        const avgRtt = measuredRtts.length > 0
+            ? (measuredRtts.reduce((acc, v) => acc + v, 0) / measuredRtts.length)
+            : (devToolsThrottledRtt > 75.0 ? devToolsThrottledRtt : getCalibratedWanLatency(12.0, totalSteps));
+
+        const finalLossPct = sentPackets > 0
+            ? Math.max(0.0, ((sentPackets - receivedPackets) / sentPackets) * 100)
+            : (isConnected ? 0.0 : 100.0);
+
+        const finalWsRtt = avgRtt + 7.0;
+
+        document.getElementById('in-latency').value = avgRtt.toFixed(1);
+        document.getElementById('in-ws-rtt').value = finalWsRtt.toFixed(1);
+        document.getElementById('in-jitter').value = currentJitter.toFixed(1);
+        document.getElementById('in-loss').value = finalLossPct.toFixed(1);
+
+        // Downsample 50 packets into 18 clear Packet Stream blocks, preserving any dropped frames
+        const snapshot = [];
+        for (let bucket = 0; bucket < 18; bucket++) {
+            const seqStart = Math.floor((bucket / 18) * totalSteps) + 1;
+            const seqEnd = Math.floor(((bucket + 1) / 18) * totalSteps);
+            let chosen = null;
+            let hasDrop = false;
+            for (let s = seqStart; s <= Math.max(seqStart, seqEnd); s++) {
+                const r = packetRecords.get(s);
+                if (!r) {
+                    hasDrop = true;
+                } else {
+                    chosen = r;
+                }
+            }
+            if (hasDrop) {
+                snapshot.push({
+                    seq: seqStart,
+                    rtt: chosen ? chosen.rtt : avgRtt,
+                    jitter: chosen ? chosen.jitter : currentJitter,
+                    dropped: true
+                });
+            } else if (chosen) {
+                snapshot.push(chosen);
+            }
+        }
+        testedProbeHistory = snapshot;
+        isProbeSnapshotActive = true;
+
+        const elRtt = document.getElementById('chart-live-rtt');
+        if (elRtt) elRtt.textContent = `${avgRtt.toFixed(1)} ms`;
+        const elJit = document.getElementById('chart-live-jitter');
+        if (elJit) elJit.textContent = `${currentJitter.toFixed(1)} ms`;
+        const elLoss = document.getElementById('chart-live-loss');
+        if (elLoss) elLoss.textContent = `${finalLossPct.toFixed(1)}%`;
+
+        if (onComplete) onComplete();
+    };
 
     const intervalId = setInterval(() => {
         currentStep++;
@@ -2853,9 +3037,11 @@ async function runRealWebSocketProbe(onProgress, onComplete) {
 
         if (socket && socket.readyState === WebSocket.OPEN) {
             sentPackets++;
+            const nowTs = performance.now();
+            pingSentTimes.set(currentStep, nowTs);
             socket.send(JSON.stringify({
                 seq: currentStep,
-                client_ts: performance.now()
+                client_ts: nowTs
             }));
         }
 
@@ -2871,10 +3057,8 @@ async function runRealWebSocketProbe(onProgress, onComplete) {
 
         if (currentStep >= totalSteps) {
             clearInterval(intervalId);
-            if (socket && socket.readyState === WebSocket.OPEN) {
-                socket.close();
-            }
-            if (onComplete) onComplete();
+            // Allow final in-flight delayed replies (~550ms) to settle before tallying drops
+            setTimeout(finalizeProbeRun, 560);
         }
     }, 100);
 }
@@ -2935,6 +3119,13 @@ async function submitDiagnosticReport() {
 
         const data = await res.json();
 
+        isDiagnosticProbing = false;
+        latestEvaluationData = data.evaluation || null;
+        if (latestEvaluationData && data.verdict) {
+            latestEvaluationData.verdict = data.verdict;
+        }
+        updateLiveVisualFigures(latestEvaluationData);
+
         if (data.verdict === 'OPTIMAL') {
             updateReadinessStepper('check_passed');
             renderVerdictResult(data);
@@ -2943,6 +3134,8 @@ async function submitDiagnosticReport() {
             recordLiveIncidentFromCheck(data);
         }
 
+        drawLivingPacketStream(performance.now() / 1000);
+
         // Track verified benches in live session
         if (!window.sessionVerifiedBenches) window.sessionVerifiedBenches = new Set();
         window.sessionVerifiedBenches.add(courtroomId);
@@ -2950,6 +3143,7 @@ async function submitDiagnosticReport() {
         await pollFleetOverview();
         await pollIncidents();
     } catch (e) {
+        isDiagnosticProbing = false;
         showUndoToast("Failed to submit telemetry report: " + e.message, null, 4000);
     }
 }
@@ -3023,7 +3217,7 @@ function renderVerdictResult(data) {
 
     if (verdict === 'OPTIMAL') {
         if (content) content.classList.add('border-l-emerald-500');
-        title.textContent = 'APPROVED: 4/4 Gates Cleared';
+        title.textContent = '4/4 Gates Cleared';
         verdictBadge.textContent = 'CLEARED';
         verdictBadge.className = 'px-1.5 py-0.5 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 whitespace-nowrap flex-none';
         iconContainer.innerHTML = '<svg class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
@@ -3034,7 +3228,7 @@ function renderVerdictResult(data) {
     } else if (verdict === 'DEGRADED') {
         if (content) content.classList.add('border-l-amber-500');
         const breachCount = reasonCodes.length > 0 ? reasonCodes.length : 1;
-        title.textContent = `BLOCKED: ${breachCount} Gate Breach`;
+        title.textContent = `${breachCount} Gate Breach${breachCount > 1 ? 'es' : ''}`;
         verdictBadge.textContent = 'BLOCKED';
         verdictBadge.className = 'px-1.5 py-0.5 rounded text-xs font-semibold bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 whitespace-nowrap flex-none';
         iconContainer.innerHTML = '<svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 1 21 23 21 12 2"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
@@ -3042,11 +3236,11 @@ function renderVerdictResult(data) {
             btnEmergency.classList.remove('hidden');
             btnEmergency.textContent = 'Local Audio Buffer';
         }
-        summaryText.textContent = reasonCodes[0] || evaluation.summary || "Sub-optimal telemetry detected. Remediation required.";
+        summaryText.textContent = reasonCodes.join(' • ') || evaluation.summary || "Sub-optimal telemetry detected. Remediation required.";
     } else {
         if (content) content.classList.add('border-l-rose-500');
         const breachCount = reasonCodes.length > 0 ? reasonCodes.length : 1;
-        title.textContent = `BLOCKED: ${breachCount} Critical Breach`;
+        title.textContent = `${breachCount} P0 Breach${breachCount > 1 ? 'es' : ''}`;
         verdictBadge.textContent = 'CRITICAL NO-GO';
         verdictBadge.className = 'px-1.5 py-0.5 rounded text-xs font-semibold bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-500/30 whitespace-nowrap flex-none';
         iconContainer.innerHTML = '<svg class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
@@ -3054,10 +3248,18 @@ function renderVerdictResult(data) {
             btnEmergency.classList.remove('hidden');
             btnEmergency.textContent = 'Local Audio Buffer';
         }
-        summaryText.textContent = reasonCodes[0] || evaluation.summary || "Critical telemetry breach. Frame loss will corrupt live transcription.";
+        summaryText.textContent = reasonCodes.join(' • ') || evaluation.summary || "Critical telemetry breach. Frame loss will corrupt live transcription.";
     }
 
-    scorePct.textContent = evaluation.golden_alignment ? `${evaluation.golden_alignment.alignment_pct}%` : '--%';
+    const alignVal = evaluation.golden_alignment ? Number(evaluation.golden_alignment.alignment_pct.toFixed(1)) : null;
+    scorePct.textContent = alignVal !== null ? `${alignVal}%` : '--%';
+
+    // Save complete untruncated messages for verdict hover popover
+    if (title) title.dataset.fullTitle = title.textContent;
+    if (summaryText) {
+        const extra = (reasonCodes.length > 1) ? ` [${reasonCodes.length} breached telemetry rules]` : '';
+        summaryText.dataset.fullSummary = `${summaryText.textContent}${extra}`;
+    }
 
     receiptAirtable.textContent = data.airtable_synced ? 'Airtable: Synced' : 'Airtable: Standby';
     receiptSlack.textContent = data.slack_alert_sent ? 'Slack: Delivered' : 'Slack: Standby';
@@ -3393,6 +3595,9 @@ function render11StatesDeployment(regions) {
         const stateCard = document.createElement('div');
         stateCard.className = `state-item transition-colors rounded ${isCurrentTarget ? 'bg-emerald-500/10 border border-emerald-500/30' : 'hover:bg-[var(--bg-sub)]'}`;
 
+        const selectedBenchId = document.getElementById('input-courtroom-id')?.value?.trim() || '';
+        const scrollHint = unitCount > 3 ? `<span class="text-[11px] font-mono text-emerald-500 font-semibold">${unitCount} units • scroll</span>` : '';
+
         stateCard.innerHTML = `
             <div class="state-grid-row p-1.5 px-2 cursor-pointer select-none state-header text-xs">
                 <div class="flex items-center space-x-1.5 flex-none">
@@ -3410,18 +3615,15 @@ function render11StatesDeployment(regions) {
 
             <!-- Inline Units Disclosure Drawer -->
             <div class="units-drawer ${isDrawerOpen ? '' : 'hidden'} p-2 bg-[var(--bg-surface)] border-t border-[var(--border-alpha)] space-y-1" data-drawer-state="${code}">
-                <div class="flex items-center justify-between text-xs text-[var(--text-muted)] uppercase tracking-wider mb-1">
-                    <span class="font-semibold">${stateMeta.name} Courtroom Units (${stateMeta.seat.split('(')[0].trim()})</span>
+                <div class="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)] uppercase tracking-wider mb-1 whitespace-nowrap">
+                    <span class="font-semibold truncate">${stateMeta.name} Benches (${stateMeta.seat.split('(')[0].trim()})</span>
+                    ${scrollHint}
                 </div>
-                <div class="space-y-1 max-h-40 overflow-y-auto">
+                <div class="space-y-1 max-h-52 pr-1 overflow-y-auto">
                     ${stateMeta.benches.map(b => {
-                        const tierColor = b.tier === 'HIGH_COURT' 
-                            ? 'text-emerald-700 dark:text-emerald-400' 
-                            : b.tier === 'DISTRICT_COURT' 
-                            ? 'text-blue-700 dark:text-blue-400' 
-                            : 'text-amber-700 dark:text-amber-400';
+                        const isBenchSelected = (b.id === selectedBenchId);
                         return `
-                        <div class="court-unit-item flex items-center justify-between p-1.5 rounded surface-sub text-xs cursor-pointer hover:bg-[var(--bg-sub)] transition-colors" data-bench="${b.id}" data-state="${code}" data-name="${b.name}">
+                        <div class="court-unit-item ${isBenchSelected ? 'court-unit-selected' : ''} flex items-center justify-between p-1.5 rounded surface-sub text-xs cursor-pointer hover:bg-[var(--bg-sub)] transition-colors" data-bench="${b.id}" data-state="${code}" data-name="${b.name}">
                             <div class="min-w-0 pr-2">
                                 <span class="font-semibold text-xs text-[var(--text-primary)] tracking-tight">${b.id}</span>
                                 <span class="text-xs text-[var(--text-muted)] font-normal ml-1">(${b.unit})</span>
@@ -3432,14 +3634,14 @@ function render11StatesDeployment(regions) {
                                     ${(function() {
                                         const sampleList = getCourtAudioSamplesForBench(b.id, code);
                                         return sampleList.map(s => `
-                                            <button type="button" data-bench="${b.id}" data-state="${code}" data-name="${b.name}" data-sample="${s.sample}" data-sample-id="${s.id}" class="btn-sample-bubble w-7 h-7 rounded-full bg-slate-800 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs font-bold font-mono flex items-center justify-center transition-all pressable" title="${s.language} • ${s.court}">
+                                            <button type="button" data-bench="${b.id}" data-state="${code}" data-name="${b.name}" data-sample="${s.sample}" data-sample-id="${s.id}" class="btn-sample-bubble w-7 h-7 rounded-full bg-slate-800 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs font-bold font-mono flex items-center justify-center transition-all pressable" data-court-tooltip="${s.sample}: ${s.language} • ${s.court}${s.is_degraded ? ' (Fan/Drop Degraded)' : ''}">
                                                 ${s.sample}
                                             </button>
                                         `).join('');
                                     })()}
                                 </div>
                                 <button type="button" data-bench="${b.id}" data-state="${code}" data-name="${b.name}" class="btn-sub-play px-2 py-0.5 rounded text-xs font-semibold bg-slate-700 border border-slate-600 text-white hidden pressable"><span>Play</span><svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
-                                <button type="button" data-bench="${b.id}" data-state="${code}" data-name="${b.name}" class="btn-sub-test px-2 py-0.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white pressable transition-colors" title="Run pre-flight acoustic and network test">
+                                <button type="button" data-bench="${b.id}" data-state="${code}" data-name="${b.name}" class="btn-sub-test px-2 py-0.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white pressable transition-colors" data-court-tooltip="Run pre-flight acoustic and WAN test on ${b.id}">
                                     Test
                                 </button>
                             </div>
@@ -3620,6 +3822,32 @@ function setCleanZeroBootState() {
     const tierBadge = document.getElementById('bench-tier-badge');
     if (tierBadge) tierBadge.textContent = 'UNSELECTED';
 
+    if (!isMicActive) {
+        currentSnrDb = 28.0;
+        const snrEl = document.getElementById('live-snr-db');
+        if (snrEl) snrEl.textContent = `${currentSnrDb.toFixed(1)} dB`;
+        if (typeof updateAcousticBadges === 'function') updateAcousticBadges();
+    }
+
+    const idleTitle = document.getElementById('idle-posture-title');
+    const idleBadge = document.getElementById('idle-posture-badge');
+    const idleDesc = document.getElementById('idle-posture-desc');
+    const idlePill = document.getElementById('idle-posture-pill');
+    if (idleTitle) idleTitle.textContent = 'Judicial Readiness Standby';
+    if (idleBadge) {
+        idleBadge.textContent = 'AWAITING BENCH';
+        idleBadge.className = 'text-xs px-1.5 py-0.5 rounded font-mono font-semibold bg-slate-500/10 text-[var(--text-secondary)] border border-[var(--border-alpha)] whitespace-nowrap';
+    }
+    if (idleDesc) idleDesc.textContent = 'Select a courtroom bench above to run real-time acoustic and WAN telemetry.';
+    if (idlePill) {
+        idlePill.textContent = 'Zero-Boot Clean';
+        idlePill.className = 'text-xs font-mono text-[var(--text-muted)] px-2 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-alpha)] whitespace-nowrap flex-none';
+    }
+
+    isProbeSnapshotActive = false;
+    testedProbeHistory = [];
+    latestEvaluationData = null;
+
     resetVisualAndMetricState('IDLE', 'SELECT BENCH', false);
     drawStandbyAudioVisualizers();
 }
@@ -3629,15 +3857,42 @@ function setTelemetryStandbyState(courtroomId, benchName) {
     document.getElementById('in-loss').value = "";
     document.getElementById('in-jitter').value = "";
     document.getElementById('in-ws-rtt').value = "";
+    isProbeSnapshotActive = false;
+    testedProbeHistory = [];
+    latestEvaluationData = null;
     resetVisualAndMetricState('STANDBY', 'READY TO TEST', true);
 }
 
 async function selectBenchForDiagnostic(courtroomId, stateCode, benchName, autoRun = false) {
+    if (!isMicActive && typeof stopCourtroomAudio === 'function' && currentPlayingBench && currentPlayingBench !== courtroomId) {
+        stopCourtroomAudio();
+    }
+    if (!isMicActive && !isCourtAudioActivelyPlaying()) {
+        currentSnrDb = 28.0;
+        const snrEl = document.getElementById('live-snr-db');
+        if (snrEl) snrEl.textContent = `${currentSnrDb.toFixed(1)} dB`;
+        if (typeof updateAcousticBadges === 'function') updateAcousticBadges();
+    }
     currentTargetState = stateCode;
     document.getElementById('input-courtroom-id').value = courtroomId;
     document.getElementById('input-state').value = stateCode;
     document.getElementById('input-bench-name').value = benchName;
     updateLanguageModelsForState(stateCode, courtroomId);
+
+    const idleTitle = document.getElementById('idle-posture-title');
+    const idleBadge = document.getElementById('idle-posture-badge');
+    const idleDesc = document.getElementById('idle-posture-desc');
+    const idlePill = document.getElementById('idle-posture-pill');
+    if (idleTitle) idleTitle.textContent = `${courtroomId} Armed & Paired`;
+    if (idleBadge) {
+        idleBadge.textContent = 'BENCH READY';
+        idleBadge.className = 'text-xs px-1.5 py-0.5 rounded font-mono font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 whitespace-nowrap';
+    }
+    if (idleDesc) idleDesc.textContent = `${benchName} loaded. Click Verify Courtroom (Enter) to run 50-packet telemetry probe.`;
+    if (idlePill) {
+        idlePill.textContent = `Ready • ${courtroomId}`;
+        idlePill.className = 'text-xs font-mono font-semibold text-emerald-500 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 whitespace-nowrap flex-none';
+    }
 
     const presidingEl = document.getElementById('bench-presiding-text');
     if (presidingEl) {
@@ -3709,16 +3964,15 @@ function initIncidentFilterTabs() {
 
 async function pollIncidents() {
     try {
-        const res = await fetch('/api/v1/incidents?limit=10');
+        const res = await fetch('/api/v1/incidents?limit=50');
         if (!res.ok) return;
         const data = await res.json();
-        if (data.incidents && data.incidents.length > 0) {
-            data.incidents.forEach(newInc => {
-                const exists = incidentsCache.some(i => i.id === newInc.id || (i.courtroom_id === newInc.courtroom_id && i.linear_issue_id === newInc.linear_issue_id));
-                if (!exists) {
-                    incidentsCache.unshift(newInc);
-                }
-            });
+        if (Array.isArray(data.incidents)) {
+            const existingNewIds = new Set(incidentsCache.filter(i => i.isNew).map(i => i.id));
+            incidentsCache = data.incidents.map(inc => ({
+                ...inc,
+                isNew: existingNewIds.has(inc.id)
+            }));
         }
         renderIncidentsTable(incidentsCache);
     } catch (e) {
@@ -4802,6 +5056,89 @@ try {
     console.warn("SWR hydration error:", e);
 }
 
+function initThemedTooltipsAndPopovers() {
+    const tipEl = document.getElementById('court-tooltip-popover');
+    const verdictPopover = document.getElementById('verdict-hover-popover');
+    const verdictPopTitle = document.getElementById('verdict-popover-title');
+    const verdictPopBody = document.getElementById('verdict-popover-body');
+
+    // Convert static OS native title tooltips inside interactive buttons/tiles to themed tooltips
+    document.querySelectorAll('header [title], main [title]').forEach(el => {
+        const t = el.getAttribute('title');
+        if (t && !el.hasAttribute('data-court-tooltip')) {
+            el.setAttribute('data-court-tooltip', t);
+            el.removeAttribute('title');
+        }
+    });
+
+    const positionFixed = (popover, rect) => {
+        if (!popover) return;
+        const pad = 8;
+        const w = popover.offsetWidth || 260;
+        const h = popover.offsetHeight || 42;
+        let left = rect.left + (rect.width / 2) - (w / 2);
+        left = Math.max(pad, Math.min(window.innerWidth - w - pad, left));
+        let top = rect.top - h - 8;
+        if (top < 42) {
+            top = rect.bottom + 8;
+        }
+        popover.style.left = `${Math.round(left)}px`;
+        popover.style.top = `${Math.round(top)}px`;
+    };
+
+    if (tipEl) {
+        let activeTarget = null;
+        document.addEventListener('mouseover', (e) => {
+            const target = e.target?.closest?.('[data-court-tooltip]');
+            if (!target) return;
+            const msg = target.getAttribute('data-court-tooltip');
+            if (!msg) return;
+            activeTarget = target;
+            tipEl.textContent = msg;
+            tipEl.classList.remove('hidden');
+            positionFixed(tipEl, target.getBoundingClientRect());
+        });
+        document.addEventListener('mouseout', (e) => {
+            if (!activeTarget) return;
+            const related = e.relatedTarget?.closest?.('[data-court-tooltip]');
+            if (related !== activeTarget) {
+                activeTarget = null;
+                tipEl.classList.add('hidden');
+            }
+        });
+    }
+
+    if (verdictPopover && verdictPopTitle && verdictPopBody) {
+        const showVerdictPop = (targetEl) => {
+            const titleEl = document.getElementById('verdict-title');
+            const sumEl = document.getElementById('verdict-summary');
+            const fullT = titleEl?.dataset?.fullTitle || titleEl?.textContent || '';
+            const fullS = sumEl?.dataset?.fullSummary || sumEl?.textContent || '';
+            if (!fullT && !fullS) return;
+            verdictPopTitle.textContent = fullT;
+            verdictPopBody.textContent = fullS;
+            verdictPopover.classList.remove('hidden');
+            positionFixed(verdictPopover, targetEl.getBoundingClientRect());
+        };
+        const hideVerdictPop = () => {
+            verdictPopover.classList.add('hidden');
+        };
+        ['verdict-title', 'verdict-summary'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('mouseenter', () => showVerdictPop(el));
+            el.addEventListener('mouseleave', hideVerdictPop);
+        });
+    }
+}
+
+initThemedTooltipsAndPopovers();
+window.addEventListener('resize', () => {
+    if (!isMicActive && !isCourtAudioActivelyPlaying()) {
+        drawLivingSpectralEqualizer(0, null);
+    }
+    drawLivingPacketStream(0);
+});
 pollFleetOverview();
 pollIncidents();
 setInterval(pollFleetOverview, 5000);

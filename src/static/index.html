@@ -401,16 +401,62 @@
             border-color: rgba(255, 255, 255, 0.35) !important;
         }
 
-        /* Interactive Pop-Out Pie Chart */
+        /* Interactive Pop-Out Pie Chart (geometry driven cleanly by SVG morph engine) */
         .pie-slice {
-            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), filter 0.2s ease, opacity 0.2s ease;
-            transform-origin: 50px 50px;
+            transition: filter 0.2s ease, opacity 0.2s ease;
             cursor: pointer;
         }
         .pie-slice:hover {
-            transform: scale(1.08);
-            filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.6));
+            filter: drop-shadow(0 0 7px rgba(16, 185, 129, 0.55));
             opacity: 1 !important;
+        }
+
+        /* Teleprompter Acoustic Drop & Noise Highlight Tokens */
+        .word-drop {
+            color: #FB7185 !important;
+            background-color: rgba(244, 63, 94, 0.16);
+            border: 1px solid rgba(244, 63, 94, 0.42);
+            border-radius: 3px;
+            padding: 0 3px;
+            text-decoration: line-through;
+        }
+        html.light .word-drop {
+            color: #BE123C !important;
+            background-color: rgba(225, 29, 72, 0.12);
+            border-color: rgba(225, 29, 72, 0.35);
+        }
+        .word-noise {
+            color: #FBBF24 !important;
+            background-color: rgba(245, 158, 11, 0.16);
+            border-bottom: 1.5px dashed rgba(245, 158, 11, 0.8);
+            border-radius: 2px;
+            padding: 0 2px;
+        }
+        html.light .word-noise {
+            color: #B45309 !important;
+            background-color: rgba(217, 119, 6, 0.12);
+            border-bottom-color: rgba(180, 83, 9, 0.8);
+        }
+
+        /* Active Bench Highlight Inside State Deployment Drawer */
+        .court-unit-selected {
+            border-color: rgba(16, 185, 129, 0.7) !important;
+            background-color: rgba(16, 185, 129, 0.12) !important;
+            box-shadow: inset 2px 0 0 #10B981;
+        }
+
+        /* Themed Floating Popovers & Custom Tooltips (Zero Native OS White Boxes) */
+        .court-themed-popover {
+            background-color: #0F172A;
+            color: #F1F5F9;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.55);
+        }
+        html.light .court-themed-popover {
+            background-color: #FFFFFF;
+            color: #0F172A;
+            border: 1px solid #CBD5E1;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.16);
         }
 
         /* Incident Feed Filter Tabs */
@@ -438,7 +484,7 @@
 <body class="h-[100dvh] w-screen overflow-hidden flex flex-col justify-between selection:bg-emerald-600/30">
 
     <!-- Top Navigation Bar: Strict 38px Single Row -->
-    <header class="h-[40px] flex-none border-b border-[var(--border-alpha)] bg-[var(--bg-canvas)] px-3 flex items-center justify-between z-30 overflow-hidden whitespace-nowrap">
+    <header class="h-[38px] flex-none border-b border-[var(--border-alpha)] bg-[var(--bg-canvas)] px-3 flex items-center justify-between z-30 overflow-hidden whitespace-nowrap">
         <!-- Left: Brand & Micro-KPI Bar -->
         <div class="flex items-center space-x-2.5 flex-none">
             <button id="brand-home" type="button" class="text-base font-bold text-[var(--text-primary)] tracking-tight hover:opacity-85 transition-opacity pressable flex items-center" title="Reset diagnostic console to default bench">
@@ -519,10 +565,10 @@
     <audio id="courtroom-audio-player" class="hidden" preload="auto"></audio>
 
     <!-- Main Viewport: Strict 100dvh Single-Screen Workstation -->
-    <main class="flex-1 w-full max-w-[1560px] mx-auto p-2.5 grid grid-cols-1 lg:grid-cols-12 gap-2.5 overflow-hidden">
+    <main class="flex-1 min-h-0 w-full max-w-[1560px] mx-auto p-2 grid grid-cols-1 lg:grid-cols-12 gap-2 overflow-hidden">
 
         <!-- LEFT WORKSTATION: Diagnostic Instruments & Real-Time Test Engine (7 cols) -->
-        <div class="lg:col-span-7 surface-panel p-2.5 flex flex-col justify-between h-full overflow-hidden space-y-1.5">
+        <div class="lg:col-span-7 surface-panel p-2 flex flex-col justify-between h-full min-h-0 overflow-hidden space-y-1">
 
             <!-- Section 1: Bench & Configuration -->
             <div class="space-y-1 relative z-30 flex-none">
@@ -574,22 +620,22 @@
             </div>
 
             <!-- Fixed-Height Dedicated Diagnostic Status Slot (Idle Standby -> Probe Skeleton -> Two-Row Verdict) -->
-            <div id="verdict-banner" class="w-full h-[68px] flex-none relative">
+            <div id="verdict-banner" class="w-full h-[60px] flex-none relative">
                 <!-- State 1: Judicial Standby Posture -->
-                <div id="status-idle-posture" class="h-full surface-sub px-3 py-2 rounded-lg border border-[var(--border-alpha)] flex items-center justify-between gap-2">
-                    <div class="flex items-center space-x-2.5 min-w-0">
-                        <div class="w-6 h-6 rounded bg-slate-500/10 border border-[var(--border-alpha)] flex items-center justify-center flex-none text-[var(--text-muted)]">
+                <div id="status-idle-posture" class="h-full surface-sub px-3 py-1.5 rounded-lg border border-[var(--border-alpha)] flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-2.5 min-w-0 flex-1">
+                        <div id="idle-posture-icon-box" class="w-6 h-6 rounded bg-slate-500/10 border border-[var(--border-alpha)] flex items-center justify-center flex-none text-[var(--text-muted)]">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                         </div>
-                        <div class="min-w-0">
+                        <div class="min-w-0 flex-1">
                             <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold text-[var(--text-primary)]">Judicial Readiness Standby</span>
-                                <span class="text-xs px-1.5 py-0.5 rounded font-mono font-semibold bg-slate-500/10 text-[var(--text-secondary)] border border-[var(--border-alpha)] whitespace-nowrap">AWAITING BENCH</span>
+                                <span id="idle-posture-title" class="text-xs font-bold text-[var(--text-primary)]">Judicial Readiness Standby</span>
+                                <span id="idle-posture-badge" class="text-xs px-1.5 py-0.5 rounded font-mono font-semibold bg-slate-500/10 text-[var(--text-secondary)] border border-[var(--border-alpha)] whitespace-nowrap">AWAITING BENCH</span>
                             </div>
-                            <p class="text-xs text-[var(--text-muted)] truncate mt-0.5">Select a courtroom bench above to run real-time acoustic and WAN telemetry.</p>
+                            <p id="idle-posture-desc" class="text-xs text-[var(--text-muted)] truncate mt-0.5">Select a courtroom bench above to run real-time acoustic and WAN telemetry.</p>
                         </div>
                     </div>
-                    <span class="text-xs font-mono text-[var(--text-muted)] px-2 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-alpha)] whitespace-nowrap flex-none">Zero-Boot Clean</span>
+                    <span id="idle-posture-pill" class="text-xs font-mono text-[var(--text-muted)] px-2 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-alpha)] whitespace-nowrap flex-none">Zero-Boot Clean</span>
                 </div>
 
                 <!-- State 2: In-Slot Telemetry Burst Progress & Shimmer Skeleton (Zero Overlap Anywhere) -->
@@ -620,7 +666,7 @@
                         <div class="flex items-center space-x-2 flex-1 min-w-0 overflow-hidden">
                             <div id="verdict-icon-container" class="h-5 w-5 rounded flex items-center justify-center flex-none"></div>
                             <span id="verdict-target-bench" class="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-alpha)] text-[var(--text-primary)] whitespace-nowrap flex-none">--</span>
-                            <span id="verdict-title" class="text-xs font-bold text-[var(--text-primary)] truncate min-w-0">Verdict</span>
+                            <span id="verdict-title" class="text-xs font-bold text-[var(--text-primary)] truncate min-w-0 cursor-help" data-verdict-hover="true">Verdict</span>
                             <span id="verdict-badge" class="px-1.5 py-0.5 rounded text-xs font-semibold whitespace-nowrap flex-none">Standby</span>
                         </div>
 
@@ -634,7 +680,7 @@
                         </div>
                     </div>
                     <div class="flex items-center justify-between gap-2 min-w-0">
-                        <p id="verdict-summary" class="text-xs text-[var(--text-secondary)] truncate flex-1 min-w-0 font-medium">Select a courtroom bench to initialize pre-flight telemetry.</p>
+                        <p id="verdict-summary" class="text-xs text-[var(--text-secondary)] truncate flex-1 min-w-0 font-medium cursor-help border-b border-dotted border-transparent hover:border-[var(--text-muted)]" data-verdict-hover="true">Select a courtroom bench to initialize pre-flight telemetry.</p>
                         <div class="flex items-center space-x-2 flex-none">
                             <span class="text-xs text-[var(--text-muted)] font-mono font-medium whitespace-nowrap flex-none">Alignment: <strong id="golden-score-pct" class="text-[var(--text-primary)]">--%</strong></span>
                             <button id="btn-emergency-fallback" type="button" class="hidden px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 dark:bg-amber-500/20 text-amber-950 dark:text-amber-300 border border-amber-400 dark:border-amber-500/40 hover:bg-amber-200 dark:hover:bg-amber-500/30 transition-colors whitespace-nowrap flex-none pressable" title="Engage offline local recording buffer">
@@ -673,8 +719,8 @@
                         <span id="mic-btn-label">Calibrate</span>
                         <kbd class="text-xs font-mono px-1 py-0.2 rounded border border-emerald-500/30 text-emerald-500 bg-[var(--bg-canvas)]">Space</kbd>
                     </button>
-                    <button id="btn-reset-audio" type="button" class="h-[26px] px-2.5 rounded text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-sub)] border border-[var(--border-alpha-hover)] flex-none pressable transition-colors" title="Reset audio calibration">
-                        Reset
+                    <button id="btn-reset-audio" type="button" class="h-[26px] px-2 rounded text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-sub)] border border-[var(--border-alpha-hover)] flex-none pressable transition-colors" data-court-tooltip="Stop mic calibration or courtroom audio playback (keeps current bench)">
+                        Stop Audio
                     </button>
                     <button id="btn-play-courtroom-audio" type="button" class="h-[26px] px-2.5 rounded text-xs font-semibold bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white border border-slate-600 dark:border-slate-500 flex items-center space-x-1.5 flex-none pressable transition-all" title="Audition authentic courtroom dialogue and proceedings">
                         <svg id="icon-play-court" class="w-3 h-3 text-emerald-400" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
@@ -683,28 +729,28 @@
                 </div>
 
                 <!-- Fixed-Height Dual Side-by-Side Synchronized Teleprompter Slot (Zero Viewport Shift) -->
-                <div id="courtroom-transcript-slot" class="h-[52px] flex-none relative">
-                    <div id="courtroom-live-transcript-standby" class="h-full flex items-center justify-between px-2.5 py-1.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-alpha)] text-xs text-[var(--text-muted)] font-mono">
+                <div id="courtroom-transcript-slot" class="h-[46px] flex-none relative">
+                    <div id="courtroom-live-transcript-standby" class="h-full flex items-center justify-between px-2.5 py-1 rounded bg-[var(--bg-canvas)] border border-[var(--border-alpha)] text-xs text-[var(--text-muted)] font-mono">
                         <span class="truncate">Dual Transcript Standby: Select a courtroom and click Play Court Audio or P1/P2 sample bubble.</span>
                         <span class="text-xs px-2 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-alpha)] text-[var(--text-secondary)] flex-none">Native + English</span>
                     </div>
-                    <div id="courtroom-live-transcript-bar" class="hidden h-full flex items-stretch gap-2 px-2 py-1 rounded bg-[var(--bg-canvas)] border border-emerald-500/40 text-xs text-[var(--text-primary)] overflow-hidden">
+                    <div id="courtroom-live-transcript-bar" class="hidden h-full flex items-stretch gap-2 px-2 py-0.5 rounded bg-[var(--bg-canvas)] border border-emerald-500/40 text-xs text-[var(--text-primary)] overflow-hidden">
                         <div class="flex items-center space-x-1.5 flex-none border-r border-[var(--border-alpha)] pr-2">
                             <span id="transcript-pulse-dot" class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping flex-none"></span>
                             <span class="font-bold text-xs uppercase text-emerald-600 dark:text-emerald-400 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 flex-none" id="transcript-speaker">AUDIO</span>
                         </div>
                         <div class="grid grid-cols-2 gap-2 flex-1 min-w-0 h-full">
                             <div class="flex flex-col justify-center min-w-0 border-r border-[var(--border-alpha)]/60 pr-2 overflow-hidden">
-                                <span id="transcript-native-label" class="text-xs font-semibold text-[var(--text-muted)] leading-none truncate">Original Script</span>
-                                <div id="teleprompter-viewport" class="w-full overflow-hidden relative h-5 flex items-center mt-0.5">
+                                <span id="transcript-native-label" class="text-[11px] font-semibold text-[var(--text-muted)] leading-none truncate">Original Script</span>
+                                <div id="teleprompter-viewport" class="w-full overflow-hidden relative h-4 flex items-center mt-0.5">
                                     <div id="teleprompter-track" class="flex items-center space-x-1 whitespace-nowrap transition-transform duration-100 ease-out text-xs font-medium">
                                         <span class="text-xs text-[var(--text-muted)]">Awaiting courtroom speech playback...</span>
                                     </div>
                                 </div>
                             </div>
                             <div class="flex flex-col justify-center min-w-0 pl-1 overflow-hidden">
-                                <span id="transcript-english-label" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 leading-none truncate">English Translation</span>
-                                <div id="teleprompter-viewport-en" class="w-full overflow-hidden relative h-5 flex items-center mt-0.5">
+                                <span id="transcript-english-label" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 leading-none truncate">English Translation</span>
+                                <div id="teleprompter-viewport-en" class="w-full overflow-hidden relative h-4 flex items-center mt-0.5">
                                     <div id="teleprompter-track-en" class="flex items-center space-x-1 whitespace-nowrap transition-transform duration-100 ease-out text-xs font-medium">
                                         <span class="text-xs text-[var(--text-muted)]">Aligned English transcript...</span>
                                     </div>
@@ -715,24 +761,24 @@
                 </div>
 
                 <!-- Dual Visualizers in Seamless Frame with Non-Clipping Boundaries & Micro-Headers -->
-                <div class="h-[78px] p-2 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-alpha)] overflow-hidden flex flex-col justify-between">
+                <div class="h-[62px] px-2 py-1.5 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-alpha)] overflow-hidden flex flex-col justify-between">
                     <div class="grid grid-cols-2 gap-3 h-full">
                         <div class="h-full flex flex-col justify-between">
-                            <div class="flex items-center justify-between text-xs text-slate-900 dark:text-slate-100 font-semibold leading-none select-none pb-1">
+                            <div class="flex items-center justify-between text-xs text-slate-900 dark:text-slate-100 font-semibold leading-none select-none pb-0.5">
                                 <span>Frequency Spectrum</span>
-                                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">32 FFT Bands</span>
+                                <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">32 FFT Bands</span>
                             </div>
-                            <div class="h-[48px] w-full relative">
-                                <canvas id="audio-spectrum-canvas" width="340" height="48" class="w-full h-full block rounded"></canvas>
+                            <div class="h-[36px] w-full relative">
+                                <canvas id="audio-spectrum-canvas" width="340" height="36" class="w-full h-full block rounded"></canvas>
                             </div>
                         </div>
                         <div class="h-full flex flex-col justify-between">
-                            <div class="flex items-center justify-between text-xs text-slate-900 dark:text-slate-100 font-semibold leading-none select-none pb-1">
+                            <div class="flex items-center justify-between text-xs text-slate-900 dark:text-slate-100 font-semibold leading-none select-none pb-0.5">
                                 <span>Live Audio Oscilloscope</span>
-                                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">48 kHz PCM Wave</span>
+                                <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">48 kHz PCM Wave</span>
                             </div>
-                            <div class="h-[48px] w-full relative">
-                                <canvas id="audio-waveform-canvas" width="340" height="48" class="w-full h-full block rounded"></canvas>
+                            <div class="h-[36px] w-full relative">
+                                <canvas id="audio-waveform-canvas" width="340" height="36" class="w-full h-full block rounded"></canvas>
                             </div>
                         </div>
                     </div>
@@ -753,8 +799,8 @@
                 </div>
 
                 <!-- Rolling Strip Chart Canvas with Hover Tooltip Scrubber -->
-                <div class="h-[52px] w-full p-1 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-alpha)] relative group cursor-crosshair">
-                    <canvas id="network-strip-chart" width="600" height="48" class="w-full h-full block rounded" title="Live WebSocket RTT Timeline (Hover to scrub)"></canvas>
+                <div class="h-[44px] w-full p-1 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-alpha)] relative group cursor-crosshair">
+                    <canvas id="network-strip-chart" width="600" height="40" class="w-full h-full block rounded" title="Live WebSocket RTT Timeline (Hover to scrub)"></canvas>
                     <div id="chart-hover-marker" class="hidden absolute top-1 bottom-1 w-px bg-emerald-500/80 pointer-events-none">
                         <div id="chart-hover-tag" class="absolute -top-6 left-1/2 -translate-x-1/2 bg-[var(--bg-surface)] border border-emerald-500/40 text-xs font-bold text-[var(--text-primary)] px-2 py-0.5 rounded shadow-md whitespace-nowrap">-- ms</div>
                     </div>
@@ -850,51 +896,45 @@
             </div>
 
             <!-- Section 4: Pre-Flight Acoustic & Telemetry Visual Analytics Suite -->
-            <div class="grid grid-cols-12 gap-2 flex-1 min-h-[188px]">
+            <div class="grid grid-cols-12 gap-2 flex-1 min-h-[164px]">
                 <!-- Tile 1: ASR Quality Gates (Morphing Symmetrical Donut & Corner-Melt Arc) (4 cols) -->
-                <div id="tile-compliance-donut" class="col-span-4 surface-sub p-2.5 rounded-md border border-[var(--border-alpha)] hover:border-emerald-500/40 flex flex-col justify-between relative transition-all group overflow-hidden">
+                <div id="tile-compliance-donut" class="col-span-4 surface-sub p-2 rounded-md border border-[var(--border-alpha)] hover:border-emerald-500/40 flex flex-col justify-between relative transition-all group overflow-hidden">
                     <!-- Standard Donut View Header -->
                     <div id="donut-default-header" class="w-full flex items-center justify-between pb-1 border-b border-[var(--border-alpha)] flex-none">
                         <span class="text-xs font-bold text-[var(--text-primary)] tracking-tight">ASR Quality Gates</span>
-                        <button id="btn-popout-view" type="button" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline pressable flex items-center space-x-1" title="Open Full-Screen Telemetry Matrix">
+                        <button id="btn-popout-view" type="button" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline pressable flex items-center space-x-1" data-court-tooltip="Open full-screen telemetry matrix">
                             <span>Pop-Out View</span>
                             <span>↗</span>
                         </button>
                     </div>
 
-                    <!-- Main Interactive Area: Symmetrical 3-Segment Opposite Arc + Corner-Pulled Hover Quadrant -->
-                    <div id="donut-stage" class="relative w-full flex-1 flex items-center justify-center min-h-[138px] overflow-hidden my-auto select-none">
-                        <span id="donut-compliance-subtext" class="absolute top-1 left-0.5 z-20 text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-500/10 text-[var(--text-secondary)] border border-[var(--border-alpha)] leading-none">IDLE</span>
+                    <!-- Main Interactive Area: Symmetrical Perimeter Arc + Corner-Pulled Hover Quadrant -->
+                    <div id="donut-stage" class="relative w-full flex-1 flex items-center justify-center min-h-[118px] overflow-hidden my-auto select-none">
+                        <span id="donut-compliance-subtext" class="absolute top-0.5 left-0.5 z-20 text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-500/10 text-[var(--text-secondary)] border border-[var(--border-alpha)] leading-none">IDLE</span>
 
-                        <!-- Living Donut Gauge (Expanded Resting Size 132px Ring Inside 240x156 ViewBox) -->
-                        <div id="donut-gauge-wrapper" class="relative w-full h-full max-w-[236px] max-h-[148px] flex-none flex items-center justify-center transition-all duration-300 ease-out z-10">
-                            <svg id="pie-gates-svg" class="w-full h-full overflow-visible" viewBox="0 0 240 156">
+                        <!-- Living Donut Gauge (Spacious 280x180 ViewBox for Clean Perimeter Morph & Clear Center Zone) -->
+                        <div id="donut-gauge-wrapper" class="relative w-full h-full max-w-[280px] max-h-[210px] flex-none flex items-center justify-center transition-all duration-300 ease-out z-10">
+                            <svg id="pie-gates-svg" class="w-full h-full overflow-visible" viewBox="0 0 280 180">
                                 <!-- Background Track -->
-                                <circle id="pie-bg-track" cx="120" cy="78" r="56" stroke="currentColor" stroke-width="18" fill="none" class="text-[var(--border-alpha)] opacity-25 transition-opacity duration-200" />
-                                <!-- 4 Quadrant Slices (Dynamically computed polar arcs in JS; rest = symmetric 4x86 deg) -->
-                                <!-- Q1: SNR (Top-Left, 182..268 deg) -->
+                                <circle id="pie-bg-track" cx="140" cy="90" r="56" stroke="currentColor" stroke-width="24" fill="none" class="text-[var(--border-alpha)] opacity-25 transition-opacity duration-200" />
+                                <!-- 4 Quadrant Slices (Dynamically computed polar arcs in JS) -->
                                 <path id="pie-slice-snr" data-quadrant="snr" class="pie-slice cursor-pointer opacity-90 hover:opacity-100" d="" fill="#64748B" />
-                                <!-- Q2: Latency (Top-Right, 272..358 deg) -->
                                 <path id="pie-slice-latency" data-quadrant="latency" class="pie-slice cursor-pointer opacity-90 hover:opacity-100" d="" fill="#475569" />
-                                <!-- Q3: Jitter (Bottom-Right, 2..88 deg) -->
                                 <path id="pie-slice-jitter" data-quadrant="jitter" class="pie-slice cursor-pointer opacity-90 hover:opacity-100" d="" fill="#94A3B8" />
-                                <!-- Q4: Loss (Bottom-Left, 92..178 deg) -->
                                 <path id="pie-slice-loss" data-quadrant="loss" class="pie-slice cursor-pointer opacity-90 hover:opacity-100" d="" fill="#334155" />
                             </svg>
 
-                            <!-- Donut Center Readout: State 1 (At Rest — ONLY Percentage Inside Ring!) -->
+                            <!-- Donut Center Readout: State 1 (At Rest — ONLY Percentage Inside Ring) -->
                             <div id="donut-center-rest" class="absolute inset-0 flex items-center justify-center pointer-events-none text-center select-none transition-opacity duration-150">
-                                <span id="donut-compliance-score" class="text-2xl font-bold font-mono tracking-tight text-[var(--text-primary)] leading-none">--%</span>
+                                <span id="donut-compliance-score" class="text-xl font-bold font-mono tracking-tight text-[var(--text-primary)] leading-none">--%</span>
                             </div>
 
-                            <!-- Donut Center Readout: State 2 (Active Quadrant Focus — Strictly Inside Open Cavity, No Collisions) -->
-                            <div id="donut-center-hover" class="hidden absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center select-none opacity-0 transition-opacity duration-150 px-6">
-                                <span id="quadrant-hover-title" class="text-xs font-bold text-[var(--text-primary)] uppercase tracking-tight truncate max-w-full">SNR Gate</span>
-                                <span id="quadrant-hover-val" class="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400 leading-tight my-0.5">--</span>
-                                <div class="flex items-center justify-center space-x-1.5">
-                                    <span id="quadrant-hover-target" class="text-xs font-mono text-[var(--text-secondary)]">&gt; 18 dB</span>
-                                    <span id="quadrant-hover-pill" class="text-xs font-mono font-bold px-1.5 py-0.2 rounded bg-slate-500/15 text-[var(--text-secondary)]">STANDBY</span>
-                                </div>
+                            <!-- Donut Center Readout: State 2 (Stacked Compact Readout — Guaranteed Clear of Opposing Arc) -->
+                            <div id="donut-center-hover" class="hidden absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center select-none opacity-0 transition-opacity duration-150">
+                                <span id="quadrant-hover-title" class="text-[10px] font-bold text-[var(--text-primary)] uppercase tracking-tight leading-tight max-w-[104px] truncate">SNR Gate</span>
+                                <span id="quadrant-hover-val" class="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 leading-tight">--</span>
+                                <span id="quadrant-hover-target" class="text-[10px] font-mono text-[var(--text-secondary)] leading-tight max-w-[100px] truncate">&gt; 18 dB</span>
+                                <span id="quadrant-hover-pill" class="mt-0.5 text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-slate-500/15 text-[var(--text-secondary)] leading-tight">STANDBY</span>
                             </div>
                         </div>
                     </div>
@@ -923,38 +963,38 @@
                 </div>
 
                 <!-- Tile 2: Living Spectral Equalizer (4 cols) -->
-                <div id="tile-spectral-visualizer" class="col-span-4 surface-sub p-2.5 rounded-md border border-[var(--border-alpha)] hover:border-emerald-500/40 flex flex-col justify-between relative group cursor-pointer transition-all" title="Click to toggle frequency inspection modes">
-                    <div class="flex items-center justify-between pb-1 border-b border-[var(--border-alpha)] flex-none">
-                        <span class="text-xs font-bold text-[var(--text-primary)] tracking-tight">Spectral Equalizer</span>
-                        <span id="spectral-mode-badge" class="text-xs text-[var(--text-secondary)] font-bold px-2 py-0.5 rounded bg-slate-500/10 border border-[var(--border-alpha)]">Standby</span>
+                <div id="tile-spectral-visualizer" class="col-span-4 surface-sub p-2 rounded-md border border-[var(--border-alpha)] hover:border-emerald-500/40 flex flex-col justify-between relative group cursor-pointer transition-all">
+                    <div class="flex items-center justify-between pb-1 border-b border-[var(--border-alpha)] flex-none gap-1" data-court-tooltip="Click tile to cycle acoustic filter view">
+                        <span class="text-xs font-bold text-[var(--text-primary)] tracking-tight whitespace-nowrap">Spectral Equalizer</span>
+                        <span id="spectral-mode-badge" class="text-[11px] text-[var(--text-secondary)] font-bold px-1.5 py-0.5 rounded bg-slate-500/10 border border-[var(--border-alpha)] whitespace-nowrap">Standby</span>
                     </div>
                     <!-- Full-Card Reactive Frequency Canvas -->
-                    <div class="relative w-full flex-1 my-1 rounded bg-[var(--bg-canvas)] overflow-hidden min-h-[100px] flex items-center justify-center">
-                        <canvas id="spectral-equalizer-canvas" width="300" height="100" class="w-full h-full block rounded"></canvas>
-                        <div id="spectral-hover-hud" class="hidden absolute top-2 right-2 px-2 py-0.5 rounded bg-[var(--bg-surface)] border border-emerald-500/30 text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 shadow pointer-events-none">-- dBFS</div>
+                    <div class="relative w-full flex-1 my-1 rounded bg-[var(--bg-canvas)] overflow-hidden min-h-[86px] flex items-center justify-center">
+                        <canvas id="spectral-equalizer-canvas" width="300" height="86" class="w-full h-full block rounded"></canvas>
+                        <div id="spectral-hover-hud" class="hidden absolute top-1.5 right-1.5 px-2 py-0.5 rounded court-themed-popover text-[11px] font-mono font-bold text-emerald-400 pointer-events-none">-- dBFS</div>
                     </div>
-                    <!-- Live Spectral Telemetry Footer (Zero Hardcoded Fake Bands) -->
-                    <div class="w-full flex items-center justify-between text-xs font-mono text-[var(--text-secondary)] px-1 pt-1 border-t border-[var(--border-alpha)]/40 flex-none select-none">
-                        <span id="spectral-floor-readout">Floor: -- dBFS</span>
-                        <span id="spectral-voice-status" class="font-semibold text-[var(--text-muted)]">Signal: Standby</span>
+                    <!-- Live Spectral Telemetry Footer (Zero Hardcoded Fake Bands, Single-Line Fit) -->
+                    <div class="w-full flex items-center justify-between gap-1 text-[11px] font-mono text-[var(--text-secondary)] px-0.5 pt-1 border-t border-[var(--border-alpha)]/40 flex-none select-none whitespace-nowrap overflow-hidden">
+                        <span id="spectral-floor-readout" class="truncate">Floor: -- dBFS</span>
+                        <span id="spectral-voice-status" class="font-semibold text-[var(--text-muted)] flex-none">Standby</span>
                     </div>
                 </div>
 
                 <!-- Tile 3: Living Dynamic Packet Flow Stream (4 cols) -->
-                <div id="tile-packet-stream" class="col-span-4 surface-sub p-2.5 rounded-md border border-[var(--border-alpha)] hover:border-emerald-500/40 flex flex-col justify-between relative group cursor-pointer transition-all" title="Click to inspect packet delivery buffer">
-                    <div class="flex items-center justify-between pb-1 border-b border-[var(--border-alpha)] flex-none">
-                        <span class="text-xs font-bold text-[var(--text-primary)] tracking-tight">Packet Stream</span>
-                        <span id="packet-stability-rating" class="text-xs text-[var(--text-secondary)] font-bold px-2 py-0.5 rounded bg-slate-500/10 border border-[var(--border-alpha)]">Standby &bull; --% Loss</span>
+                <div id="tile-packet-stream" class="col-span-4 surface-sub p-2 rounded-md border border-[var(--border-alpha)] hover:border-emerald-500/40 flex flex-col justify-between relative group cursor-pointer transition-all">
+                    <div class="flex items-center justify-between pb-1 border-b border-[var(--border-alpha)] flex-none gap-1" data-court-tooltip="Click tile to toggle packet jitter buffer view">
+                        <span class="text-xs font-bold text-[var(--text-primary)] tracking-tight whitespace-nowrap">Packet Stream</span>
+                        <span id="packet-stability-rating" class="text-[11px] text-[var(--text-secondary)] font-bold px-1.5 py-0.5 rounded bg-slate-500/10 border border-[var(--border-alpha)] whitespace-nowrap">Standby &bull; --%</span>
                     </div>
                     <!-- Full-Card Reactive Packet Flow Canvas -->
-                    <div class="relative w-full flex-1 my-1 rounded bg-[var(--bg-canvas)] overflow-hidden min-h-[100px] flex items-center justify-center">
-                        <canvas id="packet-stream-canvas" width="300" height="100" class="w-full h-full block rounded"></canvas>
+                    <div class="relative w-full flex-1 my-1 rounded bg-[var(--bg-canvas)] overflow-hidden min-h-[86px] flex items-center justify-center">
+                        <canvas id="packet-stream-canvas" width="300" height="86" class="w-full h-full block rounded"></canvas>
                     </div>
                     <!-- Real-Time Audio Buffer Gauge & Dynamic Loss Indicator -->
-                    <div class="w-full px-1 pt-1 border-t border-[var(--border-alpha)]/40 space-y-1 flex-none select-none">
-                        <div class="flex items-center justify-between text-xs font-mono">
-                            <span class="text-[var(--text-secondary)]">ASR Buffer:</span>
-                            <span id="packet-buffer-pct" class="font-bold text-[var(--text-muted)]">Standby (--)</span>
+                    <div class="w-full px-0.5 pt-1 border-t border-[var(--border-alpha)]/40 space-y-0.5 flex-none select-none">
+                        <div class="flex items-center justify-between gap-1 text-[11px] font-mono whitespace-nowrap overflow-hidden">
+                            <span class="text-[var(--text-secondary)] flex-none">Buffer:</span>
+                            <span id="packet-buffer-pct" class="font-bold text-[var(--text-muted)] truncate">Awaiting Probe</span>
                         </div>
                         <div class="w-full bg-[var(--bg-canvas)] h-1.5 rounded-full overflow-hidden border border-[var(--border-alpha)]">
                             <div id="packet-buffer-fill" class="h-full bg-slate-500/40 rounded-full transition-all duration-300" style="width: 0%;"></div>
@@ -965,7 +1005,7 @@
         </div>
 
         <!-- RIGHT WORKSTATION: Fleet Deployment & Incident Feed (5 cols) -->
-        <div class="lg:col-span-5 flex flex-col space-y-2.5 h-full overflow-hidden">
+        <div class="lg:col-span-5 flex flex-col space-y-2 h-full min-h-0 overflow-hidden">
 
             <!-- 1. Regional Fleet Deployment Matrix (11 States) -->
             <div class="surface-panel p-3 flex-[3_3_0%] flex flex-col min-h-0 overflow-hidden space-y-1.5">
@@ -1010,7 +1050,7 @@
             </div>
 
             <!-- 2. Incident Routing Feed -->
-            <div class="surface-panel p-3 flex-[2_2_0%] flex flex-col min-h-[160px] overflow-hidden space-y-1.5">
+            <div class="surface-panel p-2.5 flex-[2_2_0%] flex flex-col min-h-[124px] overflow-hidden space-y-1.5">
                 <div class="flex items-center justify-between flex-none pb-0.5">
                     <div class="flex items-center space-x-2">
                         <h3 class="text-xs font-semibold text-[var(--text-primary)] tracking-tight">Live Incident Feed</h3>
@@ -1075,7 +1115,12 @@
 
     </main>
 
-    <!-- FLOATING UNDO TOAST NOTIFICATION CONTAINER -->
+    <!-- FLOATING UNDO TOAST & THEMED POPOVERS -->
+    <div id="court-tooltip-popover" class="fixed z-[70] hidden pointer-events-none court-themed-popover rounded-md px-2.5 py-1.5 text-xs max-w-[340px] leading-snug"></div>
+    <div id="verdict-hover-popover" class="fixed z-[70] hidden pointer-events-none court-themed-popover rounded-lg px-3 py-2 text-xs max-w-[540px] leading-relaxed">
+        <div id="verdict-popover-title" class="font-bold text-[var(--text-primary)] mb-0.5"></div>
+        <div id="verdict-popover-body" class="text-[var(--text-secondary)]"></div>
+    </div>
     <div id="undo-toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col space-y-2 pointer-events-none"></div>
 
     <!-- COMMAND MENU MODAL (Cmd+K / Ctrl+K) -->
