@@ -8,6 +8,11 @@
 ---
 
 ## 1. What Is Done
+- **Video Recording Audit (`Screen Recording 2026-11-27 011721.mp4`), 1:1 Unique State Court Audio, Relative DSP Scoring & Hick's Law Simplification (ADR-040):**
+  - **103 / 103 1:1 Unique Per-Bench Audio Corpus:** Rebuilt [court_audio_manifest.json](file:///c:/Users/admin/Documents/Adalat/src/static/audio/court_audio_manifest.json) and `src/static/audio/sessions/` with **103 distinct, crisp public court `.mp3` recordings** (`0` shared files across benches or states, `0` cross-state reuse, `44` legacy `.mp3` files purged, minimum clarity `69.6%`, minimum measured SNR `21.2 dB`), paired with Whisper `small` word timestamps and YouTube `json3` native Indic timed captions across `AP, BR, DL, HR, KA, KL, MP, OD, PB, RJ, SK`.
+  - **DSP Clarity & Transparent Relative 4-Gate Scoring (`src/models.py`, `src/evaluator.py`):** Added `audio_clarity_pct` and `audio_source_id` to `HardwareMetrics` and `jitter_delta_ms` + `gate_scores` to `GoldenAlignmentScore`. Upgraded `calculate_golden_alignment()` for equal 4-gate relative scoring (`snr/clarity`, `latency`, `loss`, `jitter`) and added `LOW_SPEECH_CLARITY` (`< 65%`) degraded detection in `evaluate_telemetry()`. Upgraded client Web Audio `AnalyserNode` to `fftSize = 512` in [app.js](file:///c:/Users/admin/Documents/Adalat/src/static/app.js) so `< 140 Hz` rumble separates from `300–3400 Hz` speech fundamentals without false noise alarms.
+  - **Playback State, Single/Dual Teleprompter & Decluttered Cockpit (`src/static/index.html`, `src/static/app.js`):** Fixed `Pause Audio` / `Resume Audio` on `P2`/`P3` (`selectedAudioSample`, preserved frozen canvases on pause), collapsed duplicate English teleprompters to single pane (`#teleprompter-pane-english` hidden), cleaned `JURISDICTION_LANGUAGE_MODELS`, removed decorative pills and unearned green fills, synchronized Header `Open P0` with Live Incident Feed, fixed `#btn-run-diagnostic` rightward expansion (`0px` left-anchor shift) and `#btn-sync-airtable` in-place flip (`0px` width jump), stabilized flex canvas wrappers with `absolute inset-0`, and added middle-click (`button === 1`) donut slice lock with untruncated labels and `Escape` unlock.
+  - **Automated & Browser Verification:** `node -c src/static/app.js` passed (exit 0), `.\venv\Scripts\pytest -v tests/` passed all `32` tests (`10.85s`), `verify_manifest_103.py` passed all 103 uniqueness checks, and headless Edge CDP verification passed across Dark and Light modes at `1440x900` (`0` viewport overflow, `0` runtime errors).
 - **Video Recording Audit (`Screen Recording 2026-11-26 183033.mp4`), Genuine Human Court Audio, Server-Side Probe Faults & Viewport Fit (ADR-039):**
   - **Authentic Human Courtroom Audio Corpus (`44` Sessions, `103` Bench Entries):** Purged all synthetic TTS voices (`edge-tts` / `gTTS`) and built [court_audio_manifest.json](file:///c:/Users/admin/Documents/Adalat/src/static/audio/court_audio_manifest.json) referencing **44 real public courtroom MP3 recordings** under `src/static/audio/sessions/` across all 11 partner states (`AP, BR, DL, HR, KA, KL, MP, OD, PB, RJ, SK`), with state/tier-accurate languages (Telugu + English across all `AP` benches including `AP-HC-AMR01`; multi-language `P1/P2/P3` coverage across `HR`, `PB`, `SK`, `OD`) and synchronized Native Script + English transcripts. Added 90Hz ceiling-fan noise and packet dropouts on `RJ-DC-JPR02` (`rj_hi_trial.mp3`, `rj_en_hc.mp3`) plus `.word-drop` (`[DROP]`) rose strikethrough and `.word-noise` amber highlights inside `renderDualTeleprompterTrack()`.
   - **Server-Driven WebSocket Probe & True Sequencing Integrity:** Removed hardcoded client `isRajasthanP0`, `395.0 + Math.sin(...)`, and `"4.2"` loss overrides from `runRealWebSocketProbe()`. Upgraded `@app.websocket("/ws/probe")` in [src/main.py](file:///c:/Users/admin/Documents/Adalat/src/main.py) to read optional `courtroom_id` query params, inspect SQLite persistent fault profiles, inject concurrent async router echo delay (`asyncio.sleep`) and dropped frames (`seq` drop stride), and let the client measure real RTT, jitter, and ~4.0% packet loss after a 560ms settle window. Kept Metric Cards and Tile 1 in neutral `PROBING` state throughout the burst until `submitDiagnosticReport()` returns the authoritative backend verdict.
@@ -222,8 +227,8 @@
 ---
 
 ## 2. Working On Now
-- Completed all 18 ADR-039 changes from `Screen Recording 2026-11-26 183033.mp4` plus 6 follow-up visual polish fixes (spacious `280x180` Tile 1 geometry, crisp `syncCanvasDisplayResolution` scaling, untruncated verdict title, single-line footers, clean packet tooltip without card popover collision, and isolated bench SNR baseline).
-- Verified with `node -c src/static/app.js`, live E2E checks across Dark (`1872x890`) and Light (`1868x972`) themes (`0` console/page errors, `99.9% KL-HC-CRT01` OPTIMAL pass after `RJ-DC-JPR02` degraded audio playback), and full `pytest -v tests/`.
+- Completed all ADR-040 changes (`Screen Recording 2026-11-27 011721.mp4` audit): 103/103 unique per-bench court `.mp3` files (`0` duplicates), Whisper + `json3` alignments, DSP `fftSize=512` + relative 4-gate scoring, fixed `P2/P3` Pause/Resume, single/dual teleprompters, clean navbar (`Verify` rightward expansion + `Airtable` in-place flip), `absolute inset-0` canvas framing, and middle-click Tile 1 donut slice lock (`Esc` to unlock).
+- Verified after final edits: `node -c src/static/app.js` (exit 0), `.\venv\Scripts\pytest -v tests/` (`32 passed in 10.85s`), `verify_manifest_103.py` (`103` entries, `103` unique MP3s), and Edge CDP E2E across Dark and Light themes (`0` errors, `900px` exact viewport fit).
 - Background Uvicorn daemon remains active on port 8000 (`http://127.0.0.1:8000`).
 
 ---
@@ -236,7 +241,7 @@
 ---
 
 ## 4. What To Do Next
-1. Push committed ADR-039 changes on `main` to `https://github.com/AllenFletcherAI/adalat-pulse` when ready to publish remotely.
+1. Push committed ADR-040 changes on `main` to `https://github.com/AllenFletcherAI/adalat-pulse` when ready to publish remotely.
 2. Keep the background Uvicorn daemon running on port 8000 during interactive review.
 
 ---

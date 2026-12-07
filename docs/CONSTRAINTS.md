@@ -11,7 +11,7 @@
 3. **NEVER** store plain-text API keys or webhook secrets in public git commits. All secrets must reside in `.env`.
 4. **ALWAYS** enforce Write-Ahead Logging (`PRAGMA journal_mode=WAL;`) on SQLite connections to prevent lock contention.
 5. **ALWAYS** sanitize and uppercase courtroom identification codes (e.g. `DL-HC-CRT04`).
-6. **ONLY** accept state codes registered in the 11 partner state directory (`KL`, `KA`, `AP`, `MH`, `DL`, `TN`, `UP`, `WB`, `GJ`, `RJ`, `MP`).
+6. **ONLY** accept state codes registered in the 11 partner state directory (`AP`, `BR`, `DL`, `HR`, `KA`, `KL`, `MP`, `OD`, `PB`, `RJ`, `SK`).
 7. **ONLY** dispatch high-priority Slack and Linear incidents when a deterministic quality gate is breached.
 
 ---

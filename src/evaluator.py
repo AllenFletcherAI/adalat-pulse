@@ -25,45 +25,91 @@ def calculate_golden_alignment(
     report: TelemetryReportRequest,
     profile_id: Optional[str] = "GOLDEN-HC-FIBER"
 ) -> GoldenAlignmentScore:
-    """Computes alignment score (0-100%) and deltas against a certified Golden Standard profile."""
+    """Computes balanced 4-gate alignment score (0-100%) and deltas against a certified Golden Standard."""
     golden_data = get_golden_profile(profile_id or "GOLDEN-HC-FIBER")
     if not golden_data:
-        # Fallback to default high court baseline
         golden_data = {
             "profile_id": "GOLDEN-HC-FIBER",
             "title": "High Court Dedicated Leased Line Benchmark",
             "target_latency_ms": 35.0,
             "target_packet_loss_pct": 0.0,
+            "target_jitter_ms": 4.0,
             "target_snr_db": 28.0,
         }
 
     net = report.network
     hw = report.hardware
 
-    target_lat = golden_data["target_latency_ms"]
-    target_loss = golden_data["target_packet_loss_pct"]
-    target_snr = golden_data["target_snr_db"]
+    target_lat = float(golden_data["target_latency_ms"])
+    target_loss = float(golden_data["target_packet_loss_pct"])
+    target_jit = float(golden_data.get("target_jitter_ms") or 5.0)
+    target_snr = float(golden_data["target_snr_db"])
 
     latency_delta = round(net.latency_ms - target_lat, 1)
     loss_delta = round(net.packet_loss_pct - target_loss, 2)
+    jitter_delta = round(net.jitter_ms - target_jit, 1)
     snr_delta = round(hw.snr_db - target_snr, 1)
 
-    # Calculate alignment score
-    score = 100.0
+    # 1. Acoustic gate score (combines real SNR against target with spectral voice clarity when measured)
+    if snr_delta >= 0:
+        snr_score = 100.0
+    elif hw.snr_db >= settings.SNR_DEGRADED_DB:
+        snr_score = max(78.0, 100.0 - abs(snr_delta) * 2.0)
+    elif hw.snr_db >= settings.SNR_CRITICAL_DB:
+        snr_score = max(35.0, 78.0 - (settings.SNR_DEGRADED_DB - hw.snr_db) * 5.0)
+    else:
+        snr_score = max(0.0, 35.0 - (settings.SNR_CRITICAL_DB - hw.snr_db) * 5.0)
 
-    # Latency penalty: 1% per 10ms above target
-    if latency_delta > 0:
-        score -= min(30.0, (latency_delta / 10.0))
+    if hw.mic_sample_rate_hz < settings.MIN_MIC_SAMPLE_RATE_HZ:
+        snr_score = min(snr_score, 25.0)
 
-    # Packet loss penalty: 15% per 1.0% loss above target
-    if loss_delta > 0:
-        score -= min(40.0, (loss_delta * 15.0))
+    if hw.audio_clarity_pct is not None:
+        audio_gate_pct = round(max(0.0, min(100.0, 0.55 * snr_score + 0.45 * hw.audio_clarity_pct)), 1)
+    else:
+        audio_gate_pct = round(snr_score, 1)
 
-    # SNR penalty: 2% per 1 dB below target
-    if snr_delta < 0:
-        score -= min(30.0, (abs(snr_delta) * 2.0))
+    # 2. Latency gate score (scaled transparently against baseline target and 300ms ceiling)
+    if latency_delta <= 0:
+        latency_gate_pct = 100.0
+    elif net.latency_ms <= settings.LATENCY_DEGRADED_MS:
+        latency_gate_pct = max(80.0, 100.0 - (latency_delta * 0.22))
+    elif net.latency_ms <= settings.LATENCY_CRITICAL_MS:
+        latency_gate_pct = max(35.0, 80.0 - ((net.latency_ms - settings.LATENCY_DEGRADED_MS) * 0.25))
+    else:
+        latency_gate_pct = max(0.0, 35.0 - ((net.latency_ms - settings.LATENCY_CRITICAL_MS) * 0.15))
 
-    alignment_pct = max(0.0, min(100.0, round(score, 1)))
+    # 3. Packet loss gate score (2.0% is critical Koyal WebSocket frame-drop limit)
+    if loss_delta <= 0:
+        loss_gate_pct = 100.0
+    elif net.packet_loss_pct <= settings.PACKET_LOSS_DEGRADED_PCT:
+        loss_gate_pct = max(88.0, 100.0 - (loss_delta * 20.0))
+    elif net.packet_loss_pct <= settings.PACKET_LOSS_CRITICAL_PCT:
+        loss_gate_pct = max(35.0, 88.0 - ((net.packet_loss_pct - settings.PACKET_LOSS_DEGRADED_PCT) * 35.0))
+    else:
+        loss_gate_pct = max(0.0, 35.0 - ((net.packet_loss_pct - settings.PACKET_LOSS_CRITICAL_PCT) * 14.0))
+
+    # 4. Jitter gate score
+    if jitter_delta <= 0:
+        jitter_gate_pct = 100.0
+    elif net.jitter_ms <= settings.JITTER_DEGRADED_MS:
+        jitter_gate_pct = max(82.0, 100.0 - (jitter_delta * 1.5))
+    elif net.jitter_ms <= settings.JITTER_CRITICAL_MS:
+        jitter_gate_pct = max(35.0, 82.0 - ((net.jitter_ms - settings.JITTER_DEGRADED_MS) * 1.88))
+    else:
+        jitter_gate_pct = max(0.0, 35.0 - ((net.jitter_ms - settings.JITTER_CRITICAL_MS) * 1.2))
+
+    # Equal 4-gate weighting so every displayed quality gate affects the composite score transparently
+    alignment_pct = round(
+        max(0.0, min(100.0, (audio_gate_pct + latency_gate_pct + loss_gate_pct + jitter_gate_pct) / 4.0)),
+        1,
+    )
+
+    gate_scores = {
+        "snr": round(audio_gate_pct, 1),
+        "latency": round(latency_gate_pct, 1),
+        "loss": round(loss_gate_pct, 1),
+        "jitter": round(jitter_gate_pct, 1),
+    }
 
     if alignment_pct >= 90.0:
         summary = f"EXEMPLARY: {alignment_pct}% match to {golden_data['title']}."
@@ -79,6 +125,8 @@ def calculate_golden_alignment(
         latency_delta_ms=latency_delta,
         packet_loss_delta_pct=loss_delta,
         snr_delta_db=snr_delta,
+        jitter_delta_ms=jitter_delta,
+        gate_scores=gate_scores,
         summary=summary,
     )
 
@@ -228,7 +276,7 @@ def evaluate_telemetry(report: TelemetryReportRequest) -> EvaluationResult:
             f"NON_STANDARD_SAMPLE_RATE: Microphone sample rate of {hw.mic_sample_rate_hz} Hz requires client CPU resampling."
         )
 
-    # 6. Audio Signal-to-Noise Ratio (Rural courtroom background noise floor)
+    # 6. Audio Signal-to-Noise Ratio & Spectral Speech Clarity
     if effective_snr < settings.SNR_CRITICAL_DB:
         critical_reasons.append(
             f"EXCESSIVE_AMBIENT_NOISE: Audio SNR of {effective_snr:.1f} dB is below critical floor of "
@@ -238,6 +286,10 @@ def evaluate_telemetry(report: TelemetryReportRequest) -> EvaluationResult:
         degraded_reasons.append(
             f"ELEVATED_AMBIENT_NOISE: Audio SNR of {effective_snr:.1f} dB is below optimal floor of "
             f"{settings.SNR_DEGRADED_DB:.1f} dB. Acoustic gain boost recommended."
+        )
+    elif hw.audio_clarity_pct is not None and hw.audio_clarity_pct < 65.0:
+        degraded_reasons.append(
+            f"LOW_SPEECH_CLARITY: Measured vocal clarity of {hw.audio_clarity_pct:.0f}% indicates muffled or hollow speech."
         )
 
     # Level 4: Calculate Golden Standard Alignment
@@ -253,8 +305,11 @@ def evaluate_telemetry(report: TelemetryReportRequest) -> EvaluationResult:
         "ws_rtt_ms": net.ws_rtt_ms,
         "mic_sample_rate_hz": hw.mic_sample_rate_hz,
         "snr_db": effective_snr,
+        "audio_clarity_pct": hw.audio_clarity_pct,
+        "audio_source_id": hw.audio_source_id,
         "mic_device_name": hw.mic_device_name,
         "golden_alignment_pct": golden_score.alignment_pct,
+        "gate_scores": golden_score.gate_scores,
     }
 
     if critical_reasons:

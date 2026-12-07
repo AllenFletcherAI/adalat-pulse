@@ -93,3 +93,25 @@ tests/test_models.py::test_blank_mic_device_name_fallback PASSED         [100%]
 - **Account:** Allen Fletcher (`allensimeonfletcher@gmail.com`)
 - **Team:** `Allen Simeon Fletcher` (Key: `ALL`, Team ID: `3ca0f0c3-4c83-4471-8be5-36dc2c0f71ca`)
 - **Response:** `HTTP 200 OK` (Viewer & Team verified).
+
+---
+
+### 7. ADR-040 Verification Receipts (`2026-11-27`)
+
+- **Frontend Syntax Check:**
+  - Command: `node -c src/static/app.js`
+  - Result: Exit code `0` (clean syntax).
+- **Automated Test Suite (`pytest`):**
+  - Command: `.\venv\Scripts\pytest -v tests/`
+  - Output: `32 passed in 10.85s` (`test_api.py`, `test_evaluator.py`, `test_golden_profiles.py`, `test_interviews.py`, `test_models.py`), including `test_evaluator_low_speech_clarity_triggers_degraded` and `test_evaluator_relative_gate_scores_isolate_wan_vs_clear_audio`.
+- **103-Clip Unique Audio & Manifest Assertions (`verify_manifest_103.py`):**
+  - Entries: `103`, Unique `audio_file`: `103` (`Duplicates: 0`), `MP3 files in sessions/`: `103` (`Min bytes: 128685`), `Cross-state source_video reuse: 0`, `Min clarity_pct: 69.6`, `Min measured_snr_db: 21.2`, `Empty english_text: []`, `Low words (<6): []`, `ALL MANIFEST ASSERTIONS PASSED!`.
+- **Headless Edge CDP E2E & Visual Audit (`verify_adr040_e2e.js`):**
+  - Dark & Light mode `scrollHeight === innerHeight === 900px`, `0` uncaught runtime errors (`runtimeErrors: []`).
+  - Header chips borderless transparent (`border: 0px`, `24 Open P0` synced with `24 Open P0 / 26 Logged`).
+  - `Verify` rightward hover stretch: `leftDelta: 0`, `rightDelta: 184`.
+  - `Airtable` in-place flip: `beforeW: 92`, `midW: 92`, `diffW: 0`, `hasFlip: true`.
+  - `AP-HC-AMR01_P1` single-pane English teleprompter (`enHidden: true`, `voiceStatus: "Voice Clear"`).
+  - `AP-HC-AMR01_P2` Telugu dual-pane pause/resume: preserves `AP-HC-AMR01_P2`, frozen FFT/oscilloscope/equalizer retained (`isPausedSnap: true`).
+  - `RJ-DC-JPR02` probe verdict: `NO-GO`, relative score `53.3%`, `2/4 Gates Clear`.
+  - Tile 1 middle-click slice lock (`Jitter Buffer`, `Target < 15 ms`, `Locked (Esc)`) persists on `mouseleave` and unlocks cleanly via `Escape`.

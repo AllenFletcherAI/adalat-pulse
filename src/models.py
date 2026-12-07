@@ -66,6 +66,8 @@ class HardwareMetrics(BaseModel):
     mic_sample_rate_hz: int = Field(..., gt=0, description="Audio input hardware sample rate in Hz (e.g. 16000 or 48000)")
     snr_db: float = Field(..., description="Audio Signal-to-Noise Ratio in decibels (ambient noise floor)")
     mic_device_name: str = Field(default="Default Audio Capture Device", min_length=1, description="Audio device name")
+    audio_clarity_pct: Optional[float] = Field(default=None, ge=0.0, le=100.0, description="Measured spectral voice clarity percentage (0-100)")
+    audio_source_id: Optional[str] = Field(default=None, max_length=64, description="Active audio stream or mic source identifier")
 
     @field_validator("mic_device_name")
     @classmethod
@@ -99,6 +101,8 @@ class GoldenAlignmentScore(BaseModel):
     latency_delta_ms: float
     packet_loss_delta_pct: float
     snr_delta_db: float
+    jitter_delta_ms: float = 0.0
+    gate_scores: Dict[str, float] = Field(default_factory=dict)
     summary: str
 
 

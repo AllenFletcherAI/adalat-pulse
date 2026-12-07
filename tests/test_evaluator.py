@@ -91,3 +91,52 @@ def test_database_persistence_and_retrieval(optimal_report: TelemetryReportReque
     history = get_courtroom_history("KL-HC-CRT01")
     assert len(history) >= 1
     assert history[0]["courtroom_id"] == "KL-HC-CRT01"
+
+
+def test_evaluator_low_speech_clarity_triggers_degraded(optimal_report: TelemetryReportRequest):
+    """Verifies audio clarity below 65% flags LOW_SPEECH_CLARITY and drops alignment below 100%."""
+    low_clarity_report = optimal_report.model_copy(deep=True)
+    low_clarity_report.hardware.audio_clarity_pct = 58.0
+    low_clarity_report.hardware.audio_source_id = "kl_hc_crt01_p1"
+
+    result = evaluate_telemetry(low_clarity_report)
+    assert result.verdict == Verdict.DEGRADED
+    assert result.can_start_session is True
+    assert any("LOW_SPEECH_CLARITY" in code for code in result.reason_codes)
+    assert result.golden_alignment is not None
+    assert result.golden_alignment.alignment_pct < 100.0
+    assert result.golden_alignment.gate_scores["snr"] < 100.0
+    assert result.golden_alignment.summary.startswith("EXEMPLARY:") or "match" in result.golden_alignment.summary
+
+
+def test_evaluator_relative_gate_scores_isolate_wan_vs_clear_audio():
+    """Verifies clean audio passes its gate independently even when WAN packet loss/latency is critical."""
+    report = TelemetryReportRequest(
+        courtroom_id="RJ-DC-JPR02",
+        state=StateCode.RJ,
+        bench_name="Jaipur District Court Room 02",
+        network=NetworkMetrics(
+            latency_ms=340.0,      # CRITICAL (> 300 ms)
+            jitter_ms=48.0,        # CRITICAL (> 40 ms)
+            packet_loss_pct=3.2,   # CRITICAL (> 2.0%)
+            ws_rtt_ms=380.0,
+        ),
+        hardware=HardwareMetrics(
+            mic_sample_rate_hz=48000,
+            snr_db=28.5,
+            audio_clarity_pct=91.0,
+            audio_source_id="rj_dc_jpr02_p1",
+            mic_device_name="Courtroom Array Mic",
+        ),
+    )
+
+    result = evaluate_telemetry(report)
+    assert result.verdict == Verdict.CRITICAL
+    assert result.can_start_session is False
+    assert result.golden_alignment is not None
+    gates = result.golden_alignment.gate_scores
+    assert gates["snr"] >= 90.0
+    assert gates["latency"] < 40.0
+    assert gates["loss"] < 40.0
+    assert gates["jitter"] < 40.0
+    assert 0.0 < result.golden_alignment.alignment_pct < 55.0

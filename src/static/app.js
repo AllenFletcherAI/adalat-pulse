@@ -6,69 +6,77 @@ const ALL_PARTNER_STATES = ['AP', 'BR', 'DL', 'HR', 'KA', 'KL', 'MP', 'OD', 'PB'
 
 const JURISDICTION_LANGUAGE_MODELS = {
     'AP': [
-        { id: 'te-en-hybrid', name: 'Telugu-English (District)', badge: 'Koyal Indic 600M' },
-        { id: 'te-judicial', name: 'Telugu Judicial (120M RO)', badge: 'District & Taluka' },
-        { id: 'en-highcourt', name: 'English HC (Amaravati)', badge: 'Document Ready' }
+        { id: 'te-en-hybrid', name: 'Telugu + English' },
+        { id: 'te-judicial', name: 'Telugu' },
+        { id: 'en-highcourt', name: 'English' }
     ],
     'BR': [
-        { id: 'hi-en-hybrid', name: 'Hindi-English (Patna HC)', badge: 'Koyal Indic 600M' },
-        { id: 'hi-judicial', name: 'Hindi Judicial (120M RO)', badge: 'Devanagari RO' },
-        { id: 'en-highcourt', name: 'English HC (Koyal-en)', badge: 'Document Ready' }
+        { id: 'hi-en-hybrid', name: 'Hindi + English' },
+        { id: 'hi-judicial', name: 'Hindi' },
+        { id: 'en-highcourt', name: 'English' }
     ],
     'DL': [
-        { id: 'en-highcourt', name: 'English HC (New Delhi)', badge: 'Document Ready' },
-        { id: 'hi-en-hybrid', name: 'Hindi-English (District)', badge: 'Koyal Indic 600M' },
-        { id: 'hi-judicial', name: 'Hindi Judicial (120M RO)', badge: 'Devanagari RO' }
+        { id: 'en-highcourt', name: 'English' },
+        { id: 'hi-en-hybrid', name: 'Hindi + English' },
+        { id: 'hi-judicial', name: 'Hindi' }
     ],
     'HR': [
-        { id: 'hi-en-hybrid', name: 'Hindi-English (Haryana)', badge: 'Koyal Indic 600M' },
-        { id: 'hi-judicial', name: 'Hindi Judicial (120M RO)', badge: 'Devanagari RO' },
-        { id: 'en-highcourt', name: 'English HC (Chandigarh)', badge: 'Document Ready' }
+        { id: 'hi-en-hybrid', name: 'Hindi + English' },
+        { id: 'hi-judicial', name: 'Hindi' },
+        { id: 'en-highcourt', name: 'English' }
     ],
     'KA': [
-        { id: 'kn-en-hybrid', name: 'Kannada-English (District)', badge: 'Koyal Indic 600M' },
-        { id: 'kn-judicial', name: 'Kannada Judicial (120M)', badge: 'District & Taluka' },
-        { id: 'en-highcourt', name: 'English HC (Bengaluru)', badge: 'Document Ready' }
+        { id: 'kn-en-hybrid', name: 'Kannada + English' },
+        { id: 'kn-judicial', name: 'Kannada' },
+        { id: 'en-highcourt', name: 'English' }
     ],
     'KL': [
-        { id: 'ml-en-hybrid', name: 'Malayalam-EN (District)', badge: 'Koyal Indic 600M' },
-        { id: 'ml-judicial', name: 'Malayalam Judicial (120M)', badge: 'State Mandate' },
-        { id: 'en-highcourt', name: 'English HC (Ernakulam)', badge: 'Document Ready' }
+        { id: 'ml-judicial', name: 'Malayalam' },
+        { id: 'ml-en-hybrid', name: 'Malayalam + English' },
+        { id: 'en-highcourt', name: 'English' }
     ],
     'MP': [
-        { id: 'hi-judicial', name: 'Hindi Judicial (Jabalpur)', badge: 'Devanagari RO' },
-        { id: 'hi-en-hybrid', name: 'Hindi-English (Indore/BPL)', badge: 'Koyal Indic 600M' },
-        { id: 'en-highcourt', name: 'English HC (Koyal-en)', badge: 'Document Ready' }
+        { id: 'hi-en-hybrid', name: 'Hindi + English' },
+        { id: 'hi-judicial', name: 'Hindi' },
+        { id: 'en-highcourt', name: 'English' }
     ],
     'OD': [
-        { id: 'en-highcourt', name: 'English HC (Cuttack)', badge: 'Document Ready' },
-        { id: 'od-en-hybrid', name: 'Odia-English (District)', badge: 'Koyal Indic 600M' },
-        { id: 'en-district-od', name: 'English District (Odisha)', badge: 'Koyal-en RO' }
+        { id: 'od-en-hybrid', name: 'Odia + English' },
+        { id: 'od-judicial', name: 'Odia' },
+        { id: 'en-highcourt', name: 'English' }
     ],
     'PB': [
-        { id: 'pa-en-hybrid', name: 'Punjabi-English (Hybrid)', badge: 'Koyal Indic 600M' },
-        { id: 'pa-judicial', name: 'Punjabi Judicial (120M)', badge: 'District & Taluka' },
-        { id: 'en-highcourt', name: 'English HC (Chandigarh)', badge: 'Document Ready' }
+        { id: 'pa-en-hybrid', name: 'Punjabi + English' },
+        { id: 'pa-judicial', name: 'Punjabi' },
+        { id: 'hi-judicial', name: 'Hindi' },
+        { id: 'en-highcourt', name: 'English' }
     ],
     'RJ': [
-        { id: 'hi-judicial', name: 'Hindi Judicial (120M RO)', badge: 'Devanagari RO' },
-        { id: 'hi-en-hybrid', name: 'Hindi-English (Raj HC)', badge: 'Koyal Indic 600M' },
-        { id: 'en-highcourt', name: 'English HC (Jodhpur)', badge: 'Document Ready' }
+        { id: 'hi-en-hybrid', name: 'Hindi + English' },
+        { id: 'hi-judicial', name: 'Hindi' },
+        { id: 'en-highcourt', name: 'English' }
     ],
     'SK': [
-        { id: 'ne-en-hybrid', name: 'Nepali-English (Gangtok)', badge: 'Koyal Indic 600M' },
-        { id: 'en-judicial', name: 'English-Lepcha (District)', badge: 'District & Taluka' },
-        { id: 'en-highcourt', name: 'English HC (Gangtok)', badge: 'Document Ready' }
+        { id: 'ne-en-hybrid', name: 'Nepali + English' },
+        { id: 'ne-judicial', name: 'Nepali' },
+        { id: 'hi-judicial', name: 'Hindi' },
+        { id: 'en-highcourt', name: 'English' }
     ]
 };
 
 let currentPlayingBench = null;
 let currentPlayingState = null;
 let currentPlayingSample = null;
+let selectedAudioSample = null;
 let activeAudioMeta = null;
 let courtAudioManifest = {};
 let teleprompterAnimFrame = null;
 let audioMediaElementSource = null;
+let isAudioTransitioning = false;
+let currentAudioClarityPct = null;
+let frozenFreqData = null;
+let frozenTimeData = null;
+let isPausedSnapshot = false;
 let isDiagnosticProbing = false;
 let isProbeSnapshotActive = false;
 let testedProbeHistory = [];
@@ -85,23 +93,19 @@ function updateLanguageModelsForState(stateCode, benchId = '') {
     if (!select) return;
     const models = stateCode ? JURISDICTION_LANGUAGE_MODELS[stateCode] : null;
     if (!models || models.length === 0) {
-        select.innerHTML = '<option value="" disabled selected>Select Language Model...</option>';
+        select.innerHTML = '<option value="" disabled selected>Select Language...</option>';
         select.value = '';
         return;
     }
 
-    const art348EnglishHcStates = new Set(['AP', 'DL', 'HR', 'KA', 'KL', 'OD', 'PB', 'SK']);
     let preferredId = models[0].id;
-    if (benchId && benchId.includes('-HC-') && art348EnglishHcStates.has(stateCode)) {
-        const hcModel = models.find(m => m.id === 'en-highcourt');
-        if (hcModel) preferredId = hcModel.id;
-    } else if (benchId && !benchId.includes('-HC-') && stateCode === 'DL') {
-        const dcModel = models.find(m => m.id === 'hi-en-hybrid');
-        if (dcModel) preferredId = dcModel.id;
+    if (benchId && benchId.includes('-HC-')) {
+        const engOpt = models.find(m => m.id === 'en-highcourt');
+        if (engOpt) preferredId = engOpt.id;
     }
 
     select.innerHTML =
-        '<option value="" disabled>Select Language Model...</option>' +
+        '<option value="" disabled>Select Language...</option>' +
         models.map(m => `<option value="${m.id}" ${m.id === preferredId ? 'selected' : ''}>${m.name}</option>`).join('');
     select.value = preferredId;
 }
@@ -194,11 +198,29 @@ function renderDualTeleprompterTrack(trackEl, wordList, curTime) {
     trackEl.innerHTML = html;
 }
 
+function isEntryEnglishOnly(entry) {
+    if (!entry) return false;
+    if (entry.is_english_only === true) return true;
+    const lang = (entry.language || '').trim().toLowerCase();
+    if (lang.startsWith('english') || lang.startsWith('indian english')) return true;
+    const nw = (entry.words || []).map(w => (w.word || '').trim().toLowerCase()).join(' ');
+    const ew = (entry.english_words || []).map(w => (w.word || '').trim().toLowerCase()).join(' ');
+    return !!(nw && ew && nw === ew);
+}
+
+function getShortLangName(entry) {
+    const raw = (entry && entry.language) ? entry.language : 'Court Speech';
+    return raw.split('(')[0].replace('Judicial', '').replace('Indian ', '').trim() || 'Original';
+}
+
 function startSynchronizedTeleprompter(entry, benchId) {
     const standbyBar = document.getElementById('courtroom-live-transcript-standby');
     const transcriptBar = document.getElementById('courtroom-live-transcript-bar');
     const speakerEl = document.getElementById('transcript-speaker');
     const pulseDot = document.getElementById('transcript-pulse-dot');
+    const colsEl = document.getElementById('teleprompter-columns');
+    const nativePane = document.getElementById('teleprompter-pane-native');
+    const englishPane = document.getElementById('teleprompter-pane-english');
     const nativeLabel = document.getElementById('transcript-native-label');
     const englishLabel = document.getElementById('transcript-english-label');
     const trackNative = document.getElementById('teleprompter-track');
@@ -214,22 +236,35 @@ function startSynchronizedTeleprompter(entry, benchId) {
     if (standbyBar) standbyBar.classList.add('hidden');
     transcriptBar.classList.remove('hidden');
 
+    const englishOnly = isEntryEnglishOnly(entry);
+    if (colsEl && nativePane && englishPane) {
+        if (englishOnly) {
+            colsEl.className = 'grid grid-cols-1 gap-2 flex-1 min-w-0 h-full';
+            nativePane.className = 'flex flex-col justify-center min-w-0 overflow-hidden';
+            englishPane.classList.add('hidden');
+        } else {
+            colsEl.className = 'grid grid-cols-2 gap-2 flex-1 min-w-0 h-full';
+            nativePane.className = 'flex flex-col justify-center min-w-0 border-r border-[var(--border-alpha)]/60 pr-2 overflow-hidden';
+            englishPane.classList.remove('hidden');
+        }
+    }
+
+    const sampleTag = (entry && entry.sample) ? entry.sample : 'P1';
     const isDegraded = !!(entry && entry.is_degraded);
     if (speakerEl) {
-        speakerEl.textContent = isDegraded ? `${entry.sample || 'P1'} NOISE/DROP` : `${entry.sample || 'P1'} ACTIVE`;
+        speakerEl.textContent = sampleTag;
         speakerEl.className = isDegraded
-            ? 'font-bold text-xs uppercase text-rose-600 dark:text-rose-400 px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 flex-none'
-            : 'font-bold text-xs uppercase text-emerald-600 dark:text-emerald-400 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 flex-none';
+            ? 'font-mono font-semibold text-xs text-amber-500 flex-none'
+            : 'font-mono font-semibold text-xs text-emerald-500 flex-none';
     }
     if (pulseDot) {
         pulseDot.className = isDegraded
-            ? 'inline-block w-2 h-2 rounded-full bg-rose-500 animate-ping flex-none'
+            ? 'inline-block w-2 h-2 rounded-full bg-amber-500 animate-ping flex-none'
             : 'inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping flex-none';
     }
 
-    const langName = (entry && entry.language) ? entry.language : 'Courtroom Speech';
-    if (nativeLabel) nativeLabel.textContent = `${benchId} • ${langName}`;
-    if (englishLabel) englishLabel.textContent = 'English Record (Synchronized)';
+    if (nativeLabel) nativeLabel.textContent = englishOnly ? 'English' : getShortLangName(entry);
+    if (englishLabel) englishLabel.textContent = 'English';
 
     const nativeWords = (entry && entry.words && entry.words.length > 0)
         ? entry.words
@@ -241,8 +276,10 @@ function startSynchronizedTeleprompter(entry, benchId) {
     function tickTeleprompter() {
         if (!player || player.ended) return;
         const curTime = player.currentTime || 0;
-        renderDualTeleprompterTrack(trackNative, nativeWords, curTime);
-        renderDualTeleprompterTrack(trackEnglish, englishWords, curTime);
+        renderDualTeleprompterTrack(trackNative, englishOnly ? englishWords : nativeWords, curTime);
+        if (!englishOnly) {
+            renderDualTeleprompterTrack(trackEnglish, englishWords, curTime);
+        }
         if (!player.paused) {
             teleprompterAnimFrame = requestAnimationFrame(tickTeleprompter);
         }
@@ -256,6 +293,7 @@ function pauseCourtroomAudio() {
     if (!player || player.paused || !currentPlayingBench) return;
 
     player.pause();
+    isPausedSnapshot = true;
     if (teleprompterAnimFrame) {
         cancelAnimationFrame(teleprompterAnimFrame);
         teleprompterAnimFrame = null;
@@ -263,21 +301,25 @@ function pauseCourtroomAudio() {
 
     if (activeAudioMeta) {
         const t = player.currentTime || 0;
-        renderDualTeleprompterTrack(document.getElementById('teleprompter-track'), activeAudioMeta.words || [], t);
-        renderDualTeleprompterTrack(document.getElementById('teleprompter-track-en'), activeAudioMeta.english_words || [], t);
+        const engOnly = isEntryEnglishOnly(activeAudioMeta);
+        const wordsPrimary = engOnly ? (activeAudioMeta.english_words || activeAudioMeta.words || []) : (activeAudioMeta.words || []);
+        renderDualTeleprompterTrack(document.getElementById('teleprompter-track'), wordsPrimary, t);
+        if (!engOnly) {
+            renderDualTeleprompterTrack(document.getElementById('teleprompter-track-en'), activeAudioMeta.english_words || [], t);
+        }
     }
 
     const speakerEl = document.getElementById('transcript-speaker');
     const pulseDot = document.getElementById('transcript-pulse-dot');
     if (speakerEl) {
-        speakerEl.textContent = `PAUSED ${(player.currentTime || 0).toFixed(1)}s`;
-        speakerEl.className = 'font-bold text-xs uppercase text-sky-600 dark:text-sky-400 px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 flex-none';
+        speakerEl.textContent = `Paused ${(player.currentTime || 0).toFixed(1)}s`;
+        speakerEl.className = 'font-mono font-semibold text-xs text-[var(--text-secondary)] flex-none';
     }
-    if (pulseDot) pulseDot.className = 'inline-block w-2 h-2 rounded-full bg-sky-500 flex-none';
+    if (pulseDot) pulseDot.className = 'inline-block w-2 h-2 rounded-full bg-slate-500 flex-none';
 
     updateMainAudioButtonUI('paused');
     if (!isMicActive) {
-        drawStandbyAudioVisualizers(`Paused (${(player.currentTime || 0).toFixed(1)}s)`);
+        drawPausedAudioVisualizers(`Paused (${(player.currentTime || 0).toFixed(1)}s)`);
     }
 }
 
@@ -301,6 +343,9 @@ function stopCourtroomAudio() {
     currentPlayingState = null;
     currentPlayingSample = null;
     activeAudioMeta = null;
+    frozenFreqData = null;
+    frozenTimeData = null;
+    isPausedSnapshot = false;
 
     updateMainAudioButtonUI('stopped');
 
@@ -316,9 +361,9 @@ function stopCourtroomAudio() {
 
 async function playCourtroomAudio(stateCode, benchId, benchName, sampleKey = null) {
     const player = document.getElementById('courtroom-audio-player');
-    if (!player) return;
+    if (!player || isAudioTransitioning) return;
 
-    const requestedSample = sampleKey || `${benchId}_P1`;
+    const requestedSample = sampleKey || currentPlayingSample || selectedAudioSample || `${benchId}_P1`;
 
     // Clicking active control for same bench/sample toggles Pause <-> Resume without losing timestamp
     if (currentPlayingBench === benchId && currentPlayingSample === requestedSample && !player.ended && player.src) {
@@ -326,84 +371,111 @@ async function playCourtroomAudio(stateCode, benchId, benchName, sampleKey = nul
             pauseCourtroomAudio();
             return;
         }
-        if (audioContext && audioContext.state === 'suspended') {
-            try { await audioContext.resume(); } catch (e) {}
+        isAudioTransitioning = true;
+        isPausedSnapshot = false;
+        try {
+            if (audioContext && audioContext.state === 'suspended') {
+                await audioContext.resume();
+            }
+            await player.play();
+            updateMainAudioButtonUI('playing');
+            if (activeAudioMeta) startSynchronizedTeleprompter(activeAudioMeta, benchId);
+            drawRealTimeAudioVisualizers();
+        } catch (e) {
+            console.warn("Audio resume notice:", e);
+        } finally {
+            isAudioTransitioning = false;
         }
-        try { await player.play(); } catch (e) {}
-        updateMainAudioButtonUI('playing');
-        if (activeAudioMeta) startSynchronizedTeleprompter(activeAudioMeta, benchId);
-        drawRealTimeAudioVisualizers();
         return;
     }
 
-    stopCourtroomAudio();
-
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!audioContext) {
-        audioContext = new AudioCtx();
-    }
-    if (audioContext.state === 'suspended') {
-        try { await audioContext.resume(); } catch (e) {}
-    }
-    if (!analyser) {
-        analyser = audioContext.createAnalyser();
-        analyser.fftSize = 64;
-    }
-    if (!audioMediaElementSource) {
-        try {
-            audioMediaElementSource = audioContext.createMediaElementSource(player);
-            audioMediaElementSource.connect(analyser);
-            analyser.connect(audioContext.destination);
-        } catch (e) {
-            console.warn("Audio media element source wiring info:", e);
-        }
-    }
-
-    let targetEntry = courtAudioManifest[requestedSample];
-    if (!targetEntry) {
-        const perBench = getCourtAudioSamplesForBench(benchId, stateCode);
-        targetEntry = perBench[0] || {
-            id: requestedSample,
-            bench_id: benchId,
-            state: stateCode,
-            sample: 'P1',
-            language: 'Judicial Audio',
-            court: benchName || benchId,
-            audio_file: `/static/audio/${benchId.toLowerCase()}_p1.mp3`,
-            words: [],
-            english_words: []
-        };
-    }
-
-    currentPlayingBench = benchId;
-    currentPlayingState = stateCode;
-    currentPlayingSample = targetEntry.id || requestedSample;
-    activeAudioMeta = targetEntry;
-
-    player.src = targetEntry.audio_file;
+    isAudioTransitioning = true;
     try {
-        const p = player.play();
-        if (p && typeof p.catch === 'function') {
-            p.catch(err => console.warn("Audio play gesture notice:", err));
-        }
-    } catch (err) {
-        console.warn("Audio play catch:", err);
-    }
-
-    updateMainAudioButtonUI('playing');
-
-    const activeBubble = document.querySelector(`.btn-sample-bubble[data-bench="${benchId}"][data-sample-id="${currentPlayingSample}"]`);
-    if (activeBubble) {
-        activeBubble.classList.remove('bg-slate-800');
-        activeBubble.classList.add('is-playing', 'bg-emerald-600', 'text-white', 'border-emerald-400');
-    }
-
-    startSynchronizedTeleprompter(targetEntry, benchId);
-    drawRealTimeAudioVisualizers();
-
-    player.onended = () => {
         stopCourtroomAudio();
-    };
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!audioContext) {
+            audioContext = new AudioCtx();
+        }
+        if (audioContext.state === 'suspended') {
+            try { await audioContext.resume(); } catch (e) {}
+        }
+        if (!analyser) {
+            analyser = audioContext.createAnalyser();
+        }
+        analyser.fftSize = 512;
+        if (!audioMediaElementSource) {
+            try {
+                audioMediaElementSource = audioContext.createMediaElementSource(player);
+                audioMediaElementSource.connect(analyser);
+                analyser.connect(audioContext.destination);
+            } catch (e) {
+                console.warn("Audio media element source wiring info:", e);
+            }
+        }
+
+        let targetEntry = courtAudioManifest[requestedSample];
+        if (!targetEntry) {
+            const perBench = getCourtAudioSamplesForBench(benchId, stateCode);
+            targetEntry = perBench[0] || {
+                id: requestedSample,
+                bench_id: benchId,
+                state: stateCode,
+                sample: 'P1',
+                language: 'Court Speech',
+                court: benchName || benchId,
+                audio_file: `/static/audio/${benchId.toLowerCase()}_p1.mp3`,
+                words: [],
+                english_words: []
+            };
+        }
+
+        currentPlayingBench = benchId;
+        currentPlayingState = stateCode;
+        currentPlayingSample = targetEntry.id || requestedSample;
+        selectedAudioSample = currentPlayingSample;
+        activeAudioMeta = targetEntry;
+        isPausedSnapshot = false;
+
+        if (typeof targetEntry.measured_snr_db === 'number') {
+            currentSnrDb = targetEntry.measured_snr_db;
+            const snrEl = document.getElementById('live-snr-db');
+            if (snrEl) snrEl.textContent = `${currentSnrDb.toFixed(1)} dB`;
+        }
+        if (typeof targetEntry.clarity_pct === 'number') {
+            currentAudioClarityPct = targetEntry.clarity_pct;
+        }
+
+        const specRateEl = document.getElementById('spectrum-rate-label');
+        const scopeRateEl = document.getElementById('scope-rate-label');
+        const rateKhz = Math.round((audioContext.sampleRate || 48000) / 1000);
+        if (specRateEl) specRateEl.textContent = `${rateKhz} kHz FFT`;
+        if (scopeRateEl) scopeRateEl.textContent = `${rateKhz} kHz PCM`;
+
+        player.src = targetEntry.audio_file;
+        try {
+            await player.play();
+        } catch (err) {
+            console.warn("Audio play gesture notice:", err);
+        }
+
+        updateMainAudioButtonUI('playing');
+
+        const activeBubble = document.querySelector(`.btn-sample-bubble[data-bench="${benchId}"][data-sample-id="${currentPlayingSample}"]`);
+        if (activeBubble) {
+            activeBubble.classList.remove('bg-slate-800');
+            activeBubble.classList.add('is-playing', 'bg-emerald-600', 'text-white', 'border-emerald-400');
+        }
+
+        startSynchronizedTeleprompter(targetEntry, benchId);
+        drawRealTimeAudioVisualizers();
+
+        player.onended = () => {
+            stopCourtroomAudio();
+        };
+    } finally {
+        isAudioTransitioning = false;
+    }
 }
 
 function describeDonutArcPath(cx, cy, rOuter, rInner, startDeg, endDeg) {
@@ -427,6 +499,7 @@ function describeDonutArcPath(cx, cy, rOuter, rInner, startDeg, endDeg) {
 }
 
 function initTile1QuadrantMorphing() {
+    const tileContainer = document.getElementById('tile-compliance-donut');
     const stage = document.getElementById('donut-stage');
     const centerRest = document.getElementById('donut-center-rest');
     const centerHover = document.getElementById('donut-center-hover');
@@ -443,21 +516,22 @@ function initTile1QuadrantMorphing() {
     const sliceLoss = document.getElementById('pie-slice-loss');
     if (!stage || !sliceSnr) return;
 
-    const CX = 140;
-    const CY = 90;
-    const R_IN = 44;
-    const R_OUT = 68;
+    const CX = 150;
+    const CY = 92;
+    const R_IN = 46;
+    const R_OUT = 70;
 
     // Order clockwise in SVG screen angles:
     // Top-Left (snr: 225°), Top-Right (latency: 315°), Bottom-Right (jitter: 45°), Bottom-Left (loss: 135°)
     const QUADRANTS = {
-        snr:     { angle: 225, ux: -0.7071, uy: -0.7071, name: 'Audio SNR Floor', target: '> 18 dB',   valId: 'val-gate-snr',     pillId: 'pill-gate-snr' },
-        latency: { angle: 315, ux:  0.7071, uy: -0.7071, name: 'Uplink Latency',  target: '< 120 ms',  valId: 'val-gate-latency', pillId: 'pill-gate-latency' },
-        jitter:  { angle:  45, ux:  0.7071, uy:  0.7071, name: 'Jitter Buffer',   target: '< 15 ms',   valId: 'val-gate-jitter',  pillId: 'pill-gate-jitter' },
-        loss:    { angle: 135, ux: -0.7071, uy:  0.7071, name: 'Packet Loss',     target: '< 1.0%',    valId: 'val-gate-loss',    pillId: 'pill-gate-loss' }
+        snr:     { angle: 225, ux: -0.7071, uy: -0.7071, name: 'Audio Clarity',   target: '> 18 dB',  valId: 'val-gate-snr',     pillId: 'pill-gate-snr' },
+        latency: { angle: 315, ux:  0.7071, uy: -0.7071, name: 'Uplink Latency',  target: '< 120 ms', valId: 'val-gate-latency', pillId: 'pill-gate-latency' },
+        jitter:  { angle:  45, ux:  0.7071, uy:  0.7071, name: 'Jitter Buffer',   target: '< 15 ms',  valId: 'val-gate-jitter',  pillId: 'pill-gate-jitter' },
+        loss:    { angle: 135, ux: -0.7071, uy:  0.7071, name: 'Packet Loss',     target: '< 1.0%',   valId: 'val-gate-loss',    pillId: 'pill-gate-loss' }
     };
     const ORDER = ['snr', 'latency', 'jitter', 'loss'];
     const sliceElements = { snr: sliceSnr, latency: sliceLat, jitter: sliceJit, loss: sliceLoss };
+    let pinnedSliceKey = null;
 
     function computeStateForFocus(focusKey) {
         const out = {};
@@ -469,30 +543,28 @@ function initTile1QuadrantMorphing() {
             return out;
         }
         const f = QUADRANTS[focusKey];
-        // Pull active slice decisively into its outer corner wing well outside center text
+        // Cohesive gentle radial offset keeping smooth balance with surrounding perimeter ring
         out[focusKey] = {
-            cx: CX + f.ux * 54,
-            cy: CY + f.uy * 26,
-            rIn: 52,
-            rOut: 70,
-            start: f.angle - 32,
-            end: f.angle + 32,
+            cx: CX + f.ux * 40,
+            cy: CY + f.uy * 20,
+            rIn: 54,
+            rOut: 72,
+            start: f.angle - 35,
+            end: f.angle + 35,
             opacity: 1.0
         };
 
-        // Other 3 slices reform into a wide opposing perimeter arc strictly outside r=64 cavity
         const focusIdx = ORDER.indexOf(focusKey);
         const othersClockwise = [
             ORDER[(focusIdx + 1) % 4],
             ORDER[(focusIdx + 2) % 4],
             ORDER[(focusIdx + 3) % 4]
         ];
-        const oppCx = CX - f.ux * 22;
-        const oppCy = CY - f.uy * 10;
+        const oppCx = CX - f.ux * 14;
+        const oppCy = CY - f.uy * 7;
         const arcCenter = f.angle + 180;
-        const centers = [arcCenter - 70, arcCenter, arcCenter + 70];
+        const centers = [arcCenter - 72, arcCenter, arcCenter + 72];
         othersClockwise.forEach((k, i) => {
-            // Keep angle unwrapped closest to rest angle so tween never spins backwards
             const restA = QUADRANTS[k].angle;
             let cA = centers[i];
             while (cA - restA > 180) cA -= 360;
@@ -500,11 +572,11 @@ function initTile1QuadrantMorphing() {
             out[k] = {
                 cx: oppCx,
                 cy: oppCy,
-                rIn: 64,
-                rOut: 78,
-                start: cA - 30,
-                end: cA + 30,
-                opacity: 0.84
+                rIn: 66,
+                rOut: 80,
+                start: cA - 32,
+                end: cA + 32,
+                opacity: 0.86
             };
         });
         return out;
@@ -529,7 +601,7 @@ function initTile1QuadrantMorphing() {
         const from = JSON.parse(JSON.stringify(currentGeom));
         const to = computeStateForFocus(focusKey);
         const startTs = performance.now();
-        const duration = 200;
+        const duration = 220;
 
         function step(now) {
             const rawT = Math.min(1, (now - startTs) / duration);
@@ -567,7 +639,7 @@ function initTile1QuadrantMorphing() {
 
         Object.entries(sliceElements).forEach(([k, el]) => {
             if (!el) return;
-            el.style.filter = k === key ? 'drop-shadow(0 4px 10px rgba(16, 185, 129, 0.38))' : 'none';
+            el.style.filter = k === key ? 'drop-shadow(0 4px 10px rgba(16, 185, 129, 0.35))' : 'none';
         });
 
         const currentVal = document.getElementById(config.valId)?.textContent || '--';
@@ -575,22 +647,21 @@ function initTile1QuadrantMorphing() {
 
         if (hoverTitle) hoverTitle.textContent = config.name;
         if (hoverVal) hoverVal.textContent = currentVal;
-        if (hoverTarget) hoverTarget.textContent = config.target;
+        if (hoverTarget) hoverTarget.textContent = `Target ${config.target}`;
         if (hoverPill) {
             hoverPill.textContent = currentPill;
             if (currentPill.includes('PASS') || currentPill.includes('CLEARED') || currentPill.includes('OPTIMAL')) {
-                hoverPill.className = 'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
+                hoverPill.className = 'mt-0.5 text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400 leading-tight';
                 if (hoverVal) hoverVal.className = 'text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 leading-tight my-0.5';
-            } else if (currentPill.includes('CRITICAL') || currentPill.includes('FAIL') || currentPill.includes('BREACH')) {
-                hoverPill.className = 'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20';
+            } else if (currentPill.includes('CRITICAL') || currentPill.includes('FAIL') || currentPill.includes('BREACH') || currentPill.includes('NOISE')) {
+                hoverPill.className = 'mt-0.5 text-[11px] font-mono font-bold text-rose-600 dark:text-rose-400 leading-tight';
                 if (hoverVal) hoverVal.className = 'text-sm font-bold font-mono text-rose-600 dark:text-rose-400 leading-tight my-0.5';
             } else {
-                hoverPill.className = 'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-slate-500/15 text-[var(--text-secondary)] border border-[var(--border-alpha)]';
+                hoverPill.className = 'mt-0.5 text-[11px] font-mono font-bold text-[var(--text-secondary)] leading-tight';
                 if (hoverVal) hoverVal.className = 'text-sm font-bold font-mono text-[var(--text-primary)] leading-tight my-0.5';
             }
         }
 
-        // Strict rest readout hiding so --% never peeks behind hovered readout
         if (centerRest) {
             centerRest.classList.add('opacity-0', 'hidden');
         }
@@ -598,10 +669,18 @@ function initTile1QuadrantMorphing() {
             centerHover.classList.remove('hidden', 'opacity-0');
             centerHover.classList.add('opacity-100');
         }
-        if (hoverHint) hoverHint.textContent = config.name;
+        if (hoverHint) {
+            hoverHint.textContent = pinnedSliceKey === key ? 'Locked (Esc)' : config.name;
+            hoverHint.className = pinnedSliceKey === key ? 'text-[11px] font-semibold text-emerald-500 whitespace-nowrap' : 'text-[11px] text-[var(--text-muted)] whitespace-nowrap';
+        }
     }
 
-    function resetQuadrants() {
+    function resetQuadrants(force = false) {
+        if (!force && pinnedSliceKey) {
+            activateQuadrant(pinnedSliceKey);
+            return;
+        }
+        pinnedSliceKey = null;
         activePieHoverGate = null;
         if (bgTrack) bgTrack.style.opacity = '0.25';
         tweenToFocus(null);
@@ -617,16 +696,62 @@ function initTile1QuadrantMorphing() {
         if (centerRest) {
             centerRest.classList.remove('hidden', 'opacity-0');
         }
-        if (hoverHint) hoverHint.textContent = 'Hover Slice';
+        if (hoverHint) {
+            hoverHint.textContent = 'Middle-click to lock';
+            hoverHint.className = 'text-[11px] text-[var(--text-muted)]';
+        }
+    }
+
+    function togglePinQuadrant(key) {
+        if (pinnedSliceKey === key) {
+            resetQuadrants(true);
+        } else {
+            pinnedSliceKey = key;
+            activateQuadrant(key);
+        }
     }
 
     applyGeometry(currentGeom);
 
     ORDER.forEach(key => {
         const el = sliceElements[key];
-        if (el) el.addEventListener('mouseenter', () => activateQuadrant(key));
+        if (!el) return;
+        el.addEventListener('mouseenter', () => {
+            if (!pinnedSliceKey) activateQuadrant(key);
+        });
+        el.addEventListener('mousedown', (e) => {
+            if (e.button === 1) {
+                e.preventDefault();
+                e.stopPropagation();
+                togglePinQuadrant(key);
+            }
+        });
+        el.addEventListener('auxclick', (e) => {
+            if (e.button === 1) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        });
+        el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePinQuadrant(key);
+        });
     });
-    stage.addEventListener('mouseleave', resetQuadrants);
+
+    stage.addEventListener('mousedown', (e) => {
+        if (e.button === 1) e.preventDefault();
+    });
+    stage.addEventListener('mouseleave', () => resetQuadrants(false));
+    document.addEventListener('click', (e) => {
+        if (pinnedSliceKey && tileContainer && !tileContainer.contains(e.target)) {
+            resetQuadrants(true);
+        }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && pinnedSliceKey) {
+            resetQuadrants(true);
+        }
+    });
 }
 
 
@@ -1138,7 +1263,7 @@ function initTheme() {
     document.getElementById('btn-toggle-theme').addEventListener('click', () => {
         const current = document.documentElement.classList.contains('light') ? 'light' : 'dark';
         const next = current === 'dark' ? 'light' : 'dark';
-        if (document.startViewTransition) {
+        if (!document.hidden && document.startViewTransition) {
             document.startViewTransition(() => applyTheme(next));
         } else {
             applyTheme(next);
@@ -1306,7 +1431,7 @@ async function startMicrophoneTest() {
         micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
         const source = audioContext.createMediaStreamSource(micStream);
         analyser = audioContext.createAnalyser();
-        analyser.fftSize = 64; // 32 frequency bins
+        analyser.fftSize = 512; // 256 fine frequency bins (~94 Hz resolution at 48 kHz)
         source.connect(analyser);
 
         const tracks = micStream.getAudioTracks();
@@ -1435,7 +1560,87 @@ function certifyAcousticHardware() {
 
 let idleAudioAnimationId = null;
 
-function drawStandbyAudioVisualizers(statusText = 'Standby') {
+function renderSpectrumAndWaveFrame(freqData, timeData, dimmed = false) {
+    const specCanvas = document.getElementById('audio-spectrum-canvas');
+    const waveCanvas = document.getElementById('audio-waveform-canvas');
+    if (!specCanvas || !waveCanvas || !freqData || !timeData) return;
+
+    const specCtx = specCanvas.getContext('2d');
+    const waveCtx = waveCanvas.getContext('2d');
+    const isLight = document.documentElement.classList.contains('light');
+    const bg = isLight ? '#F8FAFC' : '#0A0D14';
+    const alpha = dimmed ? 0.48 : 1.0;
+
+    // 1. Draw Perceptual 32-Band FFT Spectrum (bins 0..64 cover DC to ~6 kHz clearly)
+    specCtx.fillStyle = bg;
+    specCtx.fillRect(0, 0, specCanvas.width, specCanvas.height);
+
+    const displayBars = 32;
+    const barWidth = (specCanvas.width / displayBars) - 1.5;
+    for (let b = 0; b < displayBars; b++) {
+        const binIdx = Math.min(freqData.length - 1, Math.floor((b / displayBars) * Math.min(freqData.length, 72)));
+        const magnitude = freqData[binIdx] / 255.0;
+        const barHeight = Math.max(2, magnitude * specCanvas.height);
+        const x = b * (barWidth + 1.5);
+        const y = specCanvas.height - barHeight;
+        if (magnitude > 0.82) specCtx.fillStyle = `rgba(244, 63, 94, ${alpha})`;
+        else if (magnitude > 0.55) specCtx.fillStyle = `rgba(245, 158, 11, ${alpha})`;
+        else specCtx.fillStyle = isLight ? `rgba(5, 150, 105, ${alpha})` : `rgba(16, 185, 129, ${alpha})`;
+        specCtx.fillRect(x, y, barWidth, barHeight);
+    }
+
+    // 2. Draw Time-Domain Oscilloscope Waveform
+    waveCtx.fillStyle = bg;
+    waveCtx.fillRect(0, 0, waveCanvas.width, waveCanvas.height);
+
+    const midY = waveCanvas.height / 2.0;
+    waveCtx.strokeStyle = isLight ? 'rgba(100,116,139,0.22)' : 'rgba(148,163,184,0.20)';
+    waveCtx.lineWidth = 1;
+    waveCtx.beginPath();
+    waveCtx.moveTo(0, midY);
+    waveCtx.lineTo(waveCanvas.width, midY);
+    waveCtx.stroke();
+
+    waveCtx.lineWidth = 1.65;
+    const isDegraded = !!(activeAudioMeta && activeAudioMeta.is_degraded) || (currentAudioClarityPct !== null && currentAudioClarityPct < 65);
+    waveCtx.strokeStyle = isDegraded ? `rgba(245, 158, 11, ${alpha})` : (isLight ? `rgba(5, 150, 105, ${alpha})` : `rgba(16, 185, 129, ${alpha})`);
+    waveCtx.beginPath();
+
+    const sliceWidth = waveCanvas.width / timeData.length;
+    const visualGain = 3.4;
+    let x = 0;
+    for (let i = 0; i < timeData.length; i++) {
+        const deltaNorm = (timeData[i] - 128.0) / 128.0;
+        const scaled = Math.max(-0.92, Math.min(0.92, deltaNorm * visualGain));
+        const y = midY + scaled * (waveCanvas.height * 0.45);
+        if (i === 0) waveCtx.moveTo(x, y);
+        else waveCtx.lineTo(x, y);
+        x += sliceWidth;
+    }
+    waveCtx.lineTo(waveCanvas.width, midY);
+    waveCtx.stroke();
+}
+
+function drawPausedAudioVisualizers(statusText = 'Paused') {
+    if (frozenFreqData && frozenTimeData) {
+        renderSpectrumAndWaveFrame(frozenFreqData, frozenTimeData, true);
+        drawLivingSpectralEqualizer(0, frozenFreqData, true);
+    } else {
+        drawStandbyAudioVisualizers(statusText);
+    }
+    const modeBadge = document.getElementById('spectral-mode-badge');
+    const voiceEl = document.getElementById('spectral-voice-status');
+    if (modeBadge) {
+        modeBadge.textContent = 'Paused';
+        modeBadge.className = 'text-xs text-[var(--text-secondary)] font-semibold whitespace-nowrap';
+    }
+    if (voiceEl) {
+        voiceEl.textContent = statusText;
+        voiceEl.className = 'font-semibold text-[var(--text-muted)] flex-none';
+    }
+}
+
+function drawStandbyAudioVisualizers(statusText = '--') {
     if (idleAudioAnimationId) {
         cancelAnimationFrame(idleAudioAnimationId);
         idleAudioAnimationId = null;
@@ -1446,11 +1651,14 @@ function drawStandbyAudioVisualizers(statusText = 'Standby') {
     const bg = isLight ? '#F8FAFC' : '#0A0D14';
     const hairline = isLight ? 'rgba(100,116,139,0.28)' : 'rgba(148,163,184,0.25)';
 
-    if (!isMicActive && !isCourtAudioActivelyPlaying()) {
-        currentSnrDb = 28.0;
+    if (!isMicActive && !isCourtAudioActivelyPlaying() && !isPausedSnapshot) {
+        currentAudioClarityPct = null;
         const snrEl = document.getElementById('live-snr-db');
-        if (snrEl) snrEl.textContent = `${currentSnrDb.toFixed(1)} dB`;
-        if (typeof updateAcousticBadges === 'function') updateAcousticBadges();
+        if (snrEl) snrEl.textContent = '--';
+        const specRateEl = document.getElementById('spectrum-rate-label');
+        const scopeRateEl = document.getElementById('scope-rate-label');
+        if (specRateEl) specRateEl.textContent = '';
+        if (scopeRateEl) scopeRateEl.textContent = '';
     }
 
     if (specCanvas) {
@@ -1480,14 +1688,14 @@ function drawStandbyAudioVisualizers(statusText = 'Standby') {
     const floorEl = document.getElementById('spectral-floor-readout');
     const voiceEl = document.getElementById('spectral-voice-status');
     const modeBadge = document.getElementById('spectral-mode-badge');
-    if (floorEl) floorEl.textContent = 'Floor: -- dBFS';
+    if (floorEl) floorEl.textContent = 'Floor: --';
     if (voiceEl) {
         voiceEl.textContent = statusText;
         voiceEl.className = 'font-semibold text-[var(--text-muted)]';
     }
     if (modeBadge) {
-        modeBadge.textContent = statusText.includes('Paused') ? 'Paused' : 'Standby';
-        modeBadge.className = 'text-[11px] text-[var(--text-secondary)] font-bold px-1.5 py-0.5 rounded bg-slate-500/10 border border-[var(--border-alpha)] whitespace-nowrap';
+        modeBadge.textContent = spectralModes[spectralMode].name;
+        modeBadge.className = 'text-xs text-[var(--text-muted)] font-semibold whitespace-nowrap';
     }
 
     drawLivingSpectralEqualizer(0, null);
@@ -1508,10 +1716,9 @@ function drawRealTimeAudioVisualizers() {
         audioAnimationId = null;
     }
 
-    const specCtx = specCanvas.getContext('2d');
-    const waveCtx = waveCanvas.getContext('2d');
     const freqData = new Uint8Array(analyser.frequencyBinCount);
     const timeData = new Uint8Array(analyser.fftSize);
+    const binHz = ((audioContext && audioContext.sampleRate) ? audioContext.sampleRate : 48000) / analyser.fftSize;
 
     function renderFrame() {
         const playingAudio = isCourtAudioActivelyPlaying();
@@ -1523,75 +1730,57 @@ function drawRealTimeAudioVisualizers() {
 
         analyser.getByteFrequencyData(freqData);
         analyser.getByteTimeDomainData(timeData);
+        frozenFreqData = new Uint8Array(freqData);
+        frozenTimeData = new Uint8Array(timeData);
 
-        const isLight = document.documentElement.classList.contains('light');
-        const bg = isLight ? '#F8FAFC' : '#0A0D14';
+        renderSpectrumAndWaveFrame(freqData, timeData, false);
 
-        // 1. Draw Real 32-Band FFT Spectrum
-        specCtx.fillStyle = bg;
-        specCtx.fillRect(0, 0, specCanvas.width, specCanvas.height);
-
-        const barCount = freqData.length;
-        const barWidth = (specCanvas.width / barCount) - 1.5;
-
-        for (let i = 0; i < barCount; i++) {
-            const magnitude = freqData[i] / 255.0;
-            const barHeight = Math.max(2, magnitude * specCanvas.height);
-            const x = i * (barWidth + 1.5);
-            const y = specCanvas.height - barHeight;
-
-            specCtx.fillStyle = magnitude > 0.75 ? '#F43F5E' : magnitude > 0.45 ? '#F59E0B' : (isLight ? '#059669' : '#10B981');
-            specCtx.fillRect(x, y, barWidth, barHeight);
-        }
-
-        // 2. Draw Real Time-Domain Oscilloscope Waveform (3.8x speech gain + center reference line)
-        waveCtx.fillStyle = bg;
-        waveCtx.fillRect(0, 0, waveCanvas.width, waveCanvas.height);
-
-        const midY = waveCanvas.height / 2.0;
-        waveCtx.strokeStyle = isLight ? 'rgba(100,116,139,0.22)' : 'rgba(148,163,184,0.20)';
-        waveCtx.lineWidth = 1;
-        waveCtx.beginPath();
-        waveCtx.moveTo(0, midY);
-        waveCtx.lineTo(waveCanvas.width, midY);
-        waveCtx.stroke();
-
-        waveCtx.lineWidth = 1.75;
-        waveCtx.strokeStyle = (activeAudioMeta && activeAudioMeta.is_degraded) ? '#F59E0B' : (isLight ? '#059669' : '#10B981');
-        waveCtx.beginPath();
-
-        const sliceWidth = waveCanvas.width / timeData.length;
-        const visualGain = 3.8;
-        let x = 0;
+        // Compute real band energies using exact frequency bins (no speech fundamental spillover into rumble)
         let sumSquares = 0;
         for (let i = 0; i < timeData.length; i++) {
             const deltaNorm = (timeData[i] - 128.0) / 128.0;
             sumSquares += deltaNorm * deltaNorm;
-            const scaled = Math.max(-0.92, Math.min(0.92, deltaNorm * visualGain));
-            const y = midY + scaled * (waveCanvas.height * 0.46);
-            if (i === 0) waveCtx.moveTo(x, y);
-            else waveCtx.lineTo(x, y);
-            x += sliceWidth;
         }
-        waveCtx.lineTo(waveCanvas.width, midY);
-        waveCtx.stroke();
-
-        // Update SNR readout truthfully when mic or degraded court audio is sampled
         const rms = Math.sqrt(sumSquares / timeData.length);
+        let rumbleSum = 0, rumbleCnt = 0;
+        let voiceSum = 0, voiceCnt = 0;
+        let hiSum = 0, hiCnt = 0;
+        for (let b = 0; b < freqData.length; b++) {
+            const hz = b * binHz;
+            if (hz >= 30 && hz <= 135) { rumbleSum += freqData[b]; rumbleCnt++; }
+            else if (hz >= 300 && hz <= 3400) { voiceSum += freqData[b]; voiceCnt++; }
+            if (hz >= 1600 && hz <= 4500) { hiSum += freqData[b]; hiCnt++; }
+        }
+        const avgRumble = rumbleCnt > 0 ? rumbleSum / rumbleCnt : 0;
+        const avgVoice = voiceCnt > 0 ? voiceSum / voiceCnt : 0;
+        const avgHi = hiCnt > 0 ? hiSum / hiCnt : 0;
+
         if (isMicActive) {
-            const speechSnr = Math.max(14.0, Math.min(34.0, 32.0 - (rms * 28.0)));
-            currentSnrDb = Math.round(speechSnr * 10) / 10;
+            const snrCalc = avgVoice > 12
+                ? Math.max(12.0, Math.min(34.0, 18.0 + (avgVoice - avgRumble * 0.7) * 0.14))
+                : Math.max(12.0, Math.min(32.0, 30.0 - rms * 30.0));
+            currentSnrDb = Math.round(snrCalc * 10) / 10;
+            const clarityCalc = Math.round(Math.min(99.0, Math.max(35.0, 52.0 + (avgVoice * 0.35) + (avgHi * 0.25) - Math.max(0, avgRumble - 70) * 0.45)));
+            currentAudioClarityPct = clarityCalc;
             const snrEl = document.getElementById('live-snr-db');
-            if (snrEl) snrEl.textContent = `${currentSnrDb.toFixed(1)} dB`;
+            if (snrEl) snrEl.textContent = `${currentSnrDb.toFixed(1)} dB • ${clarityCalc}%`;
             updateAcousticBadges();
-        } else if (playingAudio && activeAudioMeta && activeAudioMeta.is_degraded) {
-            // Reflect authentic room fan floor inside degraded recording without flattening active critical telemetry
-            currentSnrDb = 17.5;
+        } else if (playingAudio) {
+            // Blend verified DSP manifest metadata with real-time frame vocal presence
+            const baseSnr = (activeAudioMeta && typeof activeAudioMeta.measured_snr_db === 'number') ? activeAudioMeta.measured_snr_db : 24.0;
+            const baseClarity = (activeAudioMeta && typeof activeAudioMeta.clarity_pct === 'number') ? activeAudioMeta.clarity_pct : 85.0;
+            if (avgVoice > 8) {
+                const liveClarityDelta = ((avgHi + 10) / Math.max(15, avgRumble + 15) > 0.35) ? 0 : -12;
+                currentAudioClarityPct = Math.round(Math.max(35.0, Math.min(99.0, baseClarity + liveClarityDelta)));
+            } else {
+                currentAudioClarityPct = baseClarity;
+            }
+            currentSnrDb = baseSnr;
             const snrEl = document.getElementById('live-snr-db');
-            if (snrEl) snrEl.textContent = `${currentSnrDb.toFixed(1)} dB`;
+            if (snrEl) snrEl.textContent = `${currentSnrDb.toFixed(1)} dB • ${currentAudioClarityPct}%`;
         }
 
-        drawLivingSpectralEqualizer(performance.now() / 1000, freqData);
+        drawLivingSpectralEqualizer(performance.now() / 1000, freqData, false);
         drawLivingPacketStream(performance.now() / 1000);
     }
 
@@ -1837,16 +2026,13 @@ function autoPairGoldenProfile(courtroomId) {
 
     const routeBadge = document.getElementById('telemetry-route-badge');
     if (routeBadge) {
-        if (pairedProfile === 'GOLDEN-HC-FIBER') {
-            routeBadge.textContent = "HC Fiber Leased Line (35ms SLA)";
-            routeBadge.className = "text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20";
-        } else if (pairedProfile === 'GOLDEN-DC-HYBRID') {
-            routeBadge.textContent = "DC Dual-ISP Hybrid (70ms) • Active-Standby";
-            routeBadge.className = "text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20";
-        } else if (pairedProfile === 'GOLDEN-TL-EDGE') {
-            routeBadge.textContent = "Taluka Edge 4G (110ms) • Mobile Uplink";
-            routeBadge.className = "text-xs font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20";
-        }
+        const profileNames = {
+            'GOLDEN-HC-FIBER': 'HC Leased Line (35ms target)',
+            'GOLDEN-DC-HYBRID': 'DC Dual-ISP (70ms target)',
+            'GOLDEN-TL-EDGE': 'Taluka Edge 4G (110ms target)'
+        };
+        routeBadge.textContent = profileNames[pairedProfile] || '';
+        routeBadge.className = "text-xs font-medium text-[var(--text-muted)]";
     }
 
     if (!isOverrideMode) {
@@ -1887,11 +2073,11 @@ function updateLiveVisualFigures(evaluationData = latestEvaluationData) {
     const dJit = jitIn - targets.jitter;
     const dRtt = rttIn - targets.ws_rtt;
 
-    // 1. Latency Delta & Visual Range Bar
+    // 1. Latency Delta & Visual Range Bar (Zero Pill Boxes)
     const elDLat = document.getElementById('delta-latency');
     if (elDLat) {
         elDLat.textContent = `${dLat > 0 ? '+' : ''}${dLat.toFixed(1)}ms`;
-        elDLat.className = `text-xs font-bold tabular-nums flex-none ml-auto ${dLat > 20 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}`;
+        elDLat.className = `text-xs font-bold tabular-nums flex-none ${dLat > 20 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}`;
     }
 
     const barLat = document.getElementById('bar-latency-fill');
@@ -1903,14 +2089,14 @@ function updateLiveVisualFigures(evaluationData = latestEvaluationData) {
     const badgeLat = document.getElementById('gate-latency-badge');
     if (badgeLat) {
         badgeLat.textContent = latIn < 120 ? 'PASS' : (latIn < 200 ? 'WARN' : 'BREACH');
-        badgeLat.className = `text-xs font-mono font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${latIn < 120 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : (latIn < 200 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20')}`;
+        badgeLat.className = `text-xs font-mono font-semibold whitespace-nowrap ${latIn < 120 ? 'text-emerald-600 dark:text-emerald-400' : (latIn < 200 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400')}`;
     }
 
     // 2. Loss Delta & Visual Range Bar
     const elDLoss = document.getElementById('delta-loss');
     if (elDLoss) {
         elDLoss.textContent = `${dLoss > 0 ? '+' : ''}${dLoss.toFixed(1)}%`;
-        elDLoss.className = `text-xs font-bold tabular-nums flex-none ml-auto ${lossIn >= 2.0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}`;
+        elDLoss.className = `text-xs font-bold tabular-nums flex-none ${lossIn >= 2.0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}`;
     }
 
     const barLoss = document.getElementById('bar-loss-fill');
@@ -1922,14 +2108,14 @@ function updateLiveVisualFigures(evaluationData = latestEvaluationData) {
     const badgeLoss = document.getElementById('gate-loss-badge');
     if (badgeLoss) {
         badgeLoss.textContent = lossIn < 1.0 ? 'PASS' : (lossIn < 2.0 ? 'WARN' : 'CRITICAL');
-        badgeLoss.className = `text-xs font-mono font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${lossIn < 1.0 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : (lossIn < 2.0 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20')}`;
+        badgeLoss.className = `text-xs font-mono font-semibold whitespace-nowrap ${lossIn < 1.0 ? 'text-emerald-600 dark:text-emerald-400' : (lossIn < 2.0 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400')}`;
     }
 
     // 3. Jitter Delta & Visual Range Bar
     const elDJit = document.getElementById('delta-jitter');
     if (elDJit) {
         elDJit.textContent = `${dJit > 0 ? '+' : ''}${dJit.toFixed(1)}ms`;
-        elDJit.className = `text-xs font-bold tabular-nums flex-none ml-auto ${jitIn >= 30 ? 'text-rose-500' : (dJit > 10 ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400')}`;
+        elDJit.className = `text-xs font-bold tabular-nums flex-none ${jitIn >= 30 ? 'text-rose-500' : (dJit > 10 ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400')}`;
     }
 
     const barJit = document.getElementById('bar-jitter-fill');
@@ -1941,14 +2127,14 @@ function updateLiveVisualFigures(evaluationData = latestEvaluationData) {
     const badgeJit = document.getElementById('gate-jitter-badge');
     if (badgeJit) {
         badgeJit.textContent = jitIn < 15 ? 'PASS' : (jitIn < 30 ? 'WARN' : 'BREACH');
-        badgeJit.className = `text-xs font-mono font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${jitIn < 15 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : (jitIn < 30 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20')}`;
+        badgeJit.className = `text-xs font-mono font-semibold whitespace-nowrap ${jitIn < 15 ? 'text-emerald-600 dark:text-emerald-400' : (jitIn < 30 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400')}`;
     }
 
     // 4. WS RTT Delta & Visual Range Bar
     const elDRtt = document.getElementById('delta-ws-rtt');
     if (elDRtt) {
         elDRtt.textContent = `${dRtt > 0 ? '+' : ''}${dRtt.toFixed(1)}ms`;
-        elDRtt.className = `text-xs font-bold tabular-nums flex-none ml-auto ${rttIn >= 250 ? 'text-rose-500' : (dRtt > 30 ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400')}`;
+        elDRtt.className = `text-xs font-bold tabular-nums flex-none ${rttIn >= 250 ? 'text-rose-500' : (dRtt > 30 ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400')}`;
     }
 
     const barWs = document.getElementById('bar-ws-fill');
@@ -1960,77 +2146,14 @@ function updateLiveVisualFigures(evaluationData = latestEvaluationData) {
     const badgeWs = document.getElementById('gate-ws-badge');
     if (badgeWs) {
         badgeWs.textContent = rttIn < 150 ? 'PASS' : (rttIn < 250 ? 'WARN' : 'BREACH');
-        badgeWs.className = `text-xs font-mono font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${rttIn < 150 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : (rttIn < 250 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20')}`;
+        badgeWs.className = `text-xs font-mono font-semibold whitespace-nowrap ${rttIn < 150 ? 'text-emerald-600 dark:text-emerald-400' : (rttIn < 250 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400')}`;
     }
 
-    // Single-line compact threshold alerts (zero vertical wrap)
-    const warnLat = document.getElementById('warn-latency');
-    if (warnLat) {
-        if (latIn >= 120 && latIn < 200) {
-            warnLat.textContent = 'Near 200ms';
-            warnLat.title = 'Approaching 200ms critical latency limit';
-            warnLat.className = 'text-amber-500 font-semibold truncate';
-            warnLat.classList.remove('hidden');
-        } else if (latIn >= 200) {
-            warnLat.textContent = 'Over 200ms';
-            warnLat.title = 'Exceeds 200ms latency limit';
-            warnLat.className = 'text-rose-500 font-semibold truncate';
-            warnLat.classList.remove('hidden');
-        } else {
-            warnLat.classList.add('hidden');
-        }
-    }
-
-    const warnLoss = document.getElementById('warn-loss');
-    if (warnLoss) {
-        if (lossIn >= 1.0 && lossIn < 2.0) {
-            warnLoss.textContent = 'Loss >1%';
-            warnLoss.title = 'Approaching 2.0% critical loss ceiling';
-            warnLoss.className = 'text-amber-500 font-semibold truncate';
-            warnLoss.classList.remove('hidden');
-        } else if (lossIn >= 2.0) {
-            warnLoss.textContent = 'Loss >2%';
-            warnLoss.title = 'Exceeds 2.0% critical packet loss limit';
-            warnLoss.className = 'text-rose-500 font-semibold truncate';
-            warnLoss.classList.remove('hidden');
-        } else {
-            warnLoss.classList.add('hidden');
-        }
-    }
-
-    const warnJit = document.getElementById('warn-jitter');
-    if (warnJit) {
-        if (jitIn >= 15 && jitIn < 30) {
-            warnJit.textContent = 'Over 15ms';
-            warnJit.title = 'Jitter above 15ms baseline';
-            warnJit.className = 'text-amber-500 font-semibold truncate';
-            warnJit.classList.remove('hidden');
-        } else if (jitIn >= 30) {
-            warnJit.textContent = 'Over 30ms';
-            warnJit.title = 'Exceeds 30ms jitter ceiling';
-            warnJit.className = 'text-rose-500 font-semibold truncate';
-            warnJit.classList.remove('hidden');
-        } else {
-            warnJit.classList.add('hidden');
-        }
-    }
-
-    const warnWs = document.getElementById('warn-ws-rtt');
-    if (warnWs) {
-        if (rttIn >= 150 && rttIn < 250) {
-            warnWs.textContent = 'Near 250ms';
-            warnWs.title = 'Approaching 250ms WS RTT limit';
-            warnWs.className = 'text-amber-500 font-semibold truncate';
-            warnWs.classList.remove('hidden');
-        } else if (rttIn >= 250) {
-            warnWs.textContent = 'Over 250ms';
-            warnWs.title = 'Exceeds 250ms WS RTT limit';
-            warnWs.className = 'text-rose-500 font-semibold truncate';
-            warnWs.classList.remove('hidden');
-        } else {
-            warnWs.classList.add('hidden');
-        }
-    }
+    // Clear inline warnings cleanly without repeating numbers
+    ['warn-latency', 'warn-loss', 'warn-jitter', 'warn-ws-rtt'].forEach(id => {
+        const w = document.getElementById(id);
+        if (w) w.classList.add('hidden');
+    });
 
     // 5. Dynamic Pre-Flight Visual Analytics Update (authoritative alignment when evaluated)
     updateVisualAnalyticsDeck(latIn, lossIn, jitIn, rttIn, evaluationData);
@@ -2042,8 +2165,8 @@ let spectralPeakHeights = new Array(16).fill(0);
 let hoveredPacketIndex = null;
 const spectralModes = [
     { name: "Live EQ", label: "Clear Voice Band (300Hz-3.4kHz)" },
-    { name: "Voice Solo", label: "Koyal Speech Isolation (300Hz-3.4kHz)" },
-    { name: "Peak Hold", label: "Peak dBFS Retention Inspector" }
+    { name: "Voice Solo", label: "Speech Isolation (300Hz-3.4kHz)" },
+    { name: "Peak Hold", label: "Peak dBFS Inspector" }
 ];
 
 function initPieChartInteractions() {
@@ -2053,7 +2176,8 @@ function initPieChartInteractions() {
 function updateVisualAnalyticsDeck(lat, loss, jit, rtt, evaluationData = latestEvaluationData) {
     const backendVerdict = evaluationData?.verdict || null;
     const isCritical = backendVerdict ? (backendVerdict === 'CRITICAL') : (loss >= 2.0 || lat >= 350);
-    const isSnrPass = currentSnrDb >= 20.0;
+    const clarityOk = currentAudioClarityPct === null || currentAudioClarityPct >= 65.0;
+    const isSnrPass = currentSnrDb >= 20.0 && clarityOk;
     const isLatPass = lat < 120.0;
     const isLossPass = loss < 1.0;
     const isJitPass = jit < 15.0;
@@ -2084,16 +2208,16 @@ function updateVisualAnalyticsDeck(lat, loss, jit, rtt, evaluationData = latestE
     if (donutScore) donutScore.textContent = `${compositeScorePct}%`;
     if (donutSub) {
         donutSub.textContent = isCritical ? 'FAIL' : (isPassing ? 'OPTIMAL' : 'DEGRADED');
-        donutSub.className = `absolute top-0.5 left-0.5 z-20 text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border leading-none ${
+        donutSub.className = `absolute top-0.5 left-0.5 z-20 text-[11px] font-bold uppercase tracking-wider leading-none ${
             isCritical
-                ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
+                ? 'text-rose-600 dark:text-rose-400'
                 : isPassing
-                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
+                ? 'text-emerald-600 dark:text-emerald-400'
+                : 'text-amber-600 dark:text-amber-400'
         }`;
     }
     if (donutCount) {
-        donutCount.textContent = isCritical ? 'P0 BREACH' : `${passedCount}/4 PASS`;
+        donutCount.textContent = `${passedCount}/4 Gates Clear`;
         donutCount.className = `font-bold text-xs ${isCritical ? 'text-rose-500' : isPassing ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
     }
 
@@ -2104,16 +2228,17 @@ function updateVisualAnalyticsDeck(lat, loss, jit, rtt, evaluationData = latestE
         if (valEl) valEl.textContent = valText;
         if (pillEl) {
             pillEl.textContent = isPass ? 'PASS' : warnText;
-            pillEl.className = `text-xs px-1.5 py-0.5 rounded font-bold whitespace-nowrap ${
-                isPass
-                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                    : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
+            pillEl.className = `text-xs font-bold whitespace-nowrap ${
+                isPass ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
             }`;
         }
         if (dotEl) dotEl.className = `w-1.5 h-1.5 rounded-full ${isPass ? 'bg-emerald-500' : 'bg-rose-500'} flex-none`;
     };
 
-    syncGateHook('val-gate-snr', 'pill-gate-snr', 'dot-gate-snr', `${currentSnrDb.toFixed(1)} dB`, isSnrPass, 'NOISE');
+    const audioGateValText = currentAudioClarityPct !== null
+        ? `${currentSnrDb.toFixed(1)} dB (${currentAudioClarityPct}%)`
+        : `${currentSnrDb.toFixed(1)} dB`;
+    syncGateHook('val-gate-snr', 'pill-gate-snr', 'dot-gate-snr', audioGateValText, isSnrPass, clarityOk ? 'NOISE' : 'MUFFLED');
     syncGateHook('val-gate-latency', 'pill-gate-latency', 'dot-gate-latency', `${lat.toFixed(1)} ms`, isLatPass, 'BREACH');
     syncGateHook('val-gate-loss', 'pill-gate-loss', 'dot-gate-loss', `${loss.toFixed(1)}%`, isLossPass, loss >= 2.0 ? 'CRITICAL' : 'WARN');
     syncGateHook('val-gate-jitter', 'pill-gate-jitter', 'dot-gate-jitter', `${jit.toFixed(1)} ms`, isJitPass, 'BREACH');
@@ -2136,18 +2261,18 @@ function updateVisualAnalyticsDeck(lat, loss, jit, rtt, evaluationData = latestE
     const rateEl = document.getElementById('packet-stability-rating');
     if (rateEl) {
         if (isCritical) {
-            rateEl.textContent = `Loss • ${loss.toFixed(1)}%`;
-            rateEl.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25 whitespace-nowrap';
+            rateEl.textContent = `Loss ${loss.toFixed(1)}%`;
+            rateEl.className = 'text-xs font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap';
         } else if (jit > 15.0) {
-            rateEl.textContent = `Jitter • ${jit.toFixed(1)}ms`;
-            rateEl.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 whitespace-nowrap';
+            rateEl.textContent = `Jitter ${jit.toFixed(1)}ms`;
+            rateEl.className = 'text-xs font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap';
         } else {
-            rateEl.textContent = `Stream • ${loss.toFixed(1)}%`;
-            rateEl.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 whitespace-nowrap';
+            rateEl.textContent = `Loss ${loss.toFixed(1)}%`;
+            rateEl.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap';
         }
     }
 
-    drawLivingSpectralEqualizer(performance.now() / 1000, null);
+    drawLivingSpectralEqualizer(performance.now() / 1000, isPausedSnapshot ? frozenFreqData : null, isPausedSnapshot);
     drawLivingPacketStream(performance.now() / 1000);
 }
 
@@ -2162,7 +2287,7 @@ function syncCanvasDisplayResolution(canvas) {
     return { width: canvas.width, height: canvas.height };
 }
 
-function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
+function drawLivingSpectralEqualizer(timeSec, liveFreqData, isPaused = false) {
     const canvas = document.getElementById('spectral-equalizer-canvas');
     if (!canvas) return;
     syncCanvasDisplayResolution(canvas);
@@ -2179,9 +2304,10 @@ function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
     const bottomAxisY = canvas.height - 13;
     const barWidth = (canvas.width - padding * 2 - (barCount - 1) * gap) / barCount;
     const maxHeight = Math.max(24, bottomAxisY - 8);
-    const isVoiceBand = (idx) => idx >= 3 && idx <= 11;
+    // Exact center frequencies (Hz) for 16 perceptual bands so voice (300-3400Hz) never mixes with <140Hz rumble
+    const bandHz = [80, 125, 200, 315, 500, 700, 1000, 1400, 2000, 2600, 3200, 4000, 5000, 6300, 8000, 10000];
+    const isVoiceBand = (idx) => idx >= 3 && idx <= 10;
 
-    // Subtle dBFS guide lines
     ctx.strokeStyle = isLight ? 'rgba(100,116,139,0.14)' : 'rgba(148,163,184,0.10)';
     ctx.lineWidth = 1;
     [0.33, 0.66].forEach(frac => {
@@ -2192,7 +2318,6 @@ function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
         ctx.stroke();
     });
 
-    // Band axis labels along bottom
     ctx.fillStyle = isLight ? 'rgba(71,85,105,0.72)' : 'rgba(148,163,184,0.62)';
     ctx.font = '9px "IBM Plex Mono", monospace';
     ctx.textAlign = 'left';
@@ -2200,9 +2325,8 @@ function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
     ctx.textAlign = 'center';
     ctx.fillText('Voice (300–3.4kHz)', canvas.width / 2, canvas.height - 2);
     ctx.textAlign = 'right';
-    ctx.fillText('8kHz', canvas.width - padding, canvas.height - 2);
+    ctx.fillText('10kHz', canvas.width - padding, canvas.height - 2);
 
-    // Quiet baseline if neither mic calibration nor audio playback is streaming real FFT
     if (!liveFreqData || liveFreqData.length === 0) {
         spectralPeakHeights.fill(0);
         const spectralHud = document.getElementById('spectral-hover-hud');
@@ -2228,27 +2352,33 @@ function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
         return;
     }
 
+    const binCount = liveFreqData.length;
+    const nyquist = (audioContext && audioContext.sampleRate ? audioContext.sampleRate : 48000) / 2.0;
+    const hzPerBin = nyquist / binCount;
+
     let peakMaxVal = -60;
-    let lowEnergy = 0;
+    let rumbleEnergy = 0;
     let voiceEnergy = 0;
 
     for (let i = 0; i < barCount; i++) {
-        const dataIdx = Math.floor((i / barCount) * Math.min(liveFreqData.length, 32));
-        let h = Math.max(2, (liveFreqData[dataIdx] / 255.0) * maxHeight);
-        if (i < 3) lowEnergy += liveFreqData[dataIdx];
-        if (isVoiceBand(i)) voiceEnergy += liveFreqData[dataIdx];
+        const targetHz = bandHz[i];
+        const binIdx = Math.min(binCount - 1, Math.max(0, Math.round(targetHz / hzPerBin)));
+        const rawMag = liveFreqData[binIdx] || 0;
+        let h = Math.max(2, (rawMag / 255.0) * maxHeight);
+        if (i <= 1) rumbleEnergy += rawMag;
+        if (isVoiceBand(i)) voiceEnergy += rawMag;
 
-        let alpha = 1.0;
+        let alpha = isPaused ? 0.45 : 1.0;
         if (spectralMode === 1 && !isVoiceBand(i)) {
-            alpha = 0.25;
+            alpha *= 0.25;
             h *= 0.4;
         }
         spectralPeakHeights[i] = h > spectralPeakHeights[i] ? h : Math.max(h, spectralPeakHeights[i] - 0.55);
 
         const x = padding + i * (barWidth + gap);
         const y = bottomAxisY - h;
-        const isDegradedStream = (activeAudioMeta && activeAudioMeta.is_degraded) || (currentSnrDb > 0 && currentSnrDb < 18.0);
-        const isBreachedBand = isDegradedStream && i < 3;
+        const lowClarity = (currentAudioClarityPct !== null && currentAudioClarityPct < 65.0) || (currentSnrDb > 0 && currentSnrDb < 18.0);
+        const isBreachedBand = lowClarity && i <= 1;
 
         const grad = ctx.createLinearGradient(0, y, 0, bottomAxisY);
         if (isBreachedBand) {
@@ -2264,7 +2394,6 @@ function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
         ctx.fillStyle = grad;
         ctx.fillRect(x, y, barWidth, h);
 
-        // Glowing peak-hold cap
         const peakY = Math.max(5, bottomAxisY - (spectralMode === 2 ? spectralPeakHeights[i] : h));
         ctx.fillStyle = isBreachedBand ? '#FBBF24' : (isLight ? '#059669' : '#34D399');
         ctx.fillRect(x, peakY, barWidth, 2);
@@ -2280,23 +2409,25 @@ function drawLivingSpectralEqualizer(timeSec, liveFreqData) {
     ctx.lineTo(canvas.width - padding, bottomAxisY);
     ctx.stroke();
 
-    const avgLow = lowEnergy / 3;
-    const avgVoice = voiceEnergy / 9;
+    const avgRumble = rumbleEnergy / 2;
+    const avgVoice = voiceEnergy / 8;
     const floorEl = document.getElementById('spectral-floor-readout');
     const voiceEl = document.getElementById('spectral-voice-status');
     const modeBadge = document.getElementById('spectral-mode-badge');
 
-    const degradedNoise = (activeAudioMeta && activeAudioMeta.is_degraded) || (avgLow > avgVoice * 1.25 && avgLow > 45);
-    if (floorEl) floorEl.textContent = `Peak: ${peakMaxVal} dBFS`;
-    if (voiceEl) {
-        voiceEl.textContent = degradedNoise ? 'Noise Floor High' : 'Voice Clear';
+    const degradedNoise = (currentAudioClarityPct !== null && currentAudioClarityPct < 65.0)
+        || (avgRumble > avgVoice * 1.45 && avgRumble > 58);
+
+    if (floorEl) floorEl.textContent = `Peak ${peakMaxVal} dBFS`;
+    if (voiceEl && !isPaused) {
+        voiceEl.textContent = degradedNoise ? 'Noise / Muffled' : 'Voice Clear';
         voiceEl.className = degradedNoise ? 'font-semibold text-amber-500 flex-none' : 'font-semibold text-emerald-600 dark:text-emerald-400 flex-none';
     }
-    if (modeBadge) {
-        modeBadge.textContent = degradedNoise ? 'Fan/Drop Noise' : spectralModes[spectralMode].name;
+    if (modeBadge && !isPaused) {
+        modeBadge.textContent = degradedNoise ? 'Noise Alert' : spectralModes[spectralMode].name;
         modeBadge.className = degradedNoise
-            ? 'text-xs text-amber-500 font-bold px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30'
-            : 'text-xs text-emerald-600 dark:text-emerald-400 font-bold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20';
+            ? 'text-xs text-amber-500 font-semibold whitespace-nowrap'
+            : 'text-xs text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap';
     }
 }
 
@@ -2437,7 +2568,11 @@ function initLivingVisualizers() {
             spectralMode = (spectralMode + 1) % spectralModes.length;
             const badge = document.getElementById('spectral-mode-badge');
             if (badge) badge.textContent = spectralModes[spectralMode].name;
-            drawLivingSpectralEqualizer(performance.now() / 1000);
+            drawLivingSpectralEqualizer(
+                performance.now() / 1000,
+                isPausedSnapshot ? frozenFreqData : null,
+                isPausedSnapshot
+            );
         });
     }
 
@@ -2614,12 +2749,7 @@ function initLivingVisualizers() {
         if (e.target === gatesModal) closeGatesModal();
     });
 
-    ['snr', 'latency', 'loss', 'jitter'].forEach(key => {
-        document.getElementById(`pie-slice-${key}`)?.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openGatesModal();
-        });
-    });
+    // Slice click now toggles lock inside initTile1QuadrantMorphing; Pop-Out View opens #gates-drilldown-modal.
 
     const stripCanvas = document.getElementById('network-strip-chart');
     const hoverMarker = document.getElementById('chart-hover-marker');
@@ -2765,11 +2895,26 @@ async function executePreFlightCheck() {
     if (!isOverrideMode) {
         const profileId = document.getElementById('select-golden-profile')?.value || 'GOLDEN-HC-FIBER';
         const targets = GOLDEN_TARGETS[profileId] || GOLDEN_TARGETS['GOLDEN-HC-FIBER'];
-        // WHY: Standby hides unverified numbers by leaving inputs empty; seed baseline targets right before the WebSocket probe overwrites them with live measurements.
         if (!document.getElementById('in-latency').value) document.getElementById('in-latency').value = targets.latency.toFixed(1);
         if (!document.getElementById('in-loss').value) document.getElementById('in-loss').value = targets.loss.toFixed(1);
         if (!document.getElementById('in-jitter').value) document.getElementById('in-jitter').value = targets.jitter.toFixed(1);
         if (!document.getElementById('in-ws-rtt').value) document.getElementById('in-ws-rtt').value = targets.ws_rtt.toFixed(1);
+    }
+
+    // Bind real acoustic clarity from active mic, currently loaded/paused audio, or default bench recording
+    if (!isMicActive) {
+        let sampleRef = activeAudioMeta || (selectedAudioSample ? courtAudioManifest[selectedAudioSample] : null);
+        if (!sampleRef) {
+            const stateCode = document.getElementById('input-state')?.value || courtroomId.split('-')[0] || '';
+            const benchSamples = getCourtAudioSamplesForBench(courtroomId, stateCode);
+            if (benchSamples && benchSamples.length > 0 && courtAudioManifest[benchSamples[0].id]) {
+                sampleRef = courtAudioManifest[benchSamples[0].id];
+            }
+        }
+        if (sampleRef && typeof sampleRef.measured_snr_db === 'number') {
+            currentSnrDb = sampleRef.measured_snr_db;
+            currentAudioClarityPct = typeof sampleRef.clarity_pct === 'number' ? sampleRef.clarity_pct : null;
+        }
     }
 
     const latVal = parseFloat(document.getElementById('in-latency').value);
@@ -2801,18 +2946,18 @@ async function executePreFlightCheck() {
     liveProbeHistory = [];
     latestEvaluationData = null;
 
-    // Keep Metric Cards & Tile 1 in neutral probing state until verdict arrives (no premature FAIL/PASS)
-    resetVisualAndMetricState('PROBING', 'PROBING...', true);
+    // Keep Metric Cards & Tile 1 in neutral probing state until verdict arrives
+    resetVisualAndMetricState('PROBING', 'Probing...', true);
     const donutSubEl = document.getElementById('donut-compliance-subtext');
     if (donutSubEl) {
         donutSubEl.textContent = 'PROBING';
-        donutSubEl.className = 'absolute top-0.5 left-0.5 z-20 text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30 leading-none';
+        donutSubEl.className = 'absolute top-0.5 left-0.5 z-20 text-[11px] font-bold uppercase tracking-wider text-amber-500 leading-none';
     }
     ['gate-latency-badge', 'gate-loss-badge', 'gate-jitter-badge', 'gate-ws-badge'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
             el.textContent = 'PROBING';
-            el.className = 'text-xs font-mono font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20 whitespace-nowrap';
+            el.className = 'text-xs font-mono font-semibold text-amber-500 whitespace-nowrap';
         }
     });
 
@@ -3092,7 +3237,9 @@ async function submitDiagnosticReport() {
         hardware: {
             mic_sample_rate_hz: currentSampleRate,
             snr_db: currentSnrDb,
-            mic_device_name: micDeviceLabel
+            mic_device_name: micDeviceLabel,
+            audio_clarity_pct: currentAudioClarityPct,
+            audio_source_id: currentPlayingSample || selectedAudioSample || (isMicActive ? 'LIVE_MIC' : null)
         },
         golden_profile_id: goldenProfileId,
         idempotency_key: idempotencyKey,
@@ -3219,36 +3366,37 @@ function renderVerdictResult(data) {
         if (content) content.classList.add('border-l-emerald-500');
         title.textContent = '4/4 Gates Cleared';
         verdictBadge.textContent = 'CLEARED';
-        verdictBadge.className = 'px-1.5 py-0.5 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 whitespace-nowrap flex-none';
+        verdictBadge.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap flex-none';
         iconContainer.innerHTML = '<svg class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
         if (btnEmergency) btnEmergency.classList.add('hidden');
 
         const audioRate = Math.round((currentSampleRate || 48000) / 1000);
-        summaryText.textContent = `Audio: ${audioRate} kHz (SNR ${currentSnrDb.toFixed(1)} dB) | Uplink: Low-Jitter Leased Line | Session Ready`;
+        const clarityPart = currentAudioClarityPct !== null ? ` • Clarity ${currentAudioClarityPct}%` : '';
+        summaryText.textContent = `Audio ${audioRate} kHz (${currentSnrDb.toFixed(1)} dB${clarityPart}) | WAN Healthy | Session Ready`;
     } else if (verdict === 'DEGRADED') {
         if (content) content.classList.add('border-l-amber-500');
         const breachCount = reasonCodes.length > 0 ? reasonCodes.length : 1;
-        title.textContent = `${breachCount} Gate Breach${breachCount > 1 ? 'es' : ''}`;
-        verdictBadge.textContent = 'BLOCKED';
-        verdictBadge.className = 'px-1.5 py-0.5 rounded text-xs font-semibold bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 whitespace-nowrap flex-none';
+        title.textContent = `${breachCount} Gate Warning${breachCount > 1 ? 's' : ''}`;
+        verdictBadge.textContent = 'DEGRADED';
+        verdictBadge.className = 'text-xs font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap flex-none';
         iconContainer.innerHTML = '<svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 1 21 23 21 12 2"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
         if (btnEmergency) {
             btnEmergency.classList.remove('hidden');
             btnEmergency.textContent = 'Local Audio Buffer';
         }
-        summaryText.textContent = reasonCodes.join(' • ') || evaluation.summary || "Sub-optimal telemetry detected. Remediation required.";
+        summaryText.textContent = reasonCodes.join(' • ') || evaluation.summary || "Sub-optimal telemetry detected.";
     } else {
         if (content) content.classList.add('border-l-rose-500');
         const breachCount = reasonCodes.length > 0 ? reasonCodes.length : 1;
         title.textContent = `${breachCount} P0 Breach${breachCount > 1 ? 'es' : ''}`;
-        verdictBadge.textContent = 'CRITICAL NO-GO';
-        verdictBadge.className = 'px-1.5 py-0.5 rounded text-xs font-semibold bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-500/30 whitespace-nowrap flex-none';
+        verdictBadge.textContent = 'NO-GO';
+        verdictBadge.className = 'text-xs font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap flex-none';
         iconContainer.innerHTML = '<svg class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
         if (btnEmergency) {
             btnEmergency.classList.remove('hidden');
             btnEmergency.textContent = 'Local Audio Buffer';
         }
-        summaryText.textContent = reasonCodes.join(' • ') || evaluation.summary || "Critical telemetry breach. Frame loss will corrupt live transcription.";
+        summaryText.textContent = reasonCodes.join(' • ') || evaluation.summary || "Critical telemetry breach. Frame loss will disrupt transcription.";
     }
 
     const alignVal = evaluation.golden_alignment ? Number(evaluation.golden_alignment.alignment_pct.toFixed(1)) : null;
@@ -3462,17 +3610,17 @@ async function pollFleetOverview() {
             const healthVal = data.fleet_health_pct !== undefined ? data.fleet_health_pct : 100.0;
             fleetHealthEl.textContent = `${healthVal.toFixed(1)}%`;
             fleetHealthEl.className = healthVal < 100.0
-                ? "font-mono font-semibold status-degraded-text text-xs"
-                : "font-mono font-semibold status-optimal-text text-xs";
+                ? "font-mono font-semibold text-amber-500 text-xs tabular-nums"
+                : "font-mono font-semibold text-emerald-500 text-xs tabular-nums";
         }
 
         const incCountEl = document.getElementById('stat-incidents-count');
         if (incCountEl) {
             const incCount = data.recent_critical_incidents || 0;
-            incCountEl.textContent = `${incCount} P0`;
+            incCountEl.textContent = `${incCount} Open P0`;
             incCountEl.className = incCount > 0
-                ? "font-mono font-semibold status-critical-text text-xs"
-                : "font-mono font-semibold status-optimal-text text-xs";
+                ? "font-mono font-semibold text-rose-500 text-xs tabular-nums"
+                : "font-mono font-semibold text-[var(--text-secondary)] text-xs tabular-nums";
         }
 
         render11StatesDeployment(data.regions || []);
@@ -3572,7 +3720,7 @@ function render11StatesDeployment(regions) {
             healthText = "0.0%";
             healthClass = "status-critical-text font-bold text-xs tabular-nums";
             dotClass = "bg-rose-500";
-            statusBadge = `<span class="text-xs font-mono badge-critical px-1 rounded ml-1 font-semibold">P0</span>`;
+            statusBadge = `<span class="text-xs font-mono text-rose-500 ml-1.5 font-semibold">P0</span>`;
         } else if (reg && reg.degraded_count > 0) {
             healthText = `${reg.healthy_pct || 50.0}%`;
             healthClass = "status-degraded-text font-semibold text-xs tabular-nums";
@@ -3588,25 +3736,24 @@ function render11StatesDeployment(regions) {
             dotClass = "bg-slate-500";
         }
 
-        // Von Restorff Effect: Highlight currently targeted bench state
+        // Von Restorff Effect: Subtle highlight for active bench state (zero green pills)
         const isCurrentTarget = (code === currentTargetState);
         const isDrawerOpen = expandedStateDrawers.has(code);
 
         const stateCard = document.createElement('div');
-        stateCard.className = `state-item transition-colors rounded ${isCurrentTarget ? 'bg-emerald-500/10 border border-emerald-500/30' : 'hover:bg-[var(--bg-sub)]'}`;
+        stateCard.className = `state-item transition-colors rounded ${isCurrentTarget ? 'bg-[var(--bg-sub)]/80 border border-[var(--border-alpha-hover)]' : 'hover:bg-[var(--bg-sub)]'}`;
 
         const selectedBenchId = document.getElementById('input-courtroom-id')?.value?.trim() || '';
-        const scrollHint = unitCount > 3 ? `<span class="text-[11px] font-mono text-emerald-500 font-semibold">${unitCount} units • scroll</span>` : '';
+        const scrollHint = '';
 
         stateCard.innerHTML = `
             <div class="state-grid-row p-1.5 px-2 cursor-pointer select-none state-header text-xs">
                 <div class="flex items-center space-x-1.5 flex-none">
                     <span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>
-                    <span class="font-bold w-6 text-xs ${isCurrentTarget ? 'status-optimal-text' : 'text-[var(--text-primary)]'}">${code}</span>
+                    <span class="font-bold w-6 text-xs ${isCurrentTarget ? 'text-[var(--text-primary)] underline decoration-emerald-500/70' : 'text-[var(--text-primary)]'}">${code}</span>
                 </div>
                 <div class="flex items-center space-x-1.5 truncate">
                     <span class="text-label-contrast text-xs font-semibold truncate">${stateMeta.name}</span>
-                    ${isCurrentTarget ? '<span class="text-xs badge-optimal px-1.5 py-0.2 rounded font-semibold ml-1">ACTIVE</span>' : ''}
                     ${statusBadge}
                 </div>
                 <div class="text-right text-header-contrast text-xs tabular-nums font-semibold">${unitCount}</div>
@@ -3615,8 +3762,8 @@ function render11StatesDeployment(regions) {
 
             <!-- Inline Units Disclosure Drawer -->
             <div class="units-drawer ${isDrawerOpen ? '' : 'hidden'} p-2 bg-[var(--bg-surface)] border-t border-[var(--border-alpha)] space-y-1" data-drawer-state="${code}">
-                <div class="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)] uppercase tracking-wider mb-1 whitespace-nowrap">
-                    <span class="font-semibold truncate">${stateMeta.name} Benches (${stateMeta.seat.split('(')[0].trim()})</span>
+                <div class="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)] tracking-wide mb-1 whitespace-nowrap">
+                    <span class="font-medium truncate">${stateMeta.seat.split('(')[0].trim()} • ${unitCount} units</span>
                     ${scrollHint}
                 </div>
                 <div class="space-y-1 max-h-52 pr-1 overflow-y-auto">
@@ -3634,14 +3781,14 @@ function render11StatesDeployment(regions) {
                                     ${(function() {
                                         const sampleList = getCourtAudioSamplesForBench(b.id, code);
                                         return sampleList.map(s => `
-                                            <button type="button" data-bench="${b.id}" data-state="${code}" data-name="${b.name}" data-sample="${s.sample}" data-sample-id="${s.id}" class="btn-sample-bubble w-7 h-7 rounded-full bg-slate-800 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs font-bold font-mono flex items-center justify-center transition-all pressable" data-court-tooltip="${s.sample}: ${s.language} • ${s.court}${s.is_degraded ? ' (Fan/Drop Degraded)' : ''}">
+                                            <button type="button" data-bench="${b.id}" data-state="${code}" data-name="${b.name}" data-sample="${s.sample}" data-sample-id="${s.id}" class="btn-sample-bubble w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-[var(--text-primary)] border border-[var(--border-alpha-hover)] text-xs font-bold font-mono flex items-center justify-center transition-all pressable" data-court-tooltip="${s.sample}: ${s.language}">
                                                 ${s.sample}
                                             </button>
                                         `).join('');
                                     })()}
                                 </div>
                                 <button type="button" data-bench="${b.id}" data-state="${code}" data-name="${b.name}" class="btn-sub-play px-2 py-0.5 rounded text-xs font-semibold bg-slate-700 border border-slate-600 text-white hidden pressable"><span>Play</span><svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
-                                <button type="button" data-bench="${b.id}" data-state="${code}" data-name="${b.name}" class="btn-sub-test px-2 py-0.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white pressable transition-colors" data-court-tooltip="Run pre-flight acoustic and WAN test on ${b.id}">
+                                <button type="button" data-bench="${b.id}" data-state="${code}" data-name="${b.name}" class="btn-sub-test px-2 py-0.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white pressable transition-colors">
                                     Test
                                 </button>
                             </div>
@@ -3709,7 +3856,7 @@ function render11StatesDeployment(regions) {
     });
 }
 
-function resetVisualAndMetricState(subText = 'IDLE', passCountText = 'SELECT BENCH', keepRouteBadge = false) {
+function resetVisualAndMetricState(subText = 'IDLE', passCountText = '--', keepRouteBadge = false) {
     const rLat = document.getElementById('readout-latency');
     if (rLat) { rLat.textContent = '--'; rLat.className = 'font-bold text-base tabular-nums font-mono text-[var(--text-muted)]'; }
     const rLoss = document.getElementById('readout-loss');
@@ -3723,7 +3870,7 @@ function resetVisualAndMetricState(subText = 'IDLE', passCountText = 'SELECT BEN
         const el = document.getElementById(id);
         if (el) {
             el.textContent = '--';
-            el.className = 'text-xs font-bold tabular-nums text-[var(--text-muted)] flex-none ml-auto';
+            el.className = 'text-xs font-semibold tabular-nums text-[var(--text-muted)] flex-none';
         }
     });
     ['warn-latency', 'warn-loss', 'warn-jitter', 'warn-ws-rtt'].forEach(id => {
@@ -3741,16 +3888,16 @@ function resetVisualAndMetricState(subText = 'IDLE', passCountText = 'SELECT BEN
     if (!keepRouteBadge) {
         const routeBadge = document.getElementById('telemetry-route-badge');
         if (routeBadge) {
-            routeBadge.textContent = 'Route: Standby';
-            routeBadge.className = 'text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-500/10 px-2 py-0.5 rounded border border-[var(--border-alpha)]';
+            routeBadge.textContent = '';
+            routeBadge.className = 'text-xs font-medium text-[var(--text-muted)]';
         }
     }
 
     ['gate-latency-badge', 'gate-loss-badge', 'gate-jitter-badge', 'gate-ws-badge'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
-            el.textContent = 'STANDBY';
-            el.className = 'text-xs font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-500/10 text-slate-500 border border-slate-500/20 whitespace-nowrap';
+            el.textContent = '--';
+            el.className = 'text-xs font-mono font-semibold text-[var(--text-muted)] whitespace-nowrap';
         }
     });
 
@@ -3759,12 +3906,12 @@ function resetVisualAndMetricState(subText = 'IDLE', passCountText = 'SELECT BEN
     const donutCount = document.getElementById('donut-gates-pass-count');
     if (donutScore) donutScore.textContent = '--%';
     if (donutSub) {
-        donutSub.textContent = subText;
-        donutSub.className = 'absolute top-1 left-0.5 z-20 text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-500/10 text-[var(--text-secondary)] border border-[var(--border-alpha)] leading-none';
+        donutSub.textContent = subText === 'IDLE' ? '' : subText;
+        donutSub.className = 'absolute top-0.5 left-0.5 z-20 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] leading-none';
     }
     if (donutCount) {
         donutCount.textContent = passCountText;
-        donutCount.className = 'font-bold text-xs text-[var(--text-primary)]';
+        donutCount.className = 'font-semibold text-xs text-[var(--text-muted)]';
     }
 
     ['pie-slice-snr', 'pie-slice-latency', 'pie-slice-loss', 'pie-slice-jitter'].forEach(id => {
@@ -3776,7 +3923,7 @@ function resetVisualAndMetricState(subText = 'IDLE', passCountText = 'SELECT BEN
         const el = document.getElementById(id);
         if (el) {
             el.textContent = 'STANDBY';
-            el.className = 'text-xs px-1.5 py-0.5 rounded font-bold bg-slate-500/10 text-[var(--text-secondary)] border border-slate-500/20 whitespace-nowrap';
+            el.className = 'text-xs font-bold text-[var(--text-secondary)] whitespace-nowrap';
         }
     });
     ['dot-gate-snr', 'dot-gate-latency', 'dot-gate-loss', 'dot-gate-jitter'].forEach(id => {
@@ -3790,12 +3937,12 @@ function resetVisualAndMetricState(subText = 'IDLE', passCountText = 'SELECT BEN
 
     const packetRating = document.getElementById('packet-stability-rating');
     if (packetRating) {
-        packetRating.textContent = keepRouteBadge ? 'Standby • Unverified' : 'Standby • --% Loss';
-        packetRating.className = 'text-xs text-[var(--text-secondary)] font-bold px-2 py-0.5 rounded bg-slate-500/10 border border-[var(--border-alpha)] whitespace-nowrap';
+        packetRating.textContent = '--';
+        packetRating.className = 'text-xs text-[var(--text-muted)] font-semibold whitespace-nowrap';
     }
     const packetBufferPct = document.getElementById('packet-buffer-pct');
     if (packetBufferPct) {
-        packetBufferPct.textContent = keepRouteBadge ? 'Ready • Awaiting Probe' : 'Standby (--)';
+        packetBufferPct.textContent = '--';
         packetBufferPct.className = 'font-bold text-[var(--text-muted)] font-mono text-xs';
     }
     const packetBufferFill = document.getElementById('packet-buffer-fill');
@@ -3823,32 +3970,23 @@ function setCleanZeroBootState() {
     if (tierBadge) tierBadge.textContent = 'UNSELECTED';
 
     if (!isMicActive) {
-        currentSnrDb = 28.0;
+        currentSnrDb = 24.0;
+        currentAudioClarityPct = null;
         const snrEl = document.getElementById('live-snr-db');
-        if (snrEl) snrEl.textContent = `${currentSnrDb.toFixed(1)} dB`;
+        if (snrEl) snrEl.textContent = '--';
         if (typeof updateAcousticBadges === 'function') updateAcousticBadges();
     }
 
     const idleTitle = document.getElementById('idle-posture-title');
-    const idleBadge = document.getElementById('idle-posture-badge');
     const idleDesc = document.getElementById('idle-posture-desc');
-    const idlePill = document.getElementById('idle-posture-pill');
-    if (idleTitle) idleTitle.textContent = 'Judicial Readiness Standby';
-    if (idleBadge) {
-        idleBadge.textContent = 'AWAITING BENCH';
-        idleBadge.className = 'text-xs px-1.5 py-0.5 rounded font-mono font-semibold bg-slate-500/10 text-[var(--text-secondary)] border border-[var(--border-alpha)] whitespace-nowrap';
-    }
-    if (idleDesc) idleDesc.textContent = 'Select a courtroom bench above to run real-time acoustic and WAN telemetry.';
-    if (idlePill) {
-        idlePill.textContent = 'Zero-Boot Clean';
-        idlePill.className = 'text-xs font-mono text-[var(--text-muted)] px-2 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-alpha)] whitespace-nowrap flex-none';
-    }
+    if (idleTitle) idleTitle.textContent = 'Select a courtroom bench above to run acoustic and WAN checks.';
+    if (idleDesc) idleDesc.textContent = 'Telemetry stays clear until a bench is selected and tested.';
 
     isProbeSnapshotActive = false;
     testedProbeHistory = [];
     latestEvaluationData = null;
 
-    resetVisualAndMetricState('IDLE', 'SELECT BENCH', false);
+    resetVisualAndMetricState('IDLE', '--', false);
     drawStandbyAudioVisualizers();
 }
 
@@ -3860,17 +3998,21 @@ function setTelemetryStandbyState(courtroomId, benchName) {
     isProbeSnapshotActive = false;
     testedProbeHistory = [];
     latestEvaluationData = null;
-    resetVisualAndMetricState('STANDBY', 'READY TO TEST', true);
+    resetVisualAndMetricState('STANDBY', 'Ready', true);
 }
 
 async function selectBenchForDiagnostic(courtroomId, stateCode, benchName, autoRun = false) {
     if (!isMicActive && typeof stopCourtroomAudio === 'function' && currentPlayingBench && currentPlayingBench !== courtroomId) {
         stopCourtroomAudio();
     }
+    selectedAudioSample = null;
     if (!isMicActive && !isCourtAudioActivelyPlaying()) {
-        currentSnrDb = 28.0;
+        const samples = getCourtAudioSamplesForBench(courtroomId, stateCode);
+        const firstEntry = samples && samples[0] ? courtAudioManifest[samples[0].id] : null;
+        currentSnrDb = (firstEntry && typeof firstEntry.measured_snr_db === 'number') ? firstEntry.measured_snr_db : 24.0;
+        currentAudioClarityPct = (firstEntry && typeof firstEntry.clarity_pct === 'number') ? firstEntry.clarity_pct : null;
         const snrEl = document.getElementById('live-snr-db');
-        if (snrEl) snrEl.textContent = `${currentSnrDb.toFixed(1)} dB`;
+        if (snrEl) snrEl.textContent = '--';
         if (typeof updateAcousticBadges === 'function') updateAcousticBadges();
     }
     currentTargetState = stateCode;
@@ -3880,19 +4022,9 @@ async function selectBenchForDiagnostic(courtroomId, stateCode, benchName, autoR
     updateLanguageModelsForState(stateCode, courtroomId);
 
     const idleTitle = document.getElementById('idle-posture-title');
-    const idleBadge = document.getElementById('idle-posture-badge');
     const idleDesc = document.getElementById('idle-posture-desc');
-    const idlePill = document.getElementById('idle-posture-pill');
-    if (idleTitle) idleTitle.textContent = `${courtroomId} Armed & Paired`;
-    if (idleBadge) {
-        idleBadge.textContent = 'BENCH READY';
-        idleBadge.className = 'text-xs px-1.5 py-0.5 rounded font-mono font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 whitespace-nowrap';
-    }
-    if (idleDesc) idleDesc.textContent = `${benchName} loaded. Click Verify Courtroom (Enter) to run 50-packet telemetry probe.`;
-    if (idlePill) {
-        idlePill.textContent = `Ready • ${courtroomId}`;
-        idlePill.className = 'text-xs font-mono font-semibold text-emerald-500 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 whitespace-nowrap flex-none';
-    }
+    if (idleTitle) idleTitle.textContent = `${courtroomId} — ${benchName}`;
+    if (idleDesc) idleDesc.textContent = `Bench selected. Click Verify Courtroom (Enter) to run WAN + acoustic checks, or Play Court Audio.`;
 
     const presidingEl = document.getElementById('bench-presiding-text');
     if (presidingEl) {
@@ -4075,7 +4207,10 @@ function renderIncidentsTable(incidents) {
 
     const headerCount = document.getElementById('incident-header-count');
     if (headerCount) {
-        headerCount.textContent = list.length === incidents.length ? `${list.length} Logged` : `${list.length} of ${incidents.length}`;
+        const openP0 = incidents.filter(i => i.severity === 'CRITICAL' && !String(i.linear_status || '').startsWith('RESOLVED') && !String(i.linear_status || '').startsWith('CLOSED')).length;
+        headerCount.textContent = list.length === incidents.length
+            ? `${openP0} Open P0 / ${list.length} Logged`
+            : `${list.length} Shown (${incidents.length} Total)`;
     }
 
     if (incidentSortConfig.column) {
@@ -4731,31 +4866,42 @@ document.addEventListener('click', (e) => {
 });
 
 // -------------------------------------------------------------
-// 14. Airtable Sync Trigger (Slide-Out Slider with Auto-Retract)
+// 14. Airtable Sync Trigger (In-Place Flip + Rhythmic Pulse)
 // -------------------------------------------------------------
-let airtableSliderTimer = null;
+let airtableFlipTimer = null;
 const btnSyncAirtable = document.getElementById('btn-sync-airtable');
 if (btnSyncAirtable) {
     btnSyncAirtable.addEventListener('click', async () => {
         const syncTimeEl = document.getElementById('header-airtable-sync-time');
-        if (syncTimeEl) syncTimeEl.textContent = 'Syncing...';
-        btnSyncAirtable.classList.add('sync-sliding-active');
+        const pulseDot = btnSyncAirtable.querySelector('.airtable-pulse-dot');
+        if (airtableFlipTimer) clearTimeout(airtableFlipTimer);
 
-        if (airtableSliderTimer) clearTimeout(airtableSliderTimer);
+        if (syncTimeEl) {
+            syncTimeEl.textContent = 'Syncing';
+            syncTimeEl.className = 'font-semibold text-emerald-500 truncate';
+        }
+        if (pulseDot) pulseDot.className = 'airtable-pulse-dot inline-block w-2 h-2 rounded-full bg-emerald-500 flex-none';
+        btnSyncAirtable.classList.add('airtable-flip-active', 'airtable-syncing');
 
         try {
             const res = await fetch('/api/v1/sync/airtable', { method: 'POST' });
             const data = await res.json();
             const count = data.synced_count || getTotalBenchesCount();
+            btnSyncAirtable.classList.remove('airtable-syncing');
             if (syncTimeEl) syncTimeEl.textContent = `Synced (${count})`;
             showUndoToast(`Airtable Sync Complete: Synchronized ${count} active courtroom records.`, null, 3000);
         } catch (e) {
-            if (syncTimeEl) syncTimeEl.textContent = 'Error';
+            btnSyncAirtable.classList.remove('airtable-syncing');
+            if (syncTimeEl) {
+                syncTimeEl.textContent = 'Sync Error';
+                syncTimeEl.className = 'font-semibold text-rose-500 truncate';
+            }
+            if (pulseDot) pulseDot.className = 'airtable-pulse-dot inline-block w-2 h-2 rounded-full bg-rose-500 flex-none';
             showUndoToast('Airtable sync error: ' + e.message, null, 3000);
         } finally {
-            airtableSliderTimer = setTimeout(() => {
-                btnSyncAirtable.classList.remove('sync-sliding-active');
-            }, 2500);
+            airtableFlipTimer = setTimeout(() => {
+                btnSyncAirtable.classList.remove('airtable-flip-active', 'airtable-syncing');
+            }, 2200);
         }
     });
 }
@@ -5030,7 +5176,10 @@ if (mainPlayBtn) {
         }
         const stateCode = (document.getElementById('input-state')?.value) || (rawVal.split('-')[0]) || 'DL';
         const benchName = document.getElementById('input-bench-name')?.value || rawVal;
-        playCourtroomAudio(stateCode, rawVal, benchName);
+        const activeSampleKey = (currentPlayingBench === rawVal && currentPlayingSample)
+            ? currentPlayingSample
+            : (selectedAudioSample && selectedAudioSample.startsWith(rawVal) ? selectedAudioSample : null);
+        playCourtroomAudio(stateCode, rawVal, benchName, activeSampleKey);
     });
 }
 updateReadinessStepper('idle');
@@ -5073,14 +5222,15 @@ function initThemedTooltipsAndPopovers() {
 
     const positionFixed = (popover, rect) => {
         if (!popover) return;
-        const pad = 8;
+        const pad = 10;
         const w = popover.offsetWidth || 260;
         const h = popover.offsetHeight || 42;
         let left = rect.left + (rect.width / 2) - (w / 2);
         left = Math.max(pad, Math.min(window.innerWidth - w - pad, left));
-        let top = rect.top - h - 8;
-        if (top < 42) {
-            top = rect.bottom + 8;
+        let top = rect.top - h - 12;
+        if (top < 46) {
+            // Avoid covering buttons directly under header rows by placing slightly further clear or shifting to side
+            top = Math.min(window.innerHeight - h - pad, rect.bottom + 14);
         }
         popover.style.left = `${Math.round(left)}px`;
         popover.style.top = `${Math.round(top)}px`;
