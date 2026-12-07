@@ -184,9 +184,9 @@ The system includes **30 comprehensive unit and integration tests** covering val
 
 ```text
 ============================= test session starts =============================
-platform win32 -- Python 3.11.7, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\admin\Documents\Adalat\venv\Scripts\python.exe
+platform win32 -- Python 3.11.7, pytest-9.2.0, pluggy-1.7.0 -- .\.venv\Scripts\python.exe
 cachedir: .pytest_cache
-rootdir: C:\Users\admin\Documents\Adalat
+rootdir: <repo-root>
 plugins: anyio-4.16.0, asyncio-1.5.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
 collecting ... collected 30 items

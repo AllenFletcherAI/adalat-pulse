@@ -649,7 +649,7 @@
 ## ADR-039: Authentic Public Courtroom Recordings, Non-Clipped 1080p Viewport Fit, Probe Sequencing Integrity, Unified Scoring & Premium Arc/Visualizer Redesign
 - **Date & Model:** 2026-11-26 | Designed with Claude Sonnet 4.6
 - **Status:** Accepted — Ready for Implementation
-- **Context & Problem:** A multimodal review of [Screen Recording 2026-11-26 183033.mp4](file:///c:/Users/admin/Documents/Adalat/Screen%20Recording%202026-11-26%20183033.mp4) (`04:43.63`, `1872x970` Edge window) plus full codebase inspection identified 18 critical UX, audio-authenticity, sequencing, and visual craft defects:
+- **Context & Problem:** A multimodal review of Screen Recording 2026-11-26 183033.mp4 (`04:43.63`, `1872x970` Edge window) plus full codebase inspection identified 18 critical UX, audio-authenticity, sequencing, and visual craft defects:
   1. **Viewport clipping at standard browser chrome height (~892px visible):** Bottom row tiles (`ASR Quality Gates`, `Spectral Equalizer`, `Packet Stream`) clip off below the fold on 1080p maximized browsers.
   2. **Synthetic AI TTS audio & duplicate/missing official court languages:** Playing `AP-HC-AMR01`, `RJ-DC-JPR02`, and `RJ-TL-AJM01` exposed synthetic TTS voices (`edge-tts`/Google TTS), missing regional language clips (`AP` had two English clips and zero Telugu; multi-language state courts only had two fixed clips), and zero ASR error/drop highlighting on degraded playback.
   3. **Premature hardcoded probe results:** `runRealWebSocketProbe()` hardcoded `isRajasthanP0` (`RJ-DC-JPR02` -> `395ms`, `4.2%`) and updated metric cards and Tile 1 (`FAIL 42%`) mid-probe before completion instead of showing final results after probe submission completes.
