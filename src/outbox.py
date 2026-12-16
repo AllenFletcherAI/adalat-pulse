@@ -39,7 +39,8 @@ _INCIDENT_FIELD = {"slack": "slack_status", "linear": "linear_status"}
 
 
 def backoff_seconds(attempts: int) -> float:
-    return min(5.0 * 2 ** attempts, BACKOFF_CAP_S) + random.uniform(0.0, 1.0)
+    # Exponent clamp: a CRITICAL row retries forever, and 2 ** 1024 overflows a float.
+    return min(5.0 * 2 ** min(attempts, 10), BACKOFF_CAP_S) + random.uniform(0.0, 1.0)
 
 
 def _transient(res: SendResult) -> bool:
@@ -72,21 +73,41 @@ async def process_due() -> int:
     rows = claim_outbox_rows()
     airtable_rows: List[Dict[str, Any]] = []
     for row in rows:
-        if not _CONFIGURED[row["kind"]]():
-            finish_outbox_row(row, "SKIPPED", last_error="NOT_CONFIGURED")
-            continue
-        payload = json.loads(row["payload_json"])
-        if row["kind"] == "slack":
-            _record(row, await alerts.send_slack(payload))
-        elif row["kind"] == "linear":
-            check_existing = row["attempts"] > 0 or row["was_in_flight"]
-            _record(row, await alerts.send_linear(payload["linear_input"], payload["marker"], check_existing))
-        else:
-            airtable_rows.append(row)
+        try:
+            if not _CONFIGURED[row["kind"]]():
+                finish_outbox_row(row, "SKIPPED", last_error="NOT_CONFIGURED")
+            elif row["kind"] == "airtable":
+                json.loads(row["payload_json"])  # reject a corrupt row here, not inside a batch
+                airtable_rows.append(row)
+            else:
+                await _send_one(row)
+        except Exception as e:
+            _park(row, e)
 
     for i in range(0, len(airtable_rows), AIRTABLE_BATCH_SIZE):
-        await _send_airtable_chunk(airtable_rows[i:i + AIRTABLE_BATCH_SIZE])
+        chunk = airtable_rows[i:i + AIRTABLE_BATCH_SIZE]
+        try:
+            await _send_airtable_chunk(chunk)
+        except Exception as e:
+            for row in chunk:
+                _park(row, e)
     return len(rows)
+
+
+async def _send_one(row: Dict[str, Any]) -> None:
+    payload = json.loads(row["payload_json"])
+    if row["kind"] == "slack":
+        _record(row, await alerts.send_slack(payload))
+    else:
+        check_existing = row["attempts"] > 0 or row["was_in_flight"]
+        _record(row, await alerts.send_linear(payload["linear_input"], payload["marker"], check_existing))
+
+
+def _park(row: Dict[str, Any], error: Exception) -> None:
+    """An unexpected error on one row reschedules that row only; the rest of the tick goes on."""
+    log.exception("Outbox row %s (%s) raised; rescheduled.", row["id"], row["kind"])
+    finish_outbox_row(row, "PENDING", next_attempt_at=time.time() + backoff_seconds(row["attempts"]),
+                      last_error=f"ERROR: {type(error).__name__}")
 
 
 async def _send_airtable_chunk(chunk: List[Dict[str, Any]]) -> None:

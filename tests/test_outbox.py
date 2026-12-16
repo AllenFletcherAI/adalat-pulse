@@ -173,6 +173,21 @@ def test_newer_enqueue_voids_inflight_lease(services):
 
 
 @pytest.mark.asyncio
+async def test_poison_row_does_not_stall_others(services, admin_headers):
+    await _post(admin_headers, **CRITICAL)
+    with get_connection() as conn:
+        conn.execute("UPDATE outbox SET payload_json = 'not json' WHERE kind = 'slack'")
+        conn.execute("UPDATE outbox SET attempts = 2000 WHERE kind = 'linear'")
+    services.linear_existing = []
+    services.slack_status = 500
+    await outbox.process_due()
+    rows = _rows()
+    assert rows["airtable"]["status"] == "DONE" and rows["linear"]["status"] == "DONE"
+    assert rows["slack"]["status"] == "PENDING" and rows["slack"]["last_error"] == "ERROR: JSONDecodeError"
+    assert outbox.backoff_seconds(2000) <= outbox.BACKOFF_CAP_S + 1
+
+
+@pytest.mark.asyncio
 async def test_overdue_critical_alert_is_reported(services, admin_headers, caplog):
     services.slack_status = 500
     await _post(admin_headers, **CRITICAL)
