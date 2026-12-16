@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     WS_MAX_CONNECTIONS: int = 200
     WS_MAX_MESSAGE_BYTES: int = 1024
     WS_MAX_MESSAGES_PER_SEC: int = 50
+    # Error reporting is off unless a DSN is set. No PII, headers, cookies or bodies are sent.
+    SENTRY_DSN: Optional[str] = None
 
     # External Integrations
     AIRTABLE_API_KEY: Optional[str] = None

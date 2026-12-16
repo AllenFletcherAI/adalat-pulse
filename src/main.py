@@ -18,6 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 from src.config import settings
+from src.observability import init_sentry, setup_logging
 from src.auth import Operator, require_admin, require_operator, require_state_access
 from src.models import (
     normalize_courtroom_id,
@@ -53,6 +54,8 @@ from src.airtable_sync import airtable_configured, airtable_fields
 from src import outbox
 
 
+setup_logging()
+init_sentry()
 logger = logging.getLogger("adalat.api")
 
 # Map 11 verified Adalat AI partner state codes to human-readable Indian state names
