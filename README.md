@@ -174,11 +174,11 @@ docker compose up --build
 
 ## 8. Verification & Test Receipts
 
-**95 tests** (observed 2026-12-16, `pytest -v tests/`, all passed; `node -c src/static/app.js` exit 0):
+**96 tests** (observed 2026-12-16, `pytest -v tests/`, all passed; `node -c src/static/app.js` exit 0):
 
 | File | Tests | Covers |
 | --- | --- | --- |
-| `test_security.py` | 27 | tokens, state RBAC, input cleaning, headers, CORS, WebSocket limits |
+| `test_security.py` | 28 | tokens, state RBAC, input cleaning, headers, CORS, WebSocket limits, probe never fakes faults |
 | `test_evaluator.py` | 17 | Koyal quality gates, NaN/Inf rejection, answers cannot clear CRITICAL |
 | `test_outbox.py` | 11 | same-transaction queueing, crash recovery, Linear dedupe, Airtable batches, poison rows |
 | `test_api.py` | 7 | REST endpoints |

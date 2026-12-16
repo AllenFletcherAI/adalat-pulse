@@ -71,7 +71,7 @@ Expected: `DEGRADED`, then "Elevated packet loss detected (1.2%). Which network 
 
 ## Segment 4 (2:50 to 4:00): the peak, an answer that is not enough
 
-The dashboard does not show interview questions yet (see "Known gaps"), so the answer also goes through the API.
+The dashboard shows questions only for checks it ran itself, and Segment 3 sent its report from the terminal, so the answer also goes through the API.
 
 **Screen:** send the technician's answer for the same report:
 
@@ -122,7 +122,7 @@ Stop there. Do not add a summary slide after the ask.
 
 ## Known gaps (say them if asked; do not hide them)
 
-- The dashboard does not yet show interview questions or send answers. The API does both (Segments 3 and 4).
+- The dashboard answers questions only for its own checks, and its own checks always use the measured network values, so a degraded reading on stage comes from the API (Segments 3 and 4).
 - Override inputs are a visual preview only; Verify always submits the measured values.
 - Delivery is at-least-once. A Linear retry checks for an existing issue first, but that check depends on Linear's search index (best-effort).
 - One server process only. Backups are local; copy `data/backups/` off the machine for disaster recovery.
