@@ -684,3 +684,30 @@
      - Simplify `JURISDICTION_LANGUAGE_MODELS` into plain jurisdiction language choices, fix `playCourtroomAudio()` state tracking, collapse duplicate English teleprompters cleanly, strip static pills and unearned green styling, keep frozen paused visualizer frames, fix `Verify` to expand rightward without cursor jump, replace `Airtable` slide-out text with an in-place pulsing flip, smooth Tile 1 morphing with untruncated labels + middle-click slice lock (`button === 1`), and reconcile incident header counts.
 - **Decision & Tradeoffs:** Chose Option 2. Storing 103 concise (`15–20s`, 48–64 kbps) unique `.mp3` recordings (~12–16 MB total) eliminates every shared clip while keeping offline/edge startup instant; separating `SNR` and spectral voice-clarity penalties cleanly preserves backward compatibility with existing threshold checks (`PACKET_LOSS_CRITICAL_PCT`, `SNR_CRITICAL_DB`, etc.) while making blurry audio accurately reduce readiness scores.
 - **When to Reconsider:** When live court RTSP/WebRTC feeds replace local sample clips or Adalat AI expands beyond the 11 partner states.
+
+---
+
+## ADR-041: Phase 2 Hardening - Safety Gates, Operator Tokens, Strict Boundaries and Honest UI
+- **Date & Model:** 2026-12-16 | Claude Opus 5.5
+- **Status:** Accepted - Verified (69 tests pass; Lighthouse desktop Accessibility 100, Best Practices 100)
+- **Supersedes:** ADR-005 Level 3, in part. A typed interview answer no longer clears every gray area. See decision 1.
+- **Context & Problem:** The Phase 1 audit (`docs/AUDIT_PHASE1.md`) proved these defects:
+  1. A NaN SNR evaluated as OPTIMAL.
+  2. A typed answer ("fan switched off", "switched to 4G") turned a CRITICAL reading into DEGRADED with `can_start_session = True`.
+  3. Every write endpoint was unauthenticated.
+  4. CORS reflected any origin with credentials.
+  5. Server strings were rendered as HTML.
+  6. The dashboard showed seeded demo incidents as real.
+  7. A skipped or failed Slack dispatch was labelled Delivered.
+  8. Empty metric inputs were replaced by passing values.
+- **Decisions:**
+  1. **Remediation (Option A):** a typed answer can lift DEGRADED, but it never clears a measured CRITICAL value. The operator must fix the cause and re-run the probe. NaN and Inf metrics are rejected at the API boundary.
+  2. **Operator tokens and state RBAC:** every write needs a personal bearer token. The `operators` table stores only its SHA-256 hash. Each token is scoped to partner states, or to `*` for admins. Airtable bulk sync is admin-only. Read-only views stay open. The dashboard asks for the token once and keeps it in `localStorage`.
+  3. **Same-origin CORS:** extra origins only through `ALLOWED_ORIGINS`, and credentials are never allowed. The WebSocket checks `Origin` separately.
+  4. **Opt-in demo data:** demo courtrooms and incidents are inserted only when `SEED_DEMO_DATA=true`. Existing databases are not changed.
+  5. **Missing measurement blocks submit:** the dashboard never substitutes a value for an empty metric.
+  6. **Honest delivery status:** Slack status shows Delivered only for `DELIVERED`. Skipped shows as Not sent, and errors show as Failed. Client rows never invent Linear IDs.
+- **Rejected Alternatives:**
+  - A shared admin password: no per-person revocation and no state scope.
+  - Session cookies: they need CSRF protection and a login page. The token in `localStorage` is an accepted risk (`docs/THREAT.md` Section 3).
+- **When to Reconsider:** Move to cookie sessions when the app gets single sign-on. Remove CSP `'unsafe-inline'` when Tailwind is built to a static file.
