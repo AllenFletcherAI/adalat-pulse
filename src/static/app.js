@@ -1419,6 +1419,10 @@ async function startMicrophoneTest() {
         updateAcousticBadges();
 
         micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        if (!sessionStorage.getItem('adalat-mic-notice')) {
+            sessionStorage.setItem('adalat-mic-notice', '1');
+            showUndoToast('Audio is analysed on this device only. No audio is recorded or sent.', null, 5000);
+        }
         const source = audioContext.createMediaStreamSource(micStream);
         analyser = audioContext.createAnalyser();
         analyser.fftSize = 512; // 256 fine frequency bins (~94 Hz resolution at 48 kHz)
