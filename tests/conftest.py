@@ -26,6 +26,13 @@ def setup_test_db(tmp_path: Path):
     settings.DATABASE_URL = original_url
 
 
+@pytest.fixture(autouse=True)
+def isolate_external_integrations(monkeypatch):
+    """Blanks live Slack, Linear, and Airtable credentials so tests never write to real services."""
+    for key in ("SLACK_WEBHOOK_URL", "LINEAR_API_KEY", "LINEAR_TEAM_ID", "AIRTABLE_API_KEY", "AIRTABLE_BASE_ID"):
+        monkeypatch.setattr(settings, key, None)
+
+
 @pytest.fixture
 def optimal_report() -> TelemetryReportRequest:
     """Returns a courtroom report that passes all Koyal ASR quality gates."""
