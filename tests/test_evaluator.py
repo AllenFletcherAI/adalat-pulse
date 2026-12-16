@@ -140,3 +140,58 @@ def test_evaluator_relative_gate_scores_isolate_wan_vs_clear_audio():
     assert gates["loss"] < 40.0
     assert gates["jitter"] < 40.0
     assert 0.0 < result.golden_alignment.alignment_pct < 55.0
+
+
+# --- Hard Rule #1 regression tests (Phase 2, Step 1) ---
+
+def _report(snr_db=25.0, loss=0.1, responses=None, **net_overrides):
+    net = dict(latency_ms=40.0, jitter_ms=5.0, packet_loss_pct=loss, ws_rtt_ms=50.0)
+    net.update(net_overrides)
+    return TelemetryReportRequest(
+        courtroom_id="DL-HC-CRT04",
+        state=StateCode.DL,
+        bench_name="Delhi High Court Bench 04",
+        network=NetworkMetrics(**net),
+        hardware=HardwareMetrics(mic_sample_rate_hz=16000, snr_db=snr_db),
+        interview_responses=responses,
+    )
+
+
+@pytest.mark.parametrize("field,value", [
+    ("snr_db", float("nan")),
+    ("snr_db", float("inf")),
+    ("snr_db", float("-inf")),
+    ("jitter_ms", float("inf")),
+    ("latency_ms", float("nan")),
+    ("ws_rtt_ms", float("inf")),
+])
+def test_non_finite_metrics_are_rejected(field, value):
+    """NaN/Inf fail every gate comparison, so they must never reach the evaluator."""
+    with pytest.raises(ValueError):
+        if field == "snr_db":
+            _report(snr_db=value)
+        else:
+            _report(**{field: value})
+
+
+def test_fan_claim_cannot_clear_critical_snr():
+    """A typed remediation answer must not lift a measured CRITICAL SNR (8 dB < 12 dB)."""
+    result = evaluate_telemetry(_report(snr_db=8.0, responses={"Q-AUDIO-FAN": "Fan Turned Off"}))
+    assert result.verdict == Verdict.CRITICAL
+    assert result.can_start_session is False
+    assert any("REMEDIATION_NOT_APPLIED" in code for code in result.reason_codes)
+
+
+def test_uplink_claim_cannot_clear_critical_loss():
+    """A typed 4G switch answer must not lift a measured CRITICAL packet loss (2.7% > 2.0%)."""
+    responses = {"Q-NET-UPLINK": "Switched to Secondary 4G Backup Dongle"}
+    result = evaluate_telemetry(_report(loss=2.7, responses=responses))
+    assert result.verdict == Verdict.CRITICAL
+    assert result.can_start_session is False
+
+
+def test_fan_claim_still_helps_degraded_snr():
+    """Remediation credit still applies to a DEGRADED reading (15 dB + 6 dB = 21 dB)."""
+    result = evaluate_telemetry(_report(snr_db=15.0, responses={"Q-AUDIO-FAN": "Fan Turned Off"}))
+    assert result.verdict == Verdict.OPTIMAL
+    assert any("REMEDIATION_CONFIRMED" in code for code in result.reason_codes)

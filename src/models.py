@@ -48,10 +48,11 @@ class IncidentSeverity(str, Enum):
 
 class NetworkMetrics(BaseModel):
     """Network performance metrics measured during 5-second diagnostic probe."""
-    latency_ms: float = Field(..., ge=0.0, description="Round-trip latency in milliseconds")
-    jitter_ms: float = Field(..., ge=0.0, description="Packet arrival jitter in milliseconds")
-    packet_loss_pct: float = Field(..., ge=0.0, le=100.0, description="Packet loss percentage (0.0 to 100.0)")
-    ws_rtt_ms: float = Field(..., ge=0.0, description="WebSocket keepalive round-trip time in milliseconds")
+    # WHY: allow_inf_nan=False -- NaN fails every `<`/`>` gate comparison and would silently pass a breach.
+    latency_ms: float = Field(..., ge=0.0, le=600000.0, allow_inf_nan=False, description="Round-trip latency in milliseconds")
+    jitter_ms: float = Field(..., ge=0.0, le=600000.0, allow_inf_nan=False, description="Packet arrival jitter in milliseconds")
+    packet_loss_pct: float = Field(..., ge=0.0, le=100.0, allow_inf_nan=False, description="Packet loss percentage (0.0 to 100.0)")
+    ws_rtt_ms: float = Field(..., ge=0.0, le=600000.0, allow_inf_nan=False, description="WebSocket keepalive round-trip time in milliseconds")
 
     @field_validator("packet_loss_pct")
     @classmethod
@@ -63,10 +64,10 @@ class NetworkMetrics(BaseModel):
 
 class HardwareMetrics(BaseModel):
     """Hardware audio readiness metrics for Koyal Indic ASR."""
-    mic_sample_rate_hz: int = Field(..., gt=0, description="Audio input hardware sample rate in Hz (e.g. 16000 or 48000)")
-    snr_db: float = Field(..., description="Audio Signal-to-Noise Ratio in decibels (ambient noise floor)")
-    mic_device_name: str = Field(default="Default Audio Capture Device", min_length=1, description="Audio device name")
-    audio_clarity_pct: Optional[float] = Field(default=None, ge=0.0, le=100.0, description="Measured spectral voice clarity percentage (0-100)")
+    mic_sample_rate_hz: int = Field(..., gt=0, le=768000, description="Audio input hardware sample rate in Hz (e.g. 16000 or 48000)")
+    snr_db: float = Field(..., ge=-60.0, le=120.0, allow_inf_nan=False, description="Audio Signal-to-Noise Ratio in decibels (ambient noise floor)")
+    mic_device_name: str = Field(default="Default Audio Capture Device", min_length=1, max_length=256, description="Audio device name")
+    audio_clarity_pct: Optional[float] = Field(default=None, ge=0.0, le=100.0, allow_inf_nan=False, description="Measured spectral voice clarity percentage (0-100)")
     audio_source_id: Optional[str] = Field(default=None, max_length=64, description="Active audio stream or mic source identifier")
 
     @field_validator("mic_device_name")

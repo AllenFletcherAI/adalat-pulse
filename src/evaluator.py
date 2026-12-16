@@ -204,15 +204,23 @@ def evaluate_telemetry(report: TelemetryReportRequest) -> EvaluationResult:
     remediation_notes: List[str] = []
 
     if report.interview_responses:
+        # WHY (Hard Rule #1): a typed answer is not a measurement. Credit applies only when the
+        # measured value is already above the CRITICAL boundary; a CRITICAL breach needs a re-test.
         # Operator turned off the ceiling fan -> apply +6.0 dB SNR acoustic clearance
         if report.interview_responses.get("Q-AUDIO-FAN") in ("Ceiling Fan Turned Off (Remediation Applied)", "Fan Turned Off"):
-            effective_snr += 6.0
-            remediation_notes.append("REMEDIATION_CONFIRMED: Operator turned off ceiling fan (+6.0 dB acoustic boost applied).")
+            if hw.snr_db >= settings.SNR_CRITICAL_DB:
+                effective_snr += 6.0
+                remediation_notes.append("REMEDIATION_CONFIRMED: Operator turned off ceiling fan (+6.0 dB acoustic boost applied).")
+            else:
+                remediation_notes.append("REMEDIATION_NOT_APPLIED: Measured SNR breaches the CRITICAL floor. Re-run the microphone test after the fix.")
 
         # Operator switched to 4G backup dongle -> apply network stabilization
         if "Switched to Secondary 4G Backup Dongle" in report.interview_responses.get("Q-NET-UPLINK", ""):
-            effective_packet_loss = max(0.1, effective_packet_loss - 0.8)
-            remediation_notes.append("REMEDIATION_CONFIRMED: Court terminal switched to secondary 4G backup.")
+            if net.packet_loss_pct <= settings.PACKET_LOSS_CRITICAL_PCT:
+                effective_packet_loss = max(0.1, effective_packet_loss - 0.8)
+                remediation_notes.append("REMEDIATION_CONFIRMED: Court terminal switched to secondary 4G backup.")
+            else:
+                remediation_notes.append("REMEDIATION_NOT_APPLIED: Measured packet loss breaches the CRITICAL limit. Re-run the network probe after the switch.")
 
     critical_reasons: List[str] = []
     degraded_reasons: List[str] = []
