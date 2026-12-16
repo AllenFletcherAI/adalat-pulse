@@ -216,6 +216,7 @@ def test_ws_connection_cap_enforced(monkeypatch):
 
 def test_ws_probe_never_simulates_faults_for_a_critical_bench():
     # A stored CRITICAL verdict must not make the probe delay or drop packets: it only measures.
+    # shortcut: a regression that drops packets hangs this test instead of failing it; add pytest-timeout if CI needs a hard stop.
     import time
     from src.database import save_telemetry_snapshot
     from src.evaluator import evaluate_telemetry
