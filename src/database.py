@@ -114,6 +114,16 @@ def init_db() -> None:
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
 
+        CREATE TABLE IF NOT EXISTS operators (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            token_sha256 TEXT NOT NULL UNIQUE,
+            role TEXT NOT NULL CHECK (role IN ('operator', 'admin')),
+            states TEXT NOT NULL,
+            revoked INTEGER NOT NULL DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+
         CREATE TABLE IF NOT EXISTS airtable_sync_logs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             synced_count INTEGER NOT NULL,
@@ -474,3 +484,39 @@ try:
     init_db()
 except Exception:
     pass
+
+
+def insert_operator(name: str, role: str, states_csv: str, token_sha256: str) -> int:
+    """Stores a new operator. Only the SHA-256 hash of the token is persisted."""
+    with get_connection() as conn:
+        cursor = conn.execute(
+            "INSERT INTO operators (name, role, states, token_sha256) VALUES (?, ?, ?, ?)",
+            (name, role, states_csv, token_sha256),
+        )
+        return int(cursor.lastrowid)
+
+
+def get_active_operator_by_hash(token_sha256: str) -> Optional[Dict[str, Any]]:
+    """Returns the non-revoked operator that owns this token hash, or None."""
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT id, name, role, states FROM operators WHERE token_sha256 = ? AND revoked = 0",
+            (token_sha256,),
+        ).fetchone()
+        return dict(row) if row else None
+
+
+def list_operators() -> List[Dict[str, Any]]:
+    """Lists operators without token hashes."""
+    with get_connection() as conn:
+        rows = conn.execute(
+            "SELECT id, name, role, states, revoked, created_at FROM operators ORDER BY id"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+
+def revoke_operator(operator_id: int) -> bool:
+    """Revokes an operator token. Returns True if a row changed."""
+    with get_connection() as conn:
+        cursor = conn.execute("UPDATE operators SET revoked = 1 WHERE id = ? AND revoked = 0", (operator_id,))
+        return cursor.rowcount > 0

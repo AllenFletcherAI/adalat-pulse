@@ -7,10 +7,30 @@ Incorporates the 4-tier Prompt Pyramid architecture:
 4. Level 4: Golden Standard Exemplar Comparison
 """
 
+import re
+import unicodedata
 from enum import Enum
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+
+# Courtroom IDs look like DL-HC-CRT04: <state>-<tier>-<unit>, ASCII only.
+COURTROOM_ID_PATTERN = re.compile(r"^[A-Z]{2}-[A-Z]{2,4}-[A-Z0-9]{2,12}$")
+
+
+def clean_text(value: str) -> str:
+    """NFKC-normalizes text and drops control/format characters (e.g. BEL, zero-width space)."""
+    value = unicodedata.normalize("NFKC", value)
+    return "".join(ch for ch in value if unicodedata.category(ch)[0] != "C").strip()
+
+
+def normalize_courtroom_id(value: str) -> str:
+    """Normalizes a courtroom ID and rejects anything outside the strict ASCII pattern."""
+    cleaned = clean_text(value).upper()
+    if not COURTROOM_ID_PATTERN.fullmatch(cleaned):
+        raise ValueError("courtroom_id must look like DL-HC-CRT04 (letters, digits and two hyphens).")
+    return cleaned
 
 
 class Verdict(str, Enum):
@@ -73,10 +93,15 @@ class HardwareMetrics(BaseModel):
     @field_validator("mic_device_name")
     @classmethod
     def sanitize_device_name(cls, v: str) -> str:
-        cleaned = v.strip()
+        cleaned = clean_text(v)
         if not cleaned:
             return "Unknown Audio Device"
         return cleaned[:100]
+
+    @field_validator("audio_source_id")
+    @classmethod
+    def sanitize_audio_source_id(cls, v: Optional[str]) -> Optional[str]:
+        return clean_text(v) if v is not None else None
 
 
 # Level 4: Golden Standard Exemplar Profile
@@ -119,11 +144,27 @@ class OperatorInterviewQuestion(BaseModel):
 
 class InterviewResponseRequest(BaseModel):
     """Technician feedback submitted during pre-flight interview wizard."""
-    courtroom_id: str
-    question_id: str
-    selected_option: str
+    courtroom_id: str = Field(..., min_length=3, max_length=64)
+    question_id: str = Field(..., min_length=1, max_length=64)
+    selected_option: str = Field(..., min_length=1, max_length=200)
     remediation_applied: bool = False
     original_report: "TelemetryReportRequest"
+
+    @field_validator("courtroom_id")
+    @classmethod
+    def normalize_id(cls, v: str) -> str:
+        return normalize_courtroom_id(v)
+
+    @field_validator("question_id", "selected_option")
+    @classmethod
+    def sanitize_text(cls, v: str) -> str:
+        return clean_text(v)
+
+    @model_validator(mode="after")
+    def ids_must_match(self) -> "InterviewResponseRequest":
+        if self.courtroom_id != self.original_report.courtroom_id:
+            raise ValueError("courtroom_id must match original_report.courtroom_id.")
+        return self
 
 
 class TelemetryReportRequest(BaseModel):
@@ -133,7 +174,7 @@ class TelemetryReportRequest(BaseModel):
     bench_name: str = Field(..., min_length=2, max_length=128, description="Court bench description")
     network: NetworkMetrics
     hardware: HardwareMetrics
-    golden_profile_id: Optional[str] = "GOLDEN-HC-FIBER"
+    golden_profile_id: Optional[str] = Field(default="GOLDEN-HC-FIBER", max_length=64)
     interview_responses: Optional[Dict[str, str]] = None
     client_timestamp: Optional[datetime] = None
     idempotency_key: Optional[str] = Field(default=None, max_length=128, description="Unique client idempotency token")
@@ -142,7 +183,36 @@ class TelemetryReportRequest(BaseModel):
     @field_validator("courtroom_id")
     @classmethod
     def uppercase_courtroom_id(cls, v: str) -> str:
-        return v.strip().upper()
+        return normalize_courtroom_id(v)
+
+    @field_validator("bench_name")
+    @classmethod
+    def sanitize_bench_name(cls, v: str) -> str:
+        cleaned = clean_text(v)
+        if len(cleaned) < 2:
+            raise ValueError("bench_name must contain at least 2 visible characters.")
+        return cleaned
+
+    @field_validator("interview_responses")
+    @classmethod
+    def bound_interview_responses(cls, v: Optional[Dict[str, str]]) -> Optional[Dict[str, str]]:
+        if v is None:
+            return v
+        if len(v) > 10:
+            raise ValueError("interview_responses accepts at most 10 answers.")
+        cleaned: Dict[str, str] = {}
+        for key, answer in v.items():
+            if len(key) > 64 or len(answer) > 200:
+                raise ValueError("interview_responses keys must be <= 64 chars and answers <= 200 chars.")
+            cleaned[clean_text(key)] = clean_text(answer)
+        return cleaned
+
+    @model_validator(mode="after")
+    def courtroom_prefix_matches_state(self) -> "TelemetryReportRequest":
+        # WHY: state-scoped RBAC checks `state`; a DL token must not write an RJ courtroom.
+        if not self.courtroom_id.startswith(f"{self.state.value}-"):
+            raise ValueError("courtroom_id prefix must match state (e.g. DL-HC-CRT04 for DL).")
+        return self
 
 
 class EvaluationResult(BaseModel):

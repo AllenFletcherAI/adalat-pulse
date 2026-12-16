@@ -18,6 +18,15 @@ def get_airtable_headers() -> Dict[str, str]:
     }
 
 
+def courtroom_formula(courtroom_id: str) -> str:
+    """Builds an Airtable filterByFormula that matches one courtroom ID exactly.
+
+    Escapes backslashes and single quotes so a crafted ID cannot break out of the string literal.
+    """
+    escaped = courtroom_id.replace("\\", "\\\\").replace("'", "\\'")
+    return f"{{Courtroom ID}} = '{escaped}'"
+
+
 def get_table_url() -> str:
     """Constructs Airtable REST API endpoint for the configured base and table."""
     if not settings.AIRTABLE_BASE_ID:
@@ -49,7 +58,7 @@ async def sync_courtroom_to_airtable(
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
             # Check if record already exists for this courtroom
-            formula = f"{{Courtroom ID}} = '{report.courtroom_id}'"
+            formula = courtroom_formula(report.courtroom_id)
             find_res = await client.get(url, headers=headers, params={"filterByFormula": formula, "maxRecords": 1})
 
             if find_res.status_code == 200:
@@ -103,7 +112,7 @@ async def sync_all_active_courtrooms() -> Dict[str, Any]:
             }
 
             try:
-                formula = f"{{Courtroom ID}} = '{cr['courtroom_id']}'"
+                formula = courtroom_formula(cr['courtroom_id'])
                 find_res = await client.get(url, headers=headers, params={"filterByFormula": formula, "maxRecords": 1})
 
                 if find_res.status_code == 200:

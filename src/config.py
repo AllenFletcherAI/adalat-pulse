@@ -20,6 +20,14 @@ class Settings(BaseSettings):
     PORT: int = 8000
     DATABASE_URL: str = "sqlite:///./data/adalat_pulse.db"
 
+    # Security Hardening
+    # Comma-separated extra browser origins allowed by CORS. Empty = same origin only.
+    ALLOWED_ORIGINS: str = ""
+    API_DOCS_ENABLED: bool = False
+    WS_MAX_CONNECTIONS: int = 200
+    WS_MAX_MESSAGE_BYTES: int = 1024
+    WS_MAX_MESSAGES_PER_SEC: int = 50
+
     # External Integrations
     AIRTABLE_API_KEY: Optional[str] = None
     AIRTABLE_BASE_ID: Optional[str] = None

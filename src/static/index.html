@@ -1411,6 +1411,28 @@
         </div>
     </div>
 
+    <!-- MODAL 2D: Operator Token Prompt (paste once, stored in this browser) -->
+    <div id="operator-token-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="operator-token-title">
+        <form id="operator-token-form" class="surface-panel max-w-sm w-full p-4 space-y-3 shadow-2xl border border-[var(--border-alpha)]">
+            <div class="space-y-1">
+                <h3 id="operator-token-title" class="text-xs font-bold text-[var(--text-primary)] tracking-tight">Operator Token Required</h3>
+                <p id="operator-token-reason" class="text-xs text-[var(--text-secondary)] leading-relaxed">Paste the operator token from your administrator. It is saved in this browser only.</p>
+            </div>
+            <div class="space-y-1">
+                <label for="operator-token-input" class="block text-xs font-semibold text-label-contrast">Operator token</label>
+                <input id="operator-token-input" type="password" autocomplete="off" spellcheck="false" maxlength="256" required class="clean-input w-full h-[30px] px-2.5 text-xs font-mono text-[var(--text-primary)]" placeholder="adp_...">
+            </div>
+            <div class="flex justify-end items-center space-x-2 pt-2 border-t border-[var(--border-alpha)]">
+                <button id="btn-cancel-operator-token" type="button" class="h-7 px-3 rounded text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-sub)] border border-[var(--border-alpha)] pressable">
+                    Cancel
+                </button>
+                <button type="submit" class="btn-action-primary h-7 px-3 text-xs pressable">
+                    Save Token
+                </button>
+            </div>
+        </form>
+    </div>
+
     <!-- MODAL 3: Reset Console Confirmation Modal -->
     <div id="reset-confirm-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="surface-panel max-w-sm w-full p-4 space-y-3.5 shadow-2xl border border-[var(--border-alpha)]">

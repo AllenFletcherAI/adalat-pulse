@@ -1,5 +1,79 @@
 
 // ============================================================================
+// SECURITY HELPERS: HTML ESCAPING & OPERATOR TOKEN (PASTE ONCE)
+// ============================================================================
+// WHY: server strings (courtroom IDs, incident details) must never be parsed as HTML.
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+    ));
+}
+
+const OPERATOR_TOKEN_KEY = 'adalat-operator-token';
+
+function requestOperatorToken(reason) {
+    const modal = document.getElementById('operator-token-modal');
+    const form = document.getElementById('operator-token-form');
+    const input = document.getElementById('operator-token-input');
+    const reasonEl = document.getElementById('operator-token-reason');
+    const cancelBtn = document.getElementById('btn-cancel-operator-token');
+    if (!modal || !form || !input) return Promise.resolve(null);
+
+    if (reason && reasonEl) reasonEl.textContent = reason;
+    input.value = '';
+    modal.classList.remove('hidden');
+    input.focus();
+
+    return new Promise(resolve => {
+        const finish = (token) => {
+            modal.classList.add('hidden');
+            form.removeEventListener('submit', onSubmit);
+            cancelBtn.removeEventListener('click', onCancel);
+            modal.removeEventListener('keydown', onKey);
+            resolve(token);
+        };
+        const onSubmit = (e) => {
+            e.preventDefault();
+            const token = input.value.trim();
+            if (!token) return;
+            localStorage.setItem(OPERATOR_TOKEN_KEY, token);
+            finish(token);
+        };
+        const onCancel = () => finish(null);
+        const onKey = (e) => {
+            if (e.key === 'Escape') { e.stopPropagation(); finish(null); }
+            if (e.key === 'Enter') e.stopPropagation(); // keep the global Enter = Verify shortcut out of the form
+        };
+        form.addEventListener('submit', onSubmit);
+        cancelBtn.addEventListener('click', onCancel);
+        modal.addEventListener('keydown', onKey);
+    });
+}
+
+// POSTs JSON with the operator token. Prompts once when the token is missing, invalid or not allowed.
+async function authorizedPost(url, body, extraHeaders = {}) {
+    let token = localStorage.getItem(OPERATOR_TOKEN_KEY)
+        || await requestOperatorToken('Paste the operator token from your administrator. It is saved in this browser only.');
+    if (!token) throw new Error('Operator token required.');
+
+    const send = (t) => fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${t}`, ...extraHeaders },
+        body: body === undefined ? undefined : JSON.stringify(body)
+    });
+
+    let res = await send(token);
+    if (res.status === 401 || res.status === 403) {
+        const detail = (await res.clone().json().catch(() => ({}))).detail || 'Token rejected.';
+        if (res.status === 401) localStorage.removeItem(OPERATOR_TOKEN_KEY);
+        token = await requestOperatorToken(`${detail} Paste a token that covers this courtroom.`);
+        if (!token) throw new Error(detail);
+        res = await send(token);
+    }
+    return res;
+}
+
+// ============================================================================
 // JURISDICTION LANGUAGE MODELS & REAL COURTROOM AUDIO PLAYBACK ENGINE
 // ============================================================================
 const ALL_PARTNER_STATES = ['AP', 'BR', 'DL', 'HR', 'KA', 'KL', 'MP', 'OD', 'PB', 'RJ', 'SK'];
@@ -3249,14 +3323,7 @@ async function submitDiagnosticReport() {
     lastReportPayload = payload;
 
     try {
-        const res = await fetch('/api/v1/telemetry/report', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Idempotency-Key': idempotencyKey
-            },
-            body: JSON.stringify(payload)
-        });
+        const res = await authorizedPost('/api/v1/telemetry/report', payload, { 'X-Idempotency-Key': idempotencyKey });
 
         if (!res.ok) {
             const err = await res.json();
@@ -3508,7 +3575,7 @@ function showUndoToast(message, onUndoAction = null, durationMs = 5000) {
     const toast = document.createElement('div');
     toast.className = 'surface-panel p-2.5 px-3 flex items-center space-x-3 text-xs shadow-2xl border border-[var(--border-alpha-hover)] pointer-events-auto bg-[var(--bg-surface)]';
     toast.innerHTML = `
-        <span class="text-[var(--text-primary)] font-medium">${message}</span>
+        <span class="text-[var(--text-primary)] font-medium">${escapeHtml(message)}</span>
         ${onUndoAction ? '<button type="button" class="btn-undo text-emerald-400 hover:text-emerald-300 font-mono font-bold text-xs uppercase underline hit-slot pressable">Undo</button>' : ''}
         <button type="button" class="btn-close-toast text-[var(--text-muted)] hover:text-[var(--text-primary)] hit-slot pressable" title="Dismiss">
             <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -4028,7 +4095,7 @@ async function selectBenchForDiagnostic(courtroomId, stateCode, benchName, autoR
 
     const presidingEl = document.getElementById('bench-presiding-text');
     if (presidingEl) {
-        presidingEl.innerHTML = `Presiding: <strong class="text-[var(--text-primary)]">${benchName}</strong>`;
+        presidingEl.innerHTML = `Presiding: <strong class="text-[var(--text-primary)]">${escapeHtml(benchName)}</strong>`;
     }
     const airtableIdEl = document.getElementById('bench-airtable-id');
     if (airtableIdEl) {
@@ -4268,13 +4335,13 @@ function renderIncidentsTable(incidents) {
         }
 
         tr.innerHTML = `
-            <td class="py-2 px-2.5 font-semibold text-xs text-[var(--text-primary)]">${inc.courtroom_id}</td>
+            <td class="py-2 px-2.5 font-semibold text-xs text-[var(--text-primary)]">${escapeHtml(inc.courtroom_id)}</td>
             <td class="py-2 px-2">${severityHtml}</td>
             <td class="py-2 px-2">
                 <span class="text-xs ${slackTextClass}">${slackText}</span>
             </td>
             <td class="py-2 px-2">
-                <span class="text-xs font-semibold text-slate-800 dark:text-slate-300 hover:underline">${inc.linear_issue_id || '--'}</span>
+                <span class="text-xs font-semibold text-slate-800 dark:text-slate-300 hover:underline">${escapeHtml(inc.linear_issue_id || '--')}</span>
             </td>
             <td class="py-2 px-2.5 text-right text-slate-700 dark:text-slate-300 font-medium tabular-nums text-xs" title="${fullTimeStr}">${relTime}</td>
         `;
@@ -4321,10 +4388,10 @@ function openIncidentInspectorModal(inc) {
         const row = document.createElement('tr');
         const valColor = inc.severity === 'CLEARED' ? 'text-emerald-500 font-bold' : 'text-rose-400 font-bold';
         row.innerHTML = `
-            <td class="py-1.5 px-2.5 font-bold text-[var(--text-primary)]">${b.param}</td>
-            <td class="py-1.5 px-2 ${valColor}">${b.measured}</td>
-            <td class="py-1.5 px-2 text-[var(--text-muted)]">${b.limit}</td>
-            <td class="py-1.5 px-2.5 text-[var(--text-secondary)] font-sans text-xs">${b.impact}</td>
+            <td class="py-1.5 px-2.5 font-bold text-[var(--text-primary)]">${escapeHtml(b.param)}</td>
+            <td class="py-1.5 px-2 ${valColor}">${escapeHtml(b.measured)}</td>
+            <td class="py-1.5 px-2 text-[var(--text-muted)]">${escapeHtml(b.limit)}</td>
+            <td class="py-1.5 px-2.5 text-[var(--text-secondary)] font-sans text-xs">${escapeHtml(b.impact)}</td>
         `;
         breachTbody.appendChild(row);
     });
@@ -4884,8 +4951,9 @@ if (btnSyncAirtable) {
         btnSyncAirtable.classList.add('airtable-flip-active', 'airtable-syncing');
 
         try {
-            const res = await fetch('/api/v1/sync/airtable', { method: 'POST' });
+            const res = await authorizedPost('/api/v1/sync/airtable');
             const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
             const count = data.synced_count || getTotalBenchesCount();
             btnSyncAirtable.classList.remove('airtable-syncing');
             if (syncTimeEl) syncTimeEl.textContent = `Synced (${count})`;

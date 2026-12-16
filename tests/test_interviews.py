@@ -82,7 +82,7 @@ def test_fan_turned_off_remediation_upgrades_verdict():
 
 
 @pytest.mark.asyncio
-async def test_interview_api_flow(degraded_report: TelemetryReportRequest):
+async def test_interview_api_flow(degraded_report: TelemetryReportRequest, admin_headers):
     """Verifies that POST /api/v1/telemetry/interview re-evaluates and logs to database."""
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         interview_payload = {
@@ -92,7 +92,7 @@ async def test_interview_api_flow(degraded_report: TelemetryReportRequest):
             "remediation_applied": True,
             "original_report": degraded_report.model_dump(mode="json")
         }
-        res = await client.post("/api/v1/telemetry/interview", json=interview_payload)
+        res = await client.post("/api/v1/telemetry/interview", json=interview_payload, headers=admin_headers)
         assert res.status_code == 200
         data = res.json()
         assert data["courtroom_id"] == "KA-DC-BLR03"
