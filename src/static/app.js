@@ -3207,10 +3207,20 @@ async function submitDiagnosticReport() {
     const benchName = document.getElementById('input-bench-name').value.trim();
     const goldenProfileId = document.getElementById('select-golden-profile').value;
 
-    const latency = parseFloat(document.getElementById('in-latency').value) || 35.0;
-    const loss = parseFloat(document.getElementById('in-loss').value) || 0.0;
-    const jitter = parseFloat(document.getElementById('in-jitter').value) || 5.0;
-    const wsRtt = parseFloat(document.getElementById('in-ws-rtt').value) || 45.0;
+    // WHY: a missing measurement must block the check, never be replaced by a passing value.
+    const readMetric = (id) => {
+        const raw = document.getElementById(id).value;
+        return String(raw).trim() === '' ? NaN : Number(raw);
+    };
+    const latency = readMetric('in-latency');
+    const loss = readMetric('in-loss');
+    const jitter = readMetric('in-jitter');
+    const wsRtt = readMetric('in-ws-rtt');
+    if (![latency, loss, jitter, wsRtt].every(Number.isFinite)) {
+        isDiagnosticProbing = false;
+        showUndoToast('Network measurements are missing. Run the network probe, then verify again.', null, 4000);
+        return;
+    }
 
     const idempotencyKey = `idem-${courtroomId.toLowerCase()}-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
