@@ -41,6 +41,7 @@ from src.database import (
     get_golden_profiles,
     get_golden_profile,
     save_interview_interaction,
+    record_audit,
     get_courtroom_interviews,
 )
 from src.evaluator import evaluate_telemetry
@@ -301,7 +302,7 @@ async def submit_telemetry_report(report: TelemetryReportRequest, operator: Oper
         incident_id, slack_sent, linear_created, _ = await dispatch_critical_incident(report, evaluation)
 
     # 3. Persist Snapshot to SQLite
-    snapshot_id = save_telemetry_snapshot(report, evaluation, incident_id)
+    snapshot_id = save_telemetry_snapshot(report, evaluation, incident_id, operator_id=operator.id)
 
     # 4. Live Airtable Synchronization
     airtable_synced = await sync_courtroom_to_airtable(report, evaluation)
@@ -466,7 +467,9 @@ async def submit_operator_interview(feedback: InterviewResponseRequest, operator
     if evaluation.verdict == Verdict.CRITICAL:
         incident_id, slack_sent, linear_created, _ = await dispatch_critical_incident(report, evaluation)
 
-    snapshot_id = save_telemetry_snapshot(report, evaluation, incident_id)
+    snapshot_id = save_telemetry_snapshot(
+        report, evaluation, incident_id, operator_id=operator.id, action="telemetry.interview"
+    )
     airtable_synced = await sync_courtroom_to_airtable(report, evaluation)
 
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -510,6 +513,7 @@ async def get_incidents_feed(limit: int = Query(50, ge=1, le=200)):
 async def trigger_airtable_sync(operator: Operator = Depends(require_operator)):
     """Manually triggers synchronization of all active courtrooms to Airtable partner base."""
     require_admin(operator)
+    record_audit(operator.id, "airtable.sync_all")
     result = await sync_all_active_courtrooms()
     return result
 

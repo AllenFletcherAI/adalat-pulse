@@ -124,6 +124,22 @@ def init_db() -> None:
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
 
+        -- Append-only record of operator writes. Triggers block UPDATE and DELETE.
+        -- Guarantee is app-level: it does not stop DROP TABLE or direct file edits.
+        CREATE TABLE IF NOT EXISTS audit_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            ts TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            operator_id INTEGER,
+            action TEXT NOT NULL,
+            courtroom_id TEXT,
+            state TEXT,
+            detail_json TEXT
+        );
+        CREATE TRIGGER IF NOT EXISTS audit_log_no_update BEFORE UPDATE ON audit_log
+        BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END;
+        CREATE TRIGGER IF NOT EXISTS audit_log_no_delete BEFORE DELETE ON audit_log
+        BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END;
+
         CREATE TABLE IF NOT EXISTS airtable_sync_logs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             synced_count INTEGER NOT NULL,
@@ -252,9 +268,14 @@ def init_db() -> None:
 def save_telemetry_snapshot(
     report: TelemetryReportRequest,
     evaluation: EvaluationResult,
-    incident_id: Optional[str] = None
+    incident_id: Optional[str] = None,
+    operator_id: Optional[int] = None,
+    action: str = "telemetry.report",
 ) -> int:
-    """Saves a courtroom diagnostic report with golden alignment to SQLite."""
+    """Saves a courtroom diagnostic report with golden alignment to SQLite.
+
+    The audit row is written in the same transaction as the snapshot.
+    """
     with get_connection() as conn:
         alignment_pct = (
             evaluation.golden_alignment.alignment_pct
@@ -289,8 +310,13 @@ def save_telemetry_snapshot(
                 alignment_pct
             )
         )
+        snapshot_id = cursor.lastrowid or 0
+        write_audit(
+            conn, operator_id, action, report.courtroom_id, report.state.value,
+            {"snapshot_id": snapshot_id, "verdict": evaluation.verdict.value, "incident_id": incident_id},
+        )
         conn.commit()
-        return cursor.lastrowid or 0
+        return snapshot_id
 
 
 def get_latest_courtrooms() -> List[Dict[str, Any]]:
@@ -488,6 +514,38 @@ except Exception:
     pass
 
 
+def write_audit(
+    conn: sqlite3.Connection,
+    operator_id: Optional[int],
+    action: str,
+    courtroom_id: Optional[str] = None,
+    state: Optional[str] = None,
+    detail: Optional[Dict[str, Any]] = None,
+) -> None:
+    """Appends one audit row on the caller's connection, so it commits with the caller's write.
+
+    Never pass tokens, hashes, or request bodies in detail.
+    """
+    conn.execute(
+        "INSERT INTO audit_log (operator_id, action, courtroom_id, state, detail_json) VALUES (?, ?, ?, ?, ?)",
+        (operator_id, action, courtroom_id, state, json.dumps(detail) if detail else None),
+    )
+
+
+def record_audit(operator_id: Optional[int], action: str, detail: Optional[Dict[str, Any]] = None) -> None:
+    """Appends a standalone audit row (for writes that touch no other local table)."""
+    with get_connection() as conn:
+        write_audit(conn, operator_id, action, detail=detail)
+        conn.commit()
+
+
+def get_audit_log(limit: int = 100) -> List[Dict[str, Any]]:
+    """Returns the newest audit rows first."""
+    with get_connection() as conn:
+        rows = conn.execute("SELECT * FROM audit_log ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+        return [dict(r) for r in rows]
+
+
 def insert_operator(name: str, role: str, states_csv: str, token_sha256: str) -> int:
     """Stores a new operator. Only the SHA-256 hash of the token is persisted."""
     with get_connection() as conn:
@@ -495,7 +553,9 @@ def insert_operator(name: str, role: str, states_csv: str, token_sha256: str) ->
             "INSERT INTO operators (name, role, states, token_sha256) VALUES (?, ?, ?, ?)",
             (name, role, states_csv, token_sha256),
         )
-        return int(cursor.lastrowid)
+        operator_id = int(cursor.lastrowid)
+        write_audit(conn, None, "operator.create", detail={"operator_id": operator_id, "role": role, "states": states_csv})
+        return operator_id
 
 
 def get_active_operator_by_hash(token_sha256: str) -> Optional[Dict[str, Any]]:
@@ -521,4 +581,6 @@ def revoke_operator(operator_id: int) -> bool:
     """Revokes an operator token. Returns True if a row changed."""
     with get_connection() as conn:
         cursor = conn.execute("UPDATE operators SET revoked = 1 WHERE id = ? AND revoked = 0", (operator_id,))
+        if cursor.rowcount > 0:
+            write_audit(conn, None, "operator.revoke", detail={"operator_id": operator_id})
         return cursor.rowcount > 0
