@@ -29,3 +29,6 @@ Thumbs.db
 # Video Recordings & Temporary Scratch
 *.mp4
 scratch/
+
+# Graphify knowledge-graph output (local analysis only)
+graphify-out/
