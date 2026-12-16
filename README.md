@@ -174,50 +174,22 @@ docker compose up --build
 
 ## 8. Verification & Test Receipts
 
-The system includes **30 comprehensive unit and integration tests** covering validation bounds, deterministic threshold evaluation, Golden Baseline alignment, Diagnostic Interviews, and REST endpoints:
+**95 tests** (observed 2026-12-16, `pytest -v tests/`, all passed; `node -c src/static/app.js` exit 0):
 
-```text
-============================= test session starts =============================
-platform win32 -- Python 3.11.7, pytest-9.2.0, pluggy-1.7.0 -- .\.venv\Scripts\python.exe
-cachedir: .pytest_cache
-rootdir: <repo-root>
-plugins: anyio-4.16.0, asyncio-1.5.0
-asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collecting ... collected 30 items
+| File | Tests | Covers |
+| --- | --- | --- |
+| `test_security.py` | 27 | tokens, state RBAC, input cleaning, headers, CORS, WebSocket limits |
+| `test_evaluator.py` | 17 | Koyal quality gates, NaN/Inf rejection, answers cannot clear CRITICAL |
+| `test_outbox.py` | 11 | same-transaction queueing, crash recovery, Linear dedupe, Airtable batches, poison rows |
+| `test_api.py` | 7 | REST endpoints |
+| `test_audit.py` | 7 | append-only audit log, no secrets stored |
+| `test_models.py` | 7 | request validation |
+| `test_observability.py` | 6 | JSON logs and Sentry scrubbing never leak secrets |
+| `test_golden_profiles.py` | 5 | golden baseline alignment |
+| `test_interviews.py` | 5 | diagnostic interview flow |
+| `test_backup.py` | 3 | checked backup and restore |
 
-tests/test_api.py::test_health_check_endpoint PASSED                     [  3%]
-tests/test_api.py::test_submit_optimal_telemetry_report PASSED           [  6%]
-tests/test_api.py::test_submit_critical_telemetry_report PASSED          [ 10%]
-tests/test_api.py::test_submit_invalid_payload_returns_422 PASSED        [ 13%]
-tests/test_api.py::test_fleet_status_overview PASSED                     [ 16%]
-tests/test_api.py::test_courtroom_history_not_found PASSED               [ 20%]
-tests/test_api.py::test_incidents_feed PASSED                            [ 23%]
-tests/test_evaluator.py::test_evaluator_optimal_verdict PASSED           [ 26%]
-tests/test_evaluator.py::test_evaluator_degraded_verdict PASSED          [ 30%]
-tests/test_evaluator.py::test_evaluator_critical_packet_loss PASSED      [ 33%]
-tests/test_evaluator.py::test_evaluator_critical_audio_and_snr PASSED    [ 36%]
-tests/test_evaluator.py::test_evaluator_critical_precedence_over_optimal PASSED [ 40%]
-tests/test_evaluator.py::test_database_persistence_and_retrieval PASSED  [ 43%]
-tests/test_golden_profiles.py::test_get_all_golden_profiles PASSED       [ 46%]
-tests/test_golden_profiles.py::test_golden_alignment_optimal_high_score PASSED [ 50%]
-tests/test_golden_profiles.py::test_golden_alignment_deltas PASSED       [ 53%]
-tests/test_golden_profiles.py::test_golden_alignment_taluka_edge_profile PASSED [ 56%]
-tests/test_golden_profiles.py::test_evaluator_embeds_golden_score PASSED [ 60%]
-tests/test_interviews.py::test_ambient_noise_triggers_fan_question PASSED [ 63%]
-tests/test_interviews.py::test_packet_loss_triggers_uplink_question PASSED [ 66%]
-tests/test_interviews.py::test_critical_failure_bypasses_interview PASSED [ 70%]
-tests/test_interviews.py::test_fan_turned_off_remediation_upgrades_verdict PASSED [ 73%]
-tests/test_interviews.py::test_interview_api_flow PASSED                 [ 76%]
-tests/test_models.py::test_valid_telemetry_request PASSED                [ 80%]
-tests/test_models.py::test_courtroom_id_automatically_uppercased PASSED  [ 83%]
-tests/test_models.py::test_negative_latency_rejected PASSED              [ 86%]
-tests/test_models.py::test_packet_loss_bounds_enforced PASSED            [ 90%]
-tests/test_models.py::test_invalid_state_code_rejected PASSED            [ 93%]
-tests/test_models.py::test_zero_or_negative_mic_sample_rate_rejected PASSED [ 96%]
-tests/test_models.py::test_blank_mic_device_name_fallback PASSED         [100%]
-
-============================= 30 passed in 10.43s =============================
-```
+Every test runs against a temporary database with Slack, Linear and Airtable credentials removed.
 
 ---
 
