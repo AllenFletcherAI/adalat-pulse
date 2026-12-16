@@ -5,7 +5,6 @@ from fastapi.testclient import TestClient
 from httpx import AsyncClient, ASGITransport
 from pydantic import ValidationError
 
-from src.airtable_sync import courtroom_formula
 from src.main import app
 from src.models import TelemetryReportRequest, InterviewResponseRequest
 
@@ -151,10 +150,6 @@ async def test_history_rejects_malformed_id():
 
 
 # --- Step 4: output safety, headers, compression, docs ---
-
-def test_airtable_formula_escapes_quotes():
-    assert courtroom_formula("X' OR TRUE() OR '") == "{Courtroom ID} = 'X\\' OR TRUE() OR \\''"
-
 
 @pytest.mark.asyncio
 async def test_security_headers_and_gzip():

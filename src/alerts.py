@@ -1,31 +1,45 @@
-"""Automated incident dispatch engine for Slack and Linear."""
+"""Incident building and delivery for Slack and Linear.
 
-import uuid
-import httpx
+Delivery runs in the outbox worker (src/outbox.py), never on the request path.
+Each sender returns a SendResult; the worker decides retry, done or failed.
+"""
+
+import secrets
+from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Optional, Tuple, Dict, Any
+from typing import Any, Dict, Optional
+
+import httpx
+
 from src.config import settings
-from src.models import (
-    TelemetryReportRequest,
-    EvaluationResult,
-    Verdict,
-)
-from src.database import save_incident
+from src.models import EvaluationResult, TelemetryReportRequest
+
+HTTP_TIMEOUT_S = 8.0
+# Tests set this to an httpx.MockTransport; production uses the real network.
+transport: Optional[httpx.AsyncBaseTransport] = None
 
 
-async def dispatch_critical_incident(
-    report: TelemetryReportRequest,
-    evaluation: EvaluationResult
-) -> Tuple[str, bool, bool, Optional[str]]:
-    """Generates an incident ID and dispatches real alerts to Slack and Linear.
+@dataclass
+class SendResult:
+    ok: bool
+    status_code: Optional[int] = None
+    external_id: Optional[str] = None
+    retry_after: Optional[float] = None
+    error: Optional[str] = None
 
-    Returns:
-        (incident_id, slack_success, linear_success, linear_issue_id)
-    """
+
+def _client() -> httpx.AsyncClient:
+    return httpx.AsyncClient(timeout=HTTP_TIMEOUT_S, transport=transport)
+
+
+def build_critical_incident(report: TelemetryReportRequest, evaluation: EvaluationResult) -> Dict[str, Any]:
+    """Builds the incident row plus the Slack and Linear payloads for one CRITICAL report."""
     ts_compact = datetime.now(timezone.utc).strftime("%y%m%d-%H%M%S")
-    incident_id = f"INC-{report.state.value}-{report.courtroom_id}-{ts_compact}"
+    # Random suffix: two CRITICAL reports in the same second must not collide on the primary key.
+    incident_id = f"INC-{report.state.value}-{report.courtroom_id}-{ts_compact}-{secrets.token_hex(2)}"
 
-    title = f"[Courtroom P0 Alert] {report.courtroom_id} ({report.state.value}) - Pre-Flight Diagnostic Failed"
+    # The incident id in the title is the Linear dedupe marker (searched before any retry).
+    title = f"[Courtroom P0 Alert] {report.courtroom_id} ({report.state.value}) - Pre-Flight Diagnostic Failed - {incident_id}"
     reasons_text = "\n• " + "\n• ".join(evaluation.reason_codes)
 
     details = (
@@ -44,124 +58,116 @@ async def dispatch_critical_incident(
         f"- Input Device: `{report.hardware.mic_device_name}`\n"
     )
 
-    slack_status = "SKIPPED_NO_URL"
-    linear_status = "SKIPPED_NO_KEY"
-    linear_issue_id: Optional[str] = None
-    slack_success = False
-    linear_success = False
-
-    # 1. Dispatch Live Slack Alert
-    if settings.SLACK_WEBHOOK_URL:
-        try:
-            slack_payload = {
-                "blocks": [
-                    {
-                        "type": "header",
-                        "text": {
-                            "type": "plain_text",
-                            "text": f"[CRITICAL TELEMETRY] {report.courtroom_id}"
-                        }
-                    },
-                    {
-                        "type": "section",
-                        "fields": [
-                            {"type": "mrkdwn", "text": f"*Courtroom:*\n`{report.courtroom_id}` ({report.state.value})"},
-                            {"type": "mrkdwn", "text": f"*Bench:*\n{report.bench_name}"},
-                            {"type": "mrkdwn", "text": f"*Packet Loss:*\n`{report.network.packet_loss_pct:.1f}%` (Limit: 2.0%)"},
-                            {"type": "mrkdwn", "text": f"*Latency:*\n`{report.network.latency_ms:.0f} ms` (Limit: 300 ms)"},
-                            {"type": "mrkdwn", "text": f"*Audio SNR:*\n`{report.hardware.snr_db:.1f} dB` (Min: 12.0 dB)"},
-                            {"type": "mrkdwn", "text": f"*Sample Rate:*\n`{report.hardware.mic_sample_rate_hz} Hz` (Min: 16k)"}
-                        ]
-                    },
-                    {
-                        "type": "section",
-                        "text": {
-                            "type": "mrkdwn",
-                            "text": f"*Root Cause:*\n{reasons_text}\n\n*Action Required:* Switch courtroom terminal to secondary 4G backup dongle or check audio interface."
-                        }
-                    },
-                    {
-                        "type": "context",
-                        "elements": [
-                            {"type": "mrkdwn", "text": f"Incident ID: `{incident_id}` | Adalat-Pulse Telemetry Gateway"}
-                        ]
-                    }
+    slack_payload = {
+        "blocks": [
+            {
+                "type": "header",
+                "text": {
+                    "type": "plain_text",
+                    "text": f"[CRITICAL TELEMETRY] {report.courtroom_id}"
+                }
+            },
+            {
+                "type": "section",
+                "fields": [
+                    {"type": "mrkdwn", "text": f"*Courtroom:*\n`{report.courtroom_id}` ({report.state.value})"},
+                    {"type": "mrkdwn", "text": f"*Bench:*\n{report.bench_name}"},
+                    {"type": "mrkdwn", "text": f"*Packet Loss:*\n`{report.network.packet_loss_pct:.1f}%` (Limit: 2.0%)"},
+                    {"type": "mrkdwn", "text": f"*Latency:*\n`{report.network.latency_ms:.0f} ms` (Limit: 300 ms)"},
+                    {"type": "mrkdwn", "text": f"*Audio SNR:*\n`{report.hardware.snr_db:.1f} dB` (Min: 12.0 dB)"},
+                    {"type": "mrkdwn", "text": f"*Sample Rate:*\n`{report.hardware.mic_sample_rate_hz} Hz` (Min: 16k)"}
+                ]
+            },
+            {
+                "type": "section",
+                "text": {
+                    "type": "mrkdwn",
+                    "text": f"*Root Cause:*\n{reasons_text}\n\n*Action Required:* Switch courtroom terminal to secondary 4G backup dongle or check audio interface."
+                }
+            },
+            {
+                "type": "context",
+                "elements": [
+                    {"type": "mrkdwn", "text": f"Incident ID: `{incident_id}` | Adalat-Pulse Telemetry Gateway"}
                 ]
             }
+        ]
+    }
 
-            async with httpx.AsyncClient(timeout=8.0) as client:
-                res = await client.post(settings.SLACK_WEBHOOK_URL, json=slack_payload)
-                if res.status_code == 200:
-                    slack_status = "DELIVERED"
-                    slack_success = True
-                else:
-                    slack_status = f"FAILED_HTTP_{res.status_code}"
-        except Exception as e:
-            slack_status = f"ERROR: {str(e)[:100]}"
+    return {
+        "incident_id": incident_id,
+        "title": title,
+        "details": details,
+        "slack_payload": slack_payload,
+        "linear_input": {"title": title, "description": details, "priority": 1},  # 1 = Urgent (P0)
+    }
 
-    # 2. Dispatch Live Linear P0 Ticket
-    if settings.LINEAR_API_KEY and settings.LINEAR_TEAM_ID:
-        try:
-            linear_query = """
-            mutation CreateIssue($input: IssueCreateInput!) {
-                issueCreate(input: $input) {
-                    success
-                    issue {
-                        id
-                        identifier
-                        title
-                        url
-                    }
-                }
-            }
-            """
-            linear_variables = {
-                "input": {
-                    "teamId": settings.LINEAR_TEAM_ID,
-                    "title": title,
-                    "description": details,
-                    "priority": 1  # 1 = Urgent (P0)
-                }
-            }
 
-            headers = {
-                "Authorization": settings.LINEAR_API_KEY,
-                "Content-Type": "application/json"
-            }
+def slack_configured() -> bool:
+    return bool(settings.SLACK_WEBHOOK_URL)
 
-            async with httpx.AsyncClient(timeout=8.0) as client:
-                res = await client.post(
-                    "https://api.linear.app/graphql",
-                    json={"query": linear_query, "variables": linear_variables},
-                    headers=headers
-                )
-                if res.status_code == 200:
-                    data = res.json()
-                    issue_data = data.get("data", {}).get("issueCreate", {})
-                    if issue_data.get("success"):
-                        linear_issue = issue_data.get("issue", {})
-                        linear_issue_id = linear_issue.get("identifier") or linear_issue.get("id")
-                        linear_status = f"CREATED_{linear_issue_id}"
-                        linear_success = True
-                    else:
-                        linear_status = f"FAILED: {data.get('errors', 'Unknown error')}"
-                else:
-                    linear_status = f"FAILED_HTTP_{res.status_code}"
-        except Exception as e:
-            linear_status = f"ERROR: {str(e)[:100]}"
 
-    # 3. Persist Incident to Local SQLite
-    save_incident(
-        incident_id=incident_id,
-        courtroom_id=report.courtroom_id,
-        state=report.state.value,
-        severity="CRITICAL",
-        verdict=evaluation.verdict.value,
-        title=title,
-        details=details,
-        slack_status=slack_status,
-        linear_status=linear_status,
-        linear_issue_id=linear_issue_id
-    )
+def linear_configured() -> bool:
+    return bool(settings.LINEAR_API_KEY and settings.LINEAR_TEAM_ID)
 
-    return incident_id, slack_success, linear_success, linear_issue_id
+
+async def send_slack(payload: Dict[str, Any]) -> SendResult:
+    try:
+        async with _client() as client:
+            res = await client.post(settings.SLACK_WEBHOOK_URL, json=payload)
+        if res.status_code == 200:
+            return SendResult(ok=True, status_code=200)
+        return SendResult(ok=False, status_code=res.status_code, retry_after=_retry_after(res),
+                          error=f"FAILED_HTTP_{res.status_code}")
+    except httpx.HTTPError as e:
+        return SendResult(ok=False, error=f"ERROR: {type(e).__name__}")
+
+
+LINEAR_URL = "https://api.linear.app/graphql"
+CREATE_ISSUE = """
+mutation CreateIssue($input: IssueCreateInput!) {
+    issueCreate(input: $input) { success issue { id identifier } }
+}
+"""
+FIND_ISSUE = """
+query FindIssue($marker: String!) {
+    issues(filter: { title: { contains: $marker } }, first: 1) { nodes { id identifier } }
+}
+"""
+
+
+async def _linear(query: str, variables: Dict[str, Any]) -> httpx.Response:
+    headers = {"Authorization": settings.LINEAR_API_KEY, "Content-Type": "application/json"}
+    async with _client() as client:
+        return await client.post(LINEAR_URL, json={"query": query, "variables": variables}, headers=headers)
+
+
+async def send_linear(linear_input: Dict[str, Any], marker: str, check_existing: bool) -> SendResult:
+    """Creates the Linear issue. On a retry, first looks for an issue that an earlier
+    attempt created (marker in the title), so a lost response does not duplicate it.
+    The search index can lag, so this dedupe is best-effort."""
+    try:
+        if check_existing:
+            res = await _linear(FIND_ISSUE, {"marker": marker})
+            if res.status_code == 200:
+                nodes = (res.json().get("data") or {}).get("issues", {}).get("nodes") or []
+                if nodes:
+                    return SendResult(ok=True, status_code=200, external_id=nodes[0].get("identifier") or nodes[0].get("id"))
+        res = await _linear(CREATE_ISSUE, {"input": {"teamId": settings.LINEAR_TEAM_ID, **linear_input}})
+        if res.status_code != 200:
+            return SendResult(ok=False, status_code=res.status_code, retry_after=_retry_after(res),
+                              error=f"FAILED_HTTP_{res.status_code}")
+        issue_data = (res.json().get("data") or {}).get("issueCreate") or {}
+        if issue_data.get("success"):
+            issue = issue_data.get("issue") or {}
+            return SendResult(ok=True, status_code=200, external_id=issue.get("identifier") or issue.get("id"))
+        return SendResult(ok=False, status_code=200, error="FAILED: issueCreate returned success=false")
+    except (httpx.HTTPError, ValueError) as e:
+        return SendResult(ok=False, error=f"ERROR: {type(e).__name__}")
+
+
+def _retry_after(res: httpx.Response) -> Optional[float]:
+    try:
+        return float(res.headers["Retry-After"])
+    except (KeyError, ValueError):
+        return None

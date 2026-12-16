@@ -2,6 +2,7 @@
 
 import os
 import json
+import logging
 import time
 import asyncio
 import random
@@ -42,12 +43,17 @@ from src.database import (
     get_golden_profile,
     save_interview_interaction,
     record_audit,
+    enqueue_outbox_rows,
+    count_overdue_critical_outbox,
     get_courtroom_interviews,
 )
 from src.evaluator import evaluate_telemetry
-from src.alerts import dispatch_critical_incident
-from src.airtable_sync import sync_courtroom_to_airtable, sync_all_active_courtrooms
+from src.alerts import build_critical_incident, linear_configured, slack_configured
+from src.airtable_sync import airtable_configured, airtable_fields
+from src import outbox
 
+
+logger = logging.getLogger("adalat.api")
 
 # Map 11 verified Adalat AI partner state codes to human-readable Indian state names
 STATE_NAMES: Dict[str, str] = {
@@ -67,9 +73,22 @@ STATE_NAMES: Dict[str, str] = {
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initializes SQLite database schema on startup."""
+    """Initializes the database and starts the outbox worker when an integration is set."""
     init_db()
-    yield
+    if not (slack_configured() or linear_configured()):
+        logger.error("CRITICAL alerting is disabled: no Slack webhook or Linear key is configured.")
+    worker: Optional[asyncio.Task] = None
+    if settings.OUTBOX_WORKER_ENABLED and outbox.any_integration_configured():
+        worker = asyncio.create_task(outbox.run_worker())
+    try:
+        yield
+    finally:
+        if worker:
+            worker.cancel()
+            try:
+                await worker
+            except asyncio.CancelledError:
+                pass
 
 
 app = FastAPI(
@@ -290,25 +309,60 @@ async def submit_telemetry_report(report: TelemetryReportRequest, operator: Oper
     Persists to SQLite, dispatches alerts if critical, and synchronizes to Airtable.
     """
     require_state_access(operator, report.state.value)
-    # 1. Deterministic Health Evaluation
     evaluation = evaluate_telemetry(report)
+    return _persist_report(report, evaluation, operator, "telemetry.report")
 
-    incident_id: Optional[str] = None
-    slack_sent = False
-    linear_created = False
 
-    # 2. Automated Incident Routing if Critical
+def _persist_report(
+    report: TelemetryReportRequest, evaluation: EvaluationResult, operator: Operator, action: str
+) -> TelemetryResponse:
+    """Saves the snapshot, incident, audit row and delivery rows in one transaction.
+
+    Slack, Linear and Airtable are sent later by the outbox worker (src/outbox.py).
+    """
+    incident: Optional[Dict[str, Any]] = None
+    outbox_rows: List[Dict[str, Any]] = []
+    alert_status: Optional[str] = None
+
     if evaluation.verdict == Verdict.CRITICAL:
-        incident_id, slack_sent, linear_created, _ = await dispatch_critical_incident(report, evaluation)
+        built = build_critical_incident(report, evaluation)
+        incident_id = built["incident_id"]
+        slack_ok, linear_ok = slack_configured(), linear_configured()
+        incident = {
+            "incident_id": incident_id,
+            "courtroom_id": report.courtroom_id,
+            "state": report.state.value,
+            "severity": "CRITICAL",
+            "verdict": evaluation.verdict.value,
+            "title": built["title"],
+            "details": built["details"],
+            "slack_status": "QUEUED" if slack_ok else "SKIPPED_NO_URL",
+            "linear_status": "QUEUED" if linear_ok else "SKIPPED_NO_KEY",
+        }
+        outbox_rows += [
+            {"kind": "slack", "dedupe_key": f"{incident_id}:slack", "payload": built["slack_payload"],
+             "critical": True, "incident_id": incident_id, "status": "PENDING" if slack_ok else "SKIPPED"},
+            {"kind": "linear", "dedupe_key": f"{incident_id}:linear",
+             "payload": {"linear_input": built["linear_input"], "marker": incident_id},
+             "critical": True, "incident_id": incident_id, "status": "PENDING" if linear_ok else "SKIPPED"},
+        ]
+        alert_status = "QUEUED" if (slack_ok or linear_ok) else "NOT_CONFIGURED"
 
-    # 3. Persist Snapshot to SQLite
-    snapshot_id = save_telemetry_snapshot(report, evaluation, incident_id, operator_id=operator.id)
+    airtable_queued = airtable_configured()
+    if airtable_queued:
+        outbox_rows.append({
+            "kind": "airtable",
+            "dedupe_key": f"airtable:{report.courtroom_id}",
+            "payload": airtable_fields(report.courtroom_id, report.state.value, evaluation.verdict.value,
+                                       report.network.latency_ms, report.network.packet_loss_pct,
+                                       evaluation.can_start_session),
+        })
 
-    # 4. Live Airtable Synchronization
-    airtable_synced = await sync_courtroom_to_airtable(report, evaluation)
-
-    now_iso = datetime.now(timezone.utc).isoformat()
-
+    incident_id = incident["incident_id"] if incident else None
+    snapshot_id = save_telemetry_snapshot(
+        report, evaluation, incident_id, operator_id=operator.id, action=action,
+        incident=incident, outbox_rows=outbox_rows,
+    )
     return TelemetryResponse(
         success=True,
         snapshot_id=snapshot_id,
@@ -318,10 +372,9 @@ async def submit_telemetry_report(report: TelemetryReportRequest, operator: Oper
         can_start_session=evaluation.can_start_session,
         evaluation=evaluation,
         incident_id=incident_id,
-        airtable_synced=airtable_synced,
-        slack_alert_sent=slack_sent,
-        linear_ticket_created=linear_created,
-        created_at=now_iso,
+        alert_status=alert_status,
+        airtable_queued=airtable_queued,
+        created_at=datetime.now(timezone.utc).isoformat(),
     )
 
 
@@ -460,33 +513,7 @@ async def submit_operator_interview(feedback: InterviewResponseRequest, operator
         result_verdict=evaluation.verdict.value,
     )
 
-    incident_id: Optional[str] = None
-    slack_sent = False
-    linear_created = False
-
-    if evaluation.verdict == Verdict.CRITICAL:
-        incident_id, slack_sent, linear_created, _ = await dispatch_critical_incident(report, evaluation)
-
-    snapshot_id = save_telemetry_snapshot(
-        report, evaluation, incident_id, operator_id=operator.id, action="telemetry.interview"
-    )
-    airtable_synced = await sync_courtroom_to_airtable(report, evaluation)
-
-    now_iso = datetime.now(timezone.utc).isoformat()
-    return TelemetryResponse(
-        success=True,
-        snapshot_id=snapshot_id,
-        courtroom_id=report.courtroom_id,
-        state=report.state,
-        verdict=evaluation.verdict,
-        can_start_session=evaluation.can_start_session,
-        evaluation=evaluation,
-        incident_id=incident_id,
-        airtable_synced=airtable_synced,
-        slack_alert_sent=slack_sent,
-        linear_ticket_created=linear_created,
-        created_at=now_iso,
-    )
+    return _persist_report(report, evaluation, operator, "telemetry.interview")
 
 
 @app.get("/api/v1/courtrooms/{courtroom_id}/history")
@@ -506,16 +533,29 @@ async def get_single_courtroom_history(courtroom_id: str, limit: int = Query(50,
 async def get_incidents_feed(limit: int = Query(50, ge=1, le=200)):
     """Retrieves live incident feed with Slack and Linear dispatch receipts."""
     incidents = get_recent_incidents(limit)
-    return {"count": len(incidents), "incidents": incidents}
+    return {
+        "count": len(incidents),
+        "incidents": incidents,
+        "critical_alerting_enabled": slack_configured() or linear_configured(),
+        "overdue_critical_alerts": count_overdue_critical_outbox(outbox.STUCK_AFTER_S),
+    }
 
 
 @app.post("/api/v1/sync/airtable")
 async def trigger_airtable_sync(operator: Operator = Depends(require_operator)):
     """Manually triggers synchronization of all active courtrooms to Airtable partner base."""
     require_admin(operator)
-    record_audit(operator.id, "airtable.sync_all")
-    result = await sync_all_active_courtrooms()
-    return result
+    if not airtable_configured():
+        return {"success": False, "queued_count": 0, "message": "Airtable credentials not configured"}
+    rows = [
+        {"kind": "airtable", "dedupe_key": f"airtable:{cr['courtroom_id']}",
+         "payload": airtable_fields(cr["courtroom_id"], cr["state"], cr["verdict"], cr["latency_ms"],
+                                    cr["packet_loss_pct"], bool(cr["can_start_session"]))}
+        for cr in get_latest_courtrooms()
+    ]
+    record_audit(operator.id, "airtable.sync_all", {"queued": len(rows)})
+    queued = enqueue_outbox_rows(rows)
+    return {"success": True, "queued_count": queued, "message": f"Queued {queued} courtroom records for Airtable."}
 
 
 @app.get("/api/v1/health")

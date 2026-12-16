@@ -37,11 +37,18 @@ async def test_rejected_write_leaves_no_audit_row(make_operator_headers):
 
 
 @pytest.mark.asyncio
-async def test_airtable_sync_is_audited(admin_headers):
+async def test_airtable_sync_is_audited_and_only_queues(admin_headers, monkeypatch):
+    from src.config import settings
+    monkeypatch.setattr(settings, "AIRTABLE_API_KEY", "test-key")
+    monkeypatch.setattr(settings, "AIRTABLE_BASE_ID", "appTEST")
     async with _client() as client:
+        await client.post("/api/v1/telemetry/report", json=_payload(), headers=admin_headers)
         res = await client.post("/api/v1/sync/airtable", headers=admin_headers)
-    assert res.status_code == 200
+    assert res.status_code == 200 and res.json()["queued_count"] == 1
     assert any(r["action"] == "airtable.sync_all" for r in get_audit_log())
+    with get_connection() as conn:
+        rows = conn.execute("SELECT kind, dedupe_key, status FROM outbox").fetchall()
+    assert [tuple(r) for r in rows] == [("airtable", "airtable:DL-HC-CRT04", "PENDING")]
 
 
 def test_operator_create_and_revoke_are_audited(admin_headers):

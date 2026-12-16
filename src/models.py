@@ -236,9 +236,10 @@ class TelemetryResponse(BaseModel):
     can_start_session: bool
     evaluation: EvaluationResult
     incident_id: Optional[str] = None
-    airtable_synced: bool = False
-    slack_alert_sent: bool = False
-    linear_ticket_created: bool = False
+    # Delivery runs in the background outbox, so the response reports only what was queued.
+    # alert_status: QUEUED (CRITICAL alert queued), NOT_CONFIGURED (no Slack/Linear set up), or None.
+    alert_status: Optional[str] = None
+    airtable_queued: bool = False
     created_at: str
 
 

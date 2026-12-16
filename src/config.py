@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     API_DOCS_ENABLED: bool = False
     # Demo seed rows (fake courtrooms and incidents) for local demos only.
     SEED_DEMO_DATA: bool = False
+    # Background delivery of Slack/Linear/Airtable rows (starts only if one integration is set).
+    OUTBOX_WORKER_ENABLED: bool = True
     WS_MAX_CONNECTIONS: int = 200
     WS_MAX_MESSAGE_BYTES: int = 1024
     WS_MAX_MESSAGES_PER_SEC: int = 50

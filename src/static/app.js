@@ -3303,9 +3303,9 @@ function recordLiveIncidentFromCheck(data) {
         verdict: data.verdict,
         title: `[Courtroom Alert] ${data.courtroom_id} (${data.state}) - Pre-Flight Diagnostic ${data.verdict}`,
         details: (data.evaluation && data.evaluation.summary) ? data.evaluation.summary : "Quality gate threshold breach detected during pre-flight check.",
-        // The real Slack/Linear receipts arrive with the next incidents poll; never invent IDs here.
-        slack_status: data.slack_alert_sent ? 'DELIVERED' : 'NOT_SENT',
-        linear_status: data.linear_ticket_created ? 'CREATED' : 'NOT_SENT',
+        // Delivery runs in the background outbox; real receipts arrive with the next incidents poll.
+        slack_status: data.alert_status === 'QUEUED' ? 'QUEUED' : 'NOT_SENT',
+        linear_status: data.alert_status === 'QUEUED' ? 'QUEUED' : 'NOT_SENT',
         linear_issue_id: null,
         created_at: now.toISOString(),
         isNew: true
@@ -3405,9 +3405,11 @@ function renderVerdictResult(data) {
         summaryText.dataset.fullSummary = `${summaryText.textContent}${extra}`;
     }
 
-    receiptAirtable.textContent = data.airtable_synced ? 'Airtable: Synced' : 'Airtable: Standby';
-    receiptSlack.textContent = data.slack_alert_sent ? 'Slack: Delivered' : 'Slack: Standby';
-    receiptLinear.textContent = data.linear_ticket_created ? 'Linear: Logged' : 'Linear: None';
+    // The response only says what was queued; the incidents feed shows real delivery.
+    receiptAirtable.textContent = data.airtable_queued ? 'Airtable: Queued' : 'Airtable: Not configured';
+    const alertText = { QUEUED: 'Queued', NOT_CONFIGURED: 'Not configured' }[data.alert_status] || 'None';
+    receiptSlack.textContent = `Slack: ${alertText}`;
+    receiptLinear.textContent = `Linear: ${alertText}`;
 }
 
 document.getElementById('btn-dismiss-verdict')?.addEventListener('click', () => {
@@ -4109,12 +4111,26 @@ function setFeedStatus(feed, ok) {
     el.classList.remove('hidden');
 }
 
+function setAlertHealth(data) {
+    const el = document.getElementById('incident-alert-health');
+    if (!el) return;
+    let msg = '';
+    if (data.critical_alerting_enabled === false) {
+        msg = 'Alerting disabled: no Slack or Linear configured';
+    } else if (data.overdue_critical_alerts > 0) {
+        msg = `${data.overdue_critical_alerts} CRITICAL alert(s) undelivered over 5 min`;
+    }
+    el.textContent = msg;
+    el.classList.toggle('hidden', !msg);
+}
+
 async function pollIncidents() {
     try {
         const res = await fetch('/api/v1/incidents?limit=50');
         if (!res.ok) { setFeedStatus('incident', false); return; }
         setFeedStatus('incident', true);
         const data = await res.json();
+        setAlertHealth(data);
         if (Array.isArray(data.incidents)) {
             const existingNewIds = new Set(incidentsCache.filter(i => i.isNew).map(i => i.id));
             incidentsCache = data.incidents.map(inc => ({
@@ -4181,6 +4197,7 @@ function initIncidentSortListeners() {
 function slackStatusLabel(status) {
     const s = String(status || '').toUpperCase();
     if (s === 'DELIVERED') return { text: 'Delivered', cls: 'text-emerald-700 dark:text-emerald-400 font-semibold' };
+    if (s.startsWith('RETRYING')) return { text: 'Retrying', cls: 'text-rose-700 dark:text-rose-400 font-semibold' };
     if (s.startsWith('PENDING') || s.startsWith('QUEUED')) return { text: 'Pending', cls: 'text-amber-700 dark:text-amber-400 font-semibold' };
     if (s.startsWith('FAILED') || s.startsWith('ERROR')) return { text: 'Failed', cls: 'text-rose-700 dark:text-rose-400 font-semibold' };
     return { text: 'Not sent', cls: 'text-[var(--text-secondary)] font-semibold' };
@@ -4920,10 +4937,11 @@ if (btnSyncAirtable) {
             const res = await authorizedPost('/api/v1/sync/airtable');
             const data = await res.json();
             if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
-            const count = data.synced_count || getTotalBenchesCount();
+            if (!data.success) throw new Error(data.message || 'Airtable is not configured');
+            const count = data.queued_count;
             btnSyncAirtable.classList.remove('airtable-syncing');
-            if (syncTimeEl) syncTimeEl.textContent = `Synced (${count})`;
-            showUndoToast(`Airtable Sync Complete: Synchronized ${count} active courtroom records.`, null, 3000);
+            if (syncTimeEl) syncTimeEl.textContent = `Queued (${count})`;
+            showUndoToast(`Airtable sync queued: ${count} courtroom records will upload in the background.`, null, 3000);
         } catch (e) {
             btnSyncAirtable.classList.remove('airtable-syncing');
             if (syncTimeEl) {

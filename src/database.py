@@ -7,6 +7,7 @@ and technician interview interaction history.
 import os
 import sqlite3
 import json
+import time
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone
@@ -140,6 +141,27 @@ def init_db() -> None:
         CREATE TRIGGER IF NOT EXISTS audit_log_no_delete BEFORE DELETE ON audit_log
         BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END;
 
+        -- Durable delivery queue for Slack, Linear and Airtable (at-least-once).
+        -- Rows commit in the same transaction as the snapshot/incident that created them.
+        CREATE TABLE IF NOT EXISTS outbox (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            kind TEXT NOT NULL CHECK (kind IN ('slack', 'linear', 'airtable')),
+            dedupe_key TEXT NOT NULL UNIQUE,
+            critical INTEGER NOT NULL DEFAULT 0,
+            incident_id TEXT,
+            payload_json TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'PENDING'
+                CHECK (status IN ('PENDING', 'IN_FLIGHT', 'DONE', 'FAILED', 'SKIPPED')),
+            attempts INTEGER NOT NULL DEFAULT 0,
+            next_attempt_at REAL NOT NULL,
+            locked_until REAL,
+            external_id TEXT,
+            last_error TEXT,
+            created_at REAL NOT NULL,
+            updated_at REAL NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_outbox_due ON outbox(status, next_attempt_at);
+
         CREATE TABLE IF NOT EXISTS airtable_sync_logs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             synced_count INTEGER NOT NULL,
@@ -271,12 +293,17 @@ def save_telemetry_snapshot(
     incident_id: Optional[str] = None,
     operator_id: Optional[int] = None,
     action: str = "telemetry.report",
+    incident: Optional[Dict[str, Any]] = None,
+    outbox_rows: Optional[List[Dict[str, Any]]] = None,
 ) -> int:
     """Saves a courtroom diagnostic report with golden alignment to SQLite.
 
-    The audit row is written in the same transaction as the snapshot.
+    The incident, the outbox rows and the audit row commit in the same transaction
+    as the snapshot, so a crash can never keep the report but lose its alert.
     """
     with get_connection() as conn:
+        if incident:
+            _insert_incident(conn, **incident)
         alignment_pct = (
             evaluation.golden_alignment.alignment_pct
             if evaluation.golden_alignment else None
@@ -315,6 +342,8 @@ def save_telemetry_snapshot(
             conn, operator_id, action, report.courtroom_id, report.state.value,
             {"snapshot_id": snapshot_id, "verdict": evaluation.verdict.value, "incident_id": incident_id},
         )
+        for row in outbox_rows or []:
+            enqueue_outbox(conn, **row)
         conn.commit()
         return snapshot_id
 
@@ -441,27 +470,157 @@ def save_incident(
 ) -> None:
     """Persists an incident report generated from a critical diagnostic breach."""
     with get_connection() as conn:
-        conn.execute(
-            """
-            INSERT INTO incidents (
-                id, courtroom_id, state, severity, verdict,
-                title, details, slack_status, linear_status, linear_issue_id
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                incident_id,
-                courtroom_id,
-                state,
-                severity,
-                verdict,
-                title,
-                details,
-                slack_status,
-                linear_status,
-                linear_issue_id
-            )
-        )
+        _insert_incident(conn, incident_id, courtroom_id, state, severity, verdict, title, details,
+                         slack_status, linear_status, linear_issue_id)
         conn.commit()
+
+
+def _insert_incident(
+    conn: sqlite3.Connection,
+    incident_id: str,
+    courtroom_id: str,
+    state: str,
+    severity: str,
+    verdict: str,
+    title: str,
+    details: str,
+    slack_status: str,
+    linear_status: str,
+    linear_issue_id: Optional[str] = None,
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO incidents (
+            id, courtroom_id, state, severity, verdict,
+            title, details, slack_status, linear_status, linear_issue_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (incident_id, courtroom_id, state, severity, verdict,
+         title, details, slack_status, linear_status, linear_issue_id),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Outbox (durable delivery queue). Single uvicorn process only: the claim lease
+# guards against a crashed worker, not against two live workers.
+# ---------------------------------------------------------------------------
+OUTBOX_LEASE_SECONDS = 60.0  # longer than any single HTTP timeout
+
+
+def enqueue_outbox(
+    conn: sqlite3.Connection,
+    kind: str,
+    dedupe_key: str,
+    payload: Dict[str, Any],
+    critical: bool = False,
+    incident_id: Optional[str] = None,
+    status: str = "PENDING",
+) -> None:
+    """Adds a delivery row on the caller's connection.
+
+    A repeated key (Airtable: one row per courtroom) replaces the payload and re-arms the row,
+    so only the newest snapshot is sent. Clearing locked_until voids any in-flight lease.
+    """
+    now = time.time()
+    conn.execute(
+        """
+        INSERT INTO outbox (kind, dedupe_key, critical, incident_id, payload_json, status,
+                            next_attempt_at, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(dedupe_key) DO UPDATE SET
+            payload_json = excluded.payload_json, status = excluded.status, attempts = 0,
+            next_attempt_at = excluded.next_attempt_at, locked_until = NULL,
+            last_error = NULL, updated_at = excluded.updated_at
+        """,
+        (kind, dedupe_key, 1 if critical else 0, incident_id, json.dumps(payload), status, now, now, now),
+    )
+
+
+def enqueue_outbox_rows(rows: List[Dict[str, Any]]) -> int:
+    """Enqueues rows in one transaction (used by the bulk Airtable sync)."""
+    with get_connection() as conn:
+        for row in rows:
+            enqueue_outbox(conn, **row)
+        conn.commit()
+    return len(rows)
+
+
+def claim_outbox_rows(limit: int = 20) -> List[Dict[str, Any]]:
+    """Atomically leases due rows: PENDING and due, or IN_FLIGHT with an expired lease.
+
+    Returns the rows with their lease value; finish_outbox_row must present it.
+    """
+    now = time.time()
+    lease = now + OUTBOX_LEASE_SECONDS
+    conn = get_connection()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        rows = [dict(r) for r in conn.execute(
+            """
+            SELECT * FROM outbox
+            WHERE (status = 'PENDING' AND next_attempt_at <= ?)
+               OR (status = 'IN_FLIGHT' AND locked_until < ?)
+            ORDER BY critical DESC, id LIMIT ?
+            """,
+            (now, now, limit),
+        ).fetchall()]
+        for r in rows:
+            conn.execute(
+                "UPDATE outbox SET status = 'IN_FLIGHT', locked_until = ?, updated_at = ? WHERE id = ?",
+                (lease, now, r["id"]),
+            )
+            r["was_in_flight"] = r["status"] == "IN_FLIGHT"
+            r["locked_until"] = lease
+        conn.commit()
+        return rows
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def finish_outbox_row(
+    row: Dict[str, Any],
+    status: str,
+    next_attempt_at: Optional[float] = None,
+    external_id: Optional[str] = None,
+    last_error: Optional[str] = None,
+    incident_field: Optional[str] = None,
+    incident_value: Optional[str] = None,
+) -> bool:
+    """Records a delivery outcome if this worker still holds the lease.
+
+    Optionally mirrors the outcome onto the incident (slack_status / linear_status).
+    Returns False when the lease was voided by a newer enqueue.
+    """
+    now = time.time()
+    with get_connection() as conn:
+        cur = conn.execute(
+            """
+            UPDATE outbox SET status = ?, next_attempt_at = COALESCE(?, next_attempt_at),
+                   attempts = attempts + CASE WHEN ? = 'DONE' THEN 0 ELSE 1 END,
+                   external_id = COALESCE(?, external_id), last_error = ?, locked_until = NULL,
+                   updated_at = ?
+            WHERE id = ? AND status = 'IN_FLIGHT' AND locked_until = ?
+            """,
+            (status, next_attempt_at, status, external_id, last_error, now, row["id"], row["locked_until"]),
+        )
+        if cur.rowcount and incident_field in ("slack_status", "linear_status") and row.get("incident_id"):
+            conn.execute(f"UPDATE incidents SET {incident_field} = ? WHERE id = ?", (incident_value, row["incident_id"]))
+            if incident_field == "linear_status" and external_id:
+                conn.execute("UPDATE incidents SET linear_issue_id = ? WHERE id = ?", (external_id, row["incident_id"]))
+        conn.commit()
+        return cur.rowcount > 0
+
+
+def count_overdue_critical_outbox(older_than_seconds: float = 300.0) -> int:
+    """CRITICAL alerts still undelivered after the given age."""
+    with get_connection() as conn:
+        return conn.execute(
+            "SELECT COUNT(*) FROM outbox WHERE critical = 1 AND status IN ('PENDING', 'IN_FLIGHT') AND created_at < ?",
+            (time.time() - older_than_seconds,),
+        ).fetchone()[0]
 
 
 def get_recent_incidents(limit: int = 20) -> List[Dict[str, Any]]:
