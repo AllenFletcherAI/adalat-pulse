@@ -7,6 +7,7 @@ and technician interview interaction history.
 import os
 import sqlite3
 import json
+import time
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone
@@ -114,6 +115,53 @@ def init_db() -> None:
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
 
+        CREATE TABLE IF NOT EXISTS operators (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            token_sha256 TEXT NOT NULL UNIQUE,
+            role TEXT NOT NULL CHECK (role IN ('operator', 'admin')),
+            states TEXT NOT NULL,
+            revoked INTEGER NOT NULL DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+
+        -- Append-only record of operator writes. Triggers block UPDATE and DELETE.
+        -- Guarantee is app-level: it does not stop DROP TABLE or direct file edits.
+        CREATE TABLE IF NOT EXISTS audit_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            ts TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            operator_id INTEGER,
+            action TEXT NOT NULL,
+            courtroom_id TEXT,
+            state TEXT,
+            detail_json TEXT
+        );
+        CREATE TRIGGER IF NOT EXISTS audit_log_no_update BEFORE UPDATE ON audit_log
+        BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END;
+        CREATE TRIGGER IF NOT EXISTS audit_log_no_delete BEFORE DELETE ON audit_log
+        BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END;
+
+        -- Durable delivery queue for Slack, Linear and Airtable (at-least-once).
+        -- Rows commit in the same transaction as the snapshot/incident that created them.
+        CREATE TABLE IF NOT EXISTS outbox (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            kind TEXT NOT NULL CHECK (kind IN ('slack', 'linear', 'airtable')),
+            dedupe_key TEXT NOT NULL UNIQUE,
+            critical INTEGER NOT NULL DEFAULT 0,
+            incident_id TEXT,
+            payload_json TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'PENDING'
+                CHECK (status IN ('PENDING', 'IN_FLIGHT', 'DONE', 'FAILED', 'SKIPPED')),
+            attempts INTEGER NOT NULL DEFAULT 0,
+            next_attempt_at REAL NOT NULL,
+            locked_until REAL,
+            external_id TEXT,
+            last_error TEXT,
+            created_at REAL NOT NULL,
+            updated_at REAL NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_outbox_due ON outbox(status, next_attempt_at);
+
         CREATE TABLE IF NOT EXISTS airtable_sync_logs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             synced_count INTEGER NOT NULL,
@@ -177,73 +225,85 @@ def init_db() -> None:
             valid_states,
         )
 
-        # Seed Baseline Telemetry Snapshots
-        cursor = conn.execute("SELECT COUNT(*) FROM telemetry_snapshots WHERE courtroom_id = 'RJ-DC-JPR02'")
-        if cursor.fetchone()[0] == 0:
-            conn.execute("""
-            INSERT INTO telemetry_snapshots (
-                courtroom_id, state, bench_name,
-                latency_ms, jitter_ms, packet_loss_pct, ws_rtt_ms,
-                mic_sample_rate_hz, snr_db, mic_device_name,
-                verdict, can_start_session, reasons, incident_id,
-                golden_profile_id, alignment_pct, airtable_synced
-            ) VALUES
-            ('DL-HC-CRT04', 'DL', 'Delhi High Court Bench 04 (Civil Division)', 35.0, 4.0, 0.0, 42.0, 16000, 28.0, 'Shure MX393 Judicial Boundary Mic', 'OPTIMAL', 1, '[]', NULL, 'GOLDEN-HC-FIBER', 96.5, 1),
-            ('KA-HC-BLR02', 'KA', 'Karnataka High Court Bench 02 (Commercial Division)', 38.0, 4.2, 0.0, 44.0, 16000, 26.5, 'Judicial DSP Line-Out (Biamp Tesira)', 'OPTIMAL', 1, '[]', NULL, 'GOLDEN-HC-FIBER', 95.0, 1),
-            ('RJ-DC-JPR02', 'RJ', 'Jaipur District Court Room 02', 395.0, 45.0, 4.2, 410.0, 16000, 19.5, 'Shure MX393 Judicial Boundary Mic', 'CRITICAL', 0, '["PACKET_LOSS_CRITICAL", "LATENCY_EXCEEDED"]', 'INC-RJ-RJ-DC-JPR02-261122-143731', 'GOLDEN-DC-HYBRID', 42.0, 1)
-            """)
+        # WHY: demo rows (fake Slack/Linear receipts) must never appear in a real deployment.
+        if settings.SEED_DEMO_DATA:
+            # Seed Baseline Telemetry Snapshots
+            cursor = conn.execute("SELECT COUNT(*) FROM telemetry_snapshots WHERE courtroom_id = 'RJ-DC-JPR02'")
+            if cursor.fetchone()[0] == 0:
+                conn.execute("""
+                INSERT INTO telemetry_snapshots (
+                    courtroom_id, state, bench_name,
+                    latency_ms, jitter_ms, packet_loss_pct, ws_rtt_ms,
+                    mic_sample_rate_hz, snr_db, mic_device_name,
+                    verdict, can_start_session, reasons, incident_id,
+                    golden_profile_id, alignment_pct, airtable_synced
+                ) VALUES
+                ('DL-HC-CRT04', 'DL', 'Delhi High Court Bench 04 (Civil Division)', 35.0, 4.0, 0.0, 42.0, 16000, 28.0, 'Shure MX393 Judicial Boundary Mic', 'OPTIMAL', 1, '[]', NULL, 'GOLDEN-HC-FIBER', 96.5, 1),
+                ('KA-HC-BLR02', 'KA', 'Karnataka High Court Bench 02 (Commercial Division)', 38.0, 4.2, 0.0, 44.0, 16000, 26.5, 'Judicial DSP Line-Out (Biamp Tesira)', 'OPTIMAL', 1, '[]', NULL, 'GOLDEN-HC-FIBER', 95.0, 1),
+                ('RJ-DC-JPR02', 'RJ', 'Jaipur District Court Room 02', 395.0, 45.0, 4.2, 410.0, 16000, 19.5, 'Shure MX393 Judicial Boundary Mic', 'CRITICAL', 0, '["PACKET_LOSS_CRITICAL", "LATENCY_EXCEEDED"]', 'INC-RJ-RJ-DC-JPR02-261122-143731', 'GOLDEN-DC-HYBRID', 42.0, 1)
+                """)
 
-        if conn.execute("SELECT COUNT(*) FROM telemetry_snapshots WHERE courtroom_id = 'BR-HC-PAT01'").fetchone()[0] == 0:
-            conn.execute("""
-            INSERT INTO telemetry_snapshots (
-                courtroom_id, state, bench_name,
-                latency_ms, jitter_ms, packet_loss_pct, ws_rtt_ms,
-                mic_sample_rate_hz, snr_db, mic_device_name,
-                verdict, can_start_session, reasons, incident_id,
-                golden_profile_id, alignment_pct, airtable_synced
-            ) VALUES
-            ('BR-HC-PAT01', 'BR', 'Patna High Court Bench 01 (Civil & Constitutional)', 62.0, 6.8, 0.1, 70.0, 16000, 24.5, 'Shure MX393 Judicial Boundary Mic', 'OPTIMAL', 1, '[]', NULL, 'GOLDEN-HC-FIBER', 93.0, 1)
-            """)
+            if conn.execute("SELECT COUNT(*) FROM telemetry_snapshots WHERE courtroom_id = 'BR-HC-PAT01'").fetchone()[0] == 0:
+                conn.execute("""
+                INSERT INTO telemetry_snapshots (
+                    courtroom_id, state, bench_name,
+                    latency_ms, jitter_ms, packet_loss_pct, ws_rtt_ms,
+                    mic_sample_rate_hz, snr_db, mic_device_name,
+                    verdict, can_start_session, reasons, incident_id,
+                    golden_profile_id, alignment_pct, airtable_synced
+                ) VALUES
+                ('BR-HC-PAT01', 'BR', 'Patna High Court Bench 01 (Civil & Constitutional)', 62.0, 6.8, 0.1, 70.0, 16000, 24.5, 'Shure MX393 Judicial Boundary Mic', 'OPTIMAL', 1, '[]', NULL, 'GOLDEN-HC-FIBER', 93.0, 1)
+                """)
 
-        # Seed Baseline Incidents if table is empty
-        cursor = conn.execute("SELECT COUNT(*) FROM incidents WHERE id = 'INC-RJ-RJ-DC-JPR02-261122-143731'")
-        if cursor.fetchone()[0] == 0:
-            conn.execute("""
-            INSERT INTO incidents (
-                id, courtroom_id, state, severity, verdict,
-                title, details, slack_status, linear_status, linear_issue_id
-            ) VALUES
-            ('INC-RJ-RJ-DC-JPR02-261122-143731', 'RJ-DC-JPR02', 'RJ', 'CRITICAL', 'CRITICAL',
-             '[Courtroom P0 Alert] RJ-DC-JPR02 (RJ) - Pre-Flight Diagnostic Failed',
-             'Packet loss of 4.2% exceeds critical limit of 2.0%. Koyal ASR WebSocket drops live Indic speech frames.',
-             'DELIVERED', 'CREATED_ALL-7', 'ALL-7'),
-            ('INC-KA-HC-BLR02-261122-114219', 'KA-HC-BLR02', 'KA', 'DEGRADED', 'DEGRADED',
-             '[Quality Warning] KA-HC-BLR02 (KA) - High Room Ambient Noise',
-             'Acoustic room SNR dropped to 17.5 dB due to ceiling fans. Micro-interview triggered remediation.',
-             'DELIVERED', 'CLOSED_ALL-8', 'ALL-8')
-            """)
+            # Seed Baseline Incidents if table is empty
+            cursor = conn.execute("SELECT COUNT(*) FROM incidents WHERE id = 'INC-RJ-RJ-DC-JPR02-261122-143731'")
+            if cursor.fetchone()[0] == 0:
+                conn.execute("""
+                INSERT INTO incidents (
+                    id, courtroom_id, state, severity, verdict,
+                    title, details, slack_status, linear_status, linear_issue_id
+                ) VALUES
+                ('INC-RJ-RJ-DC-JPR02-261122-143731', 'RJ-DC-JPR02', 'RJ', 'CRITICAL', 'CRITICAL',
+                 '[Courtroom P0 Alert] RJ-DC-JPR02 (RJ) - Pre-Flight Diagnostic Failed',
+                 'Packet loss of 4.2% exceeds critical limit of 2.0%. Koyal ASR WebSocket drops live Indic speech frames.',
+                 'DELIVERED', 'CREATED_ALL-7', 'ALL-7'),
+                ('INC-KA-HC-BLR02-261122-114219', 'KA-HC-BLR02', 'KA', 'DEGRADED', 'DEGRADED',
+                 '[Quality Warning] KA-HC-BLR02 (KA) - High Room Ambient Noise',
+                 'Acoustic room SNR dropped to 17.5 dB due to ceiling fans. Micro-interview triggered remediation.',
+                 'DELIVERED', 'CLOSED_ALL-8', 'ALL-8')
+                """)
 
-        if conn.execute("SELECT COUNT(*) FROM incidents WHERE id = 'INC-MP-HC-JBP01-261122-131405'").fetchone()[0] == 0:
-            conn.execute("""
-            INSERT INTO incidents (
-                id, courtroom_id, state, severity, verdict,
-                title, details, slack_status, linear_status, linear_issue_id
-            ) VALUES
-            ('INC-MP-HC-JBP01-261122-131405', 'MP-HC-JBP01', 'MP', 'DEGRADED', 'DEGRADED',
-             '[Courtroom Alert] MP-HC-JBP01 (MP) - High Network Jitter Resolved',
-             'Network jitter reached 34.0ms on secondary ISP. Auto-routed to dedicated leased line.',
-             'DELIVERED', 'RESOLVED_ALL-6', 'ALL-6')
-            """)
+            if conn.execute("SELECT COUNT(*) FROM incidents WHERE id = 'INC-MP-HC-JBP01-261122-131405'").fetchone()[0] == 0:
+                conn.execute("""
+                INSERT INTO incidents (
+                    id, courtroom_id, state, severity, verdict,
+                    title, details, slack_status, linear_status, linear_issue_id
+                ) VALUES
+                ('INC-MP-HC-JBP01-261122-131405', 'MP-HC-JBP01', 'MP', 'DEGRADED', 'DEGRADED',
+                 '[Courtroom Alert] MP-HC-JBP01 (MP) - High Network Jitter Resolved',
+                 'Network jitter reached 34.0ms on secondary ISP. Auto-routed to dedicated leased line.',
+                 'DELIVERED', 'RESOLVED_ALL-6', 'ALL-6')
+                """)
         conn.commit()
 
 
 def save_telemetry_snapshot(
     report: TelemetryReportRequest,
     evaluation: EvaluationResult,
-    incident_id: Optional[str] = None
+    incident_id: Optional[str] = None,
+    operator_id: Optional[int] = None,
+    action: str = "telemetry.report",
+    incident: Optional[Dict[str, Any]] = None,
+    outbox_rows: Optional[List[Dict[str, Any]]] = None,
 ) -> int:
-    """Saves a courtroom diagnostic report with golden alignment to SQLite."""
+    """Saves a courtroom diagnostic report with golden alignment to SQLite.
+
+    The incident, the outbox rows and the audit row commit in the same transaction
+    as the snapshot, so a crash can never keep the report but lose its alert.
+    """
     with get_connection() as conn:
+        if incident:
+            _insert_incident(conn, **incident)
         alignment_pct = (
             evaluation.golden_alignment.alignment_pct
             if evaluation.golden_alignment else None
@@ -277,8 +337,15 @@ def save_telemetry_snapshot(
                 alignment_pct
             )
         )
+        snapshot_id = cursor.lastrowid or 0
+        write_audit(
+            conn, operator_id, action, report.courtroom_id, report.state.value,
+            {"snapshot_id": snapshot_id, "verdict": evaluation.verdict.value, "incident_id": incident_id},
+        )
+        for row in outbox_rows or []:
+            enqueue_outbox(conn, **row)
         conn.commit()
-        return cursor.lastrowid or 0
+        return snapshot_id
 
 
 def get_latest_courtrooms() -> List[Dict[str, Any]]:
@@ -403,27 +470,157 @@ def save_incident(
 ) -> None:
     """Persists an incident report generated from a critical diagnostic breach."""
     with get_connection() as conn:
-        conn.execute(
-            """
-            INSERT INTO incidents (
-                id, courtroom_id, state, severity, verdict,
-                title, details, slack_status, linear_status, linear_issue_id
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                incident_id,
-                courtroom_id,
-                state,
-                severity,
-                verdict,
-                title,
-                details,
-                slack_status,
-                linear_status,
-                linear_issue_id
-            )
-        )
+        _insert_incident(conn, incident_id, courtroom_id, state, severity, verdict, title, details,
+                         slack_status, linear_status, linear_issue_id)
         conn.commit()
+
+
+def _insert_incident(
+    conn: sqlite3.Connection,
+    incident_id: str,
+    courtroom_id: str,
+    state: str,
+    severity: str,
+    verdict: str,
+    title: str,
+    details: str,
+    slack_status: str,
+    linear_status: str,
+    linear_issue_id: Optional[str] = None,
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO incidents (
+            id, courtroom_id, state, severity, verdict,
+            title, details, slack_status, linear_status, linear_issue_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (incident_id, courtroom_id, state, severity, verdict,
+         title, details, slack_status, linear_status, linear_issue_id),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Outbox (durable delivery queue). Single uvicorn process only: the claim lease
+# guards against a crashed worker, not against two live workers.
+# ---------------------------------------------------------------------------
+OUTBOX_LEASE_SECONDS = 60.0  # longer than any single HTTP timeout
+
+
+def enqueue_outbox(
+    conn: sqlite3.Connection,
+    kind: str,
+    dedupe_key: str,
+    payload: Dict[str, Any],
+    critical: bool = False,
+    incident_id: Optional[str] = None,
+    status: str = "PENDING",
+) -> None:
+    """Adds a delivery row on the caller's connection.
+
+    A repeated key (Airtable: one row per courtroom) replaces the payload and re-arms the row,
+    so only the newest snapshot is sent. Clearing locked_until voids any in-flight lease.
+    """
+    now = time.time()
+    conn.execute(
+        """
+        INSERT INTO outbox (kind, dedupe_key, critical, incident_id, payload_json, status,
+                            next_attempt_at, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(dedupe_key) DO UPDATE SET
+            payload_json = excluded.payload_json, status = excluded.status, attempts = 0,
+            next_attempt_at = excluded.next_attempt_at, locked_until = NULL,
+            last_error = NULL, updated_at = excluded.updated_at
+        """,
+        (kind, dedupe_key, 1 if critical else 0, incident_id, json.dumps(payload), status, now, now, now),
+    )
+
+
+def enqueue_outbox_rows(rows: List[Dict[str, Any]]) -> int:
+    """Enqueues rows in one transaction (used by the bulk Airtable sync)."""
+    with get_connection() as conn:
+        for row in rows:
+            enqueue_outbox(conn, **row)
+        conn.commit()
+    return len(rows)
+
+
+def claim_outbox_rows(limit: int = 20) -> List[Dict[str, Any]]:
+    """Atomically leases due rows: PENDING and due, or IN_FLIGHT with an expired lease.
+
+    Returns the rows with their lease value; finish_outbox_row must present it.
+    """
+    now = time.time()
+    lease = now + OUTBOX_LEASE_SECONDS
+    conn = get_connection()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        rows = [dict(r) for r in conn.execute(
+            """
+            SELECT * FROM outbox
+            WHERE (status = 'PENDING' AND next_attempt_at <= ?)
+               OR (status = 'IN_FLIGHT' AND locked_until < ?)
+            ORDER BY critical DESC, id LIMIT ?
+            """,
+            (now, now, limit),
+        ).fetchall()]
+        for r in rows:
+            conn.execute(
+                "UPDATE outbox SET status = 'IN_FLIGHT', locked_until = ?, updated_at = ? WHERE id = ?",
+                (lease, now, r["id"]),
+            )
+            r["was_in_flight"] = r["status"] == "IN_FLIGHT"
+            r["locked_until"] = lease
+        conn.commit()
+        return rows
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def finish_outbox_row(
+    row: Dict[str, Any],
+    status: str,
+    next_attempt_at: Optional[float] = None,
+    external_id: Optional[str] = None,
+    last_error: Optional[str] = None,
+    incident_field: Optional[str] = None,
+    incident_value: Optional[str] = None,
+) -> bool:
+    """Records a delivery outcome if this worker still holds the lease.
+
+    Optionally mirrors the outcome onto the incident (slack_status / linear_status).
+    Returns False when the lease was voided by a newer enqueue.
+    """
+    now = time.time()
+    with get_connection() as conn:
+        cur = conn.execute(
+            """
+            UPDATE outbox SET status = ?, next_attempt_at = COALESCE(?, next_attempt_at),
+                   attempts = attempts + CASE WHEN ? = 'DONE' THEN 0 ELSE 1 END,
+                   external_id = COALESCE(?, external_id), last_error = ?, locked_until = NULL,
+                   updated_at = ?
+            WHERE id = ? AND status = 'IN_FLIGHT' AND locked_until = ?
+            """,
+            (status, next_attempt_at, status, external_id, last_error, now, row["id"], row["locked_until"]),
+        )
+        if cur.rowcount and incident_field in ("slack_status", "linear_status") and row.get("incident_id"):
+            conn.execute(f"UPDATE incidents SET {incident_field} = ? WHERE id = ?", (incident_value, row["incident_id"]))
+            if incident_field == "linear_status" and external_id:
+                conn.execute("UPDATE incidents SET linear_issue_id = ? WHERE id = ?", (external_id, row["incident_id"]))
+        conn.commit()
+        return cur.rowcount > 0
+
+
+def count_overdue_critical_outbox(older_than_seconds: float = 300.0) -> int:
+    """CRITICAL alerts still undelivered after the given age."""
+    with get_connection() as conn:
+        return conn.execute(
+            "SELECT COUNT(*) FROM outbox WHERE critical = 1 AND status IN ('PENDING', 'IN_FLIGHT') AND created_at < ?",
+            (time.time() - older_than_seconds,),
+        ).fetchone()[0]
 
 
 def get_recent_incidents(limit: int = 20) -> List[Dict[str, Any]]:
@@ -474,3 +671,75 @@ try:
     init_db()
 except Exception:
     pass
+
+
+def write_audit(
+    conn: sqlite3.Connection,
+    operator_id: Optional[int],
+    action: str,
+    courtroom_id: Optional[str] = None,
+    state: Optional[str] = None,
+    detail: Optional[Dict[str, Any]] = None,
+) -> None:
+    """Appends one audit row on the caller's connection, so it commits with the caller's write.
+
+    Never pass tokens, hashes, or request bodies in detail.
+    """
+    conn.execute(
+        "INSERT INTO audit_log (operator_id, action, courtroom_id, state, detail_json) VALUES (?, ?, ?, ?, ?)",
+        (operator_id, action, courtroom_id, state, json.dumps(detail) if detail else None),
+    )
+
+
+def record_audit(operator_id: Optional[int], action: str, detail: Optional[Dict[str, Any]] = None) -> None:
+    """Appends a standalone audit row (for writes that touch no other local table)."""
+    with get_connection() as conn:
+        write_audit(conn, operator_id, action, detail=detail)
+        conn.commit()
+
+
+def get_audit_log(limit: int = 100) -> List[Dict[str, Any]]:
+    """Returns the newest audit rows first."""
+    with get_connection() as conn:
+        rows = conn.execute("SELECT * FROM audit_log ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+        return [dict(r) for r in rows]
+
+
+def insert_operator(name: str, role: str, states_csv: str, token_sha256: str) -> int:
+    """Stores a new operator. Only the SHA-256 hash of the token is persisted."""
+    with get_connection() as conn:
+        cursor = conn.execute(
+            "INSERT INTO operators (name, role, states, token_sha256) VALUES (?, ?, ?, ?)",
+            (name, role, states_csv, token_sha256),
+        )
+        operator_id = int(cursor.lastrowid)
+        write_audit(conn, None, "operator.create", detail={"operator_id": operator_id, "role": role, "states": states_csv})
+        return operator_id
+
+
+def get_active_operator_by_hash(token_sha256: str) -> Optional[Dict[str, Any]]:
+    """Returns the non-revoked operator that owns this token hash, or None."""
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT id, name, role, states FROM operators WHERE token_sha256 = ? AND revoked = 0",
+            (token_sha256,),
+        ).fetchone()
+        return dict(row) if row else None
+
+
+def list_operators() -> List[Dict[str, Any]]:
+    """Lists operators without token hashes."""
+    with get_connection() as conn:
+        rows = conn.execute(
+            "SELECT id, name, role, states, revoked, created_at FROM operators ORDER BY id"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+
+def revoke_operator(operator_id: int) -> bool:
+    """Revokes an operator token. Returns True if a row changed."""
+    with get_connection() as conn:
+        cursor = conn.execute("UPDATE operators SET revoked = 1 WHERE id = ? AND revoked = 0", (operator_id,))
+        if cursor.rowcount > 0:
+            write_audit(conn, None, "operator.revoke", detail={"operator_id": operator_id})
+        return cursor.rowcount > 0

@@ -2,20 +2,25 @@
 
 import os
 import json
+import logging
 import time
 import asyncio
-import random
 from datetime import datetime, timezone
 from contextlib import asynccontextmanager
+from urllib.parse import urlsplit
 from typing import List, Dict, Any, Optional
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from src.config import settings
+from src.observability import init_sentry, setup_logging
+from src.auth import Operator, require_admin, require_operator, require_state_access
 from src.models import (
+    normalize_courtroom_id,
     TelemetryReportRequest,
     TelemetryResponse,
     EvaluationResult,
@@ -37,12 +42,20 @@ from src.database import (
     get_golden_profiles,
     get_golden_profile,
     save_interview_interaction,
+    record_audit,
+    enqueue_outbox_rows,
+    count_overdue_critical_outbox,
     get_courtroom_interviews,
 )
 from src.evaluator import evaluate_telemetry
-from src.alerts import dispatch_critical_incident
-from src.airtable_sync import sync_courtroom_to_airtable, sync_all_active_courtrooms
+from src.alerts import build_critical_incident, linear_configured, slack_configured
+from src.airtable_sync import airtable_configured, airtable_fields
+from src import outbox
 
+
+setup_logging()
+init_sentry()
+logger = logging.getLogger("adalat.api")
 
 # Map 11 verified Adalat AI partner state codes to human-readable Indian state names
 STATE_NAMES: Dict[str, str] = {
@@ -62,9 +75,22 @@ STATE_NAMES: Dict[str, str] = {
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initializes SQLite database schema on startup."""
+    """Initializes the database and starts the outbox worker when an integration is set."""
     init_db()
-    yield
+    if not (slack_configured() or linear_configured()):
+        logger.error("CRITICAL alerting is disabled: no Slack webhook or Linear key is configured.")
+    worker: Optional[asyncio.Task] = None
+    if settings.OUTBOX_WORKER_ENABLED and outbox.any_integration_configured():
+        worker = asyncio.create_task(outbox.run_worker())
+    try:
+        yield
+    finally:
+        if worker:
+            worker.cancel()
+            try:
+                await worker
+            except asyncio.CancelledError:
+                pass
 
 
 app = FastAPI(
@@ -72,16 +98,55 @@ app = FastAPI(
     description="Edge-ready Courtroom Pre-Flight Diagnostic & Deployment Telemetry Gateway for Adalat AI",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url="/docs" if settings.API_DOCS_ENABLED else None,
+    redoc_url="/redoc" if settings.API_DOCS_ENABLED else None,
+    openapi_url="/openapi.json" if settings.API_DOCS_ENABLED else None,
 )
 
-# Enable CORS for local client and web dashboard interactions
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# CORS: same origin only by default. Extra origins come from ALLOWED_ORIGINS in .env.
+ALLOWED_ORIGINS: List[str] = [o.strip().rstrip("/") for o in settings.ALLOWED_ORIGINS.split(",") if o.strip()]
+if ALLOWED_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=ALLOWED_ORIGINS,
+        allow_credentials=False,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type", "X-Idempotency-Key"],
+    )
+
+app.add_middleware(GZipMiddleware, minimum_size=1024)
+
+# shortcut: 'unsafe-inline' is required by the Tailwind Play CDN (inline config + injected styles);
+# drop it once Tailwind is precompiled.
+CONTENT_SECURITY_POLICY = "; ".join([
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com",
+    "style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com",
+    "font-src 'self' https://cdn.fontshare.com https://fonts.gstatic.com",
+    "img-src 'self' data:",
+    "media-src 'self' blob:",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+])
+
+SECURITY_HEADERS = {
+    "Content-Security-Policy": CONTENT_SECURITY_POLICY,
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "microphone=(self), camera=(), geolocation=()",
+}
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    for header, value in SECURITY_HEADERS.items():
+        response.headers.setdefault(header, value)
+    return response
 
 # Mount static web dashboard assets
 static_dir = os.path.join(os.path.dirname(__file__), "static")
@@ -98,86 +163,69 @@ async def serve_dashboard():
     return JSONResponse({"message": "Adalat-Pulse Gateway Active. Dashboard index.html not yet installed."})
 
 
+_active_ws_connections = 0
+
+
+def _ws_origin_allowed(websocket: WebSocket) -> bool:
+    """Browsers do not apply CORS to WebSockets, so check Origin here. Non-browser probes send none."""
+    origin = websocket.headers.get("origin")
+    if not origin:
+        return True
+    return urlsplit(origin).netloc == websocket.headers.get("host", "") or origin.rstrip("/") in ALLOWED_ORIGINS
+
+
 @app.websocket("/ws/probe")
 async def websocket_telemetry_probe(websocket: WebSocket):
-    """Real-time WebSocket ping/pong probe to measure actual courtroom network latency and jitter.
+    """Real-time WebSocket ping/pong probe that measures real courtroom network latency and loss.
 
-    Accepts optional courtroom_id query param so active persistent router faults in SQLite
-    manifest at the real transport layer (delayed async echo and dropped packets) without
-    client-side hardcoded overrides.
+    The server only echoes. It never adds delay or drops packets, so every number is measured.
     """
-    await websocket.accept()
-    courtroom_id = (websocket.query_params.get("courtroom_id") or "").strip().upper()
-    fault_latency_ms = 0.0
-    fault_jitter_ms = 0.0
-    fault_drop_rate = 0.0
+    global _active_ws_connections
+    if not _ws_origin_allowed(websocket) or _active_ws_connections >= settings.WS_MAX_CONNECTIONS:
+        await websocket.close(code=1008)
+        return
+    # Reserve the slot before any await so concurrent connects cannot overshoot the cap.
+    _active_ws_connections += 1
+    try:
+        await websocket.accept()
+        await _serve_probe(websocket)
+    finally:
+        _active_ws_connections -= 1
 
-    if courtroom_id:
-        try:
-            hist = get_courtroom_history(courtroom_id, limit=1)
-            if hist:
-                latest = hist[0]
-                if latest.get("verdict") == "CRITICAL":
-                    lat_val = float(latest.get("latency_ms") or 0.0)
-                    loss_val = float(latest.get("packet_loss_pct") or 0.0)
-                    jit_val = float(latest.get("jitter_ms") or 12.0)
-                    if lat_val >= 180.0 or loss_val >= 2.0:
-                        fault_latency_ms = max(lat_val, 350.0) if lat_val >= 180.0 else 45.0
-                        fault_jitter_ms = min(max(jit_val, 8.0), 60.0)
-                        fault_drop_rate = min(max(loss_val / 100.0, 0.03), 0.12) if loss_val >= 2.0 else 0.0
-        except Exception:
-            pass
 
-    send_lock = asyncio.Lock()
-    pending_tasks: set[asyncio.Task] = set()
-    rng = random.Random()
-
-    async def send_delayed_pong(seq_num: int, client_ts_val: Any):
-        # WHY: Run per-frame fault delay concurrently so a 50-packet 10Hz burst finishes in ~5.4s
-        # instead of serializing delays across all queued pings.
-        try:
-            if fault_drop_rate > 0.0:
-                drop_stride = max(10, int(round(1.0 / fault_drop_rate)))
-                if seq_num > 0 and (seq_num % drop_stride == (drop_stride // 2)):
-                    return
-
-            if fault_latency_ms > 0.0:
-                jitter_offset = rng.uniform(-fault_jitter_ms * 0.45, fault_jitter_ms * 0.45)
-                delay_s = max(0.02, (fault_latency_ms + jitter_offset) / 1000.0)
-                await asyncio.sleep(delay_s)
-
-            server_ts = time.time() * 1000
-            payload = json.dumps({
-                "seq": seq_num,
-                "client_ts": client_ts_val,
-                "server_ts": server_ts,
-                "status": "PONG"
-            })
-            async with send_lock:
-                await websocket.send_text(payload)
-        except Exception:
-            pass
-
+async def _serve_probe(websocket: WebSocket) -> None:
+    """Runs the ping/pong loop for one accepted probe connection."""
+    window_start = time.monotonic()
+    window_count = 0
     try:
         while True:
             text = await websocket.receive_text()
-            data = json.loads(text)
-            client_ts = data.get("client_ts", 0)
-            seq = int(data.get("seq", 0))
+            if len(text) > settings.WS_MAX_MESSAGE_BYTES:
+                await websocket.close(code=1009)
+                break
 
-            if fault_latency_ms > 0.0 or fault_drop_rate > 0.0:
-                task = asyncio.create_task(send_delayed_pong(seq, client_ts))
-                pending_tasks.add(task)
-                task.add_done_callback(pending_tasks.discard)
-            else:
-                server_ts = time.time() * 1000
-                async with send_lock:
-                    await websocket.send_text(json.dumps({
-                        "seq": seq,
-                        "client_ts": client_ts,
-                        "server_ts": server_ts,
-                        "status": "PONG"
-                    }))
+            now = time.monotonic()
+            if now - window_start >= 1.0:
+                window_start, window_count = now, 0
+            window_count += 1
+            if window_count > settings.WS_MAX_MESSAGES_PER_SEC:
+                continue  # flood: drop excess pings; the client sees them as lost packets
+
+            try:
+                data = json.loads(text)
+                seq = int(data.get("seq", 0))
+                client_ts = data.get("client_ts", 0)
+            except (ValueError, TypeError, AttributeError, OverflowError):
+                continue  # malformed frame: ignore instead of closing the probe
+            if not isinstance(client_ts, (int, float)) or isinstance(client_ts, bool):
+                client_ts = 0
+
+            await websocket.send_text(json.dumps({
+                "seq": seq,
+                "client_ts": client_ts,
+                "server_ts": time.time() * 1000,
+                "status": "PONG"
+            }))
     except WebSocketDisconnect:
         pass
     except Exception:
@@ -185,36 +233,69 @@ async def websocket_telemetry_probe(websocket: WebSocket):
             await websocket.close()
         except Exception:
             pass
-    finally:
-        for t in list(pending_tasks):
-            t.cancel()
 
 
 @app.post("/api/v1/telemetry/report", response_model=TelemetryResponse)
-async def submit_telemetry_report(report: TelemetryReportRequest):
+async def submit_telemetry_report(report: TelemetryReportRequest, operator: Operator = Depends(require_operator)):
     """Ingests and deterministically evaluates a courtroom pre-flight diagnostic report.
 
     Persists to SQLite, dispatches alerts if critical, and synchronizes to Airtable.
     """
-    # 1. Deterministic Health Evaluation
+    require_state_access(operator, report.state.value)
     evaluation = evaluate_telemetry(report)
+    return _persist_report(report, evaluation, operator, "telemetry.report")
 
-    incident_id: Optional[str] = None
-    slack_sent = False
-    linear_created = False
 
-    # 2. Automated Incident Routing if Critical
+def _persist_report(
+    report: TelemetryReportRequest, evaluation: EvaluationResult, operator: Operator, action: str
+) -> TelemetryResponse:
+    """Saves the snapshot, incident, audit row and delivery rows in one transaction.
+
+    Slack, Linear and Airtable are sent later by the outbox worker (src/outbox.py).
+    """
+    incident: Optional[Dict[str, Any]] = None
+    outbox_rows: List[Dict[str, Any]] = []
+    alert_status: Optional[str] = None
+
     if evaluation.verdict == Verdict.CRITICAL:
-        incident_id, slack_sent, linear_created, _ = await dispatch_critical_incident(report, evaluation)
+        built = build_critical_incident(report, evaluation)
+        incident_id = built["incident_id"]
+        slack_ok, linear_ok = slack_configured(), linear_configured()
+        incident = {
+            "incident_id": incident_id,
+            "courtroom_id": report.courtroom_id,
+            "state": report.state.value,
+            "severity": "CRITICAL",
+            "verdict": evaluation.verdict.value,
+            "title": built["title"],
+            "details": built["details"],
+            "slack_status": "QUEUED" if slack_ok else "SKIPPED_NO_URL",
+            "linear_status": "QUEUED" if linear_ok else "SKIPPED_NO_KEY",
+        }
+        outbox_rows += [
+            {"kind": "slack", "dedupe_key": f"{incident_id}:slack", "payload": built["slack_payload"],
+             "critical": True, "incident_id": incident_id, "status": "PENDING" if slack_ok else "SKIPPED"},
+            {"kind": "linear", "dedupe_key": f"{incident_id}:linear",
+             "payload": {"linear_input": built["linear_input"], "marker": incident_id},
+             "critical": True, "incident_id": incident_id, "status": "PENDING" if linear_ok else "SKIPPED"},
+        ]
+        alert_status = "QUEUED" if (slack_ok or linear_ok) else "NOT_CONFIGURED"
 
-    # 3. Persist Snapshot to SQLite
-    snapshot_id = save_telemetry_snapshot(report, evaluation, incident_id)
+    airtable_queued = airtable_configured()
+    if airtable_queued:
+        outbox_rows.append({
+            "kind": "airtable",
+            "dedupe_key": f"airtable:{report.courtroom_id}",
+            "payload": airtable_fields(report.courtroom_id, report.state.value, evaluation.verdict.value,
+                                       report.network.latency_ms, report.network.packet_loss_pct,
+                                       evaluation.can_start_session),
+        })
 
-    # 4. Live Airtable Synchronization
-    airtable_synced = await sync_courtroom_to_airtable(report, evaluation)
-
-    now_iso = datetime.now(timezone.utc).isoformat()
-
+    incident_id = incident["incident_id"] if incident else None
+    snapshot_id = save_telemetry_snapshot(
+        report, evaluation, incident_id, operator_id=operator.id, action=action,
+        incident=incident, outbox_rows=outbox_rows,
+    )
     return TelemetryResponse(
         success=True,
         snapshot_id=snapshot_id,
@@ -224,10 +305,9 @@ async def submit_telemetry_report(report: TelemetryReportRequest):
         can_start_session=evaluation.can_start_session,
         evaluation=evaluation,
         incident_id=incident_id,
-        airtable_synced=airtable_synced,
-        slack_alert_sent=slack_sent,
-        linear_ticket_created=linear_created,
-        created_at=now_iso,
+        alert_status=alert_status,
+        airtable_queued=airtable_queued,
+        created_at=datetime.now(timezone.utc).isoformat(),
     )
 
 
@@ -346,8 +426,9 @@ async def list_golden_profiles():
 
 
 @app.post("/api/v1/telemetry/interview", response_model=TelemetryResponse)
-async def submit_operator_interview(feedback: InterviewResponseRequest):
+async def submit_operator_interview(feedback: InterviewResponseRequest, operator: Operator = Depends(require_operator)):
     """Processes technician responses to diagnostic interview questions and applies remediations."""
+    require_state_access(operator, feedback.original_report.state.value)
     report = feedback.original_report
     if not report.interview_responses:
         report.interview_responses = {}
@@ -365,36 +446,16 @@ async def submit_operator_interview(feedback: InterviewResponseRequest):
         result_verdict=evaluation.verdict.value,
     )
 
-    incident_id: Optional[str] = None
-    slack_sent = False
-    linear_created = False
-
-    if evaluation.verdict == Verdict.CRITICAL:
-        incident_id, slack_sent, linear_created, _ = await dispatch_critical_incident(report, evaluation)
-
-    snapshot_id = save_telemetry_snapshot(report, evaluation, incident_id)
-    airtable_synced = await sync_courtroom_to_airtable(report, evaluation)
-
-    now_iso = datetime.now(timezone.utc).isoformat()
-    return TelemetryResponse(
-        success=True,
-        snapshot_id=snapshot_id,
-        courtroom_id=report.courtroom_id,
-        state=report.state,
-        verdict=evaluation.verdict,
-        can_start_session=evaluation.can_start_session,
-        evaluation=evaluation,
-        incident_id=incident_id,
-        airtable_synced=airtable_synced,
-        slack_alert_sent=slack_sent,
-        linear_ticket_created=linear_created,
-        created_at=now_iso,
-    )
+    return _persist_report(report, evaluation, operator, "telemetry.interview")
 
 
 @app.get("/api/v1/courtrooms/{courtroom_id}/history")
-async def get_single_courtroom_history(courtroom_id: str, limit: int = 50):
+async def get_single_courtroom_history(courtroom_id: str, limit: int = Query(50, ge=1, le=200)):
     """Retrieves time-series telemetry records for a single courtroom."""
+    try:
+        courtroom_id = normalize_courtroom_id(courtroom_id)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="No telemetry found for this courtroom.")
     history = get_courtroom_history(courtroom_id, limit)
     if not history:
         raise HTTPException(status_code=404, detail=f"No telemetry found for courtroom {courtroom_id}")
@@ -402,17 +463,32 @@ async def get_single_courtroom_history(courtroom_id: str, limit: int = 50):
 
 
 @app.get("/api/v1/incidents")
-async def get_incidents_feed(limit: int = 50):
+async def get_incidents_feed(limit: int = Query(50, ge=1, le=200)):
     """Retrieves live incident feed with Slack and Linear dispatch receipts."""
     incidents = get_recent_incidents(limit)
-    return {"count": len(incidents), "incidents": incidents}
+    return {
+        "count": len(incidents),
+        "incidents": incidents,
+        "critical_alerting_enabled": slack_configured() or linear_configured(),
+        "overdue_critical_alerts": count_overdue_critical_outbox(outbox.STUCK_AFTER_S),
+    }
 
 
 @app.post("/api/v1/sync/airtable")
-async def trigger_airtable_sync():
+async def trigger_airtable_sync(operator: Operator = Depends(require_operator)):
     """Manually triggers synchronization of all active courtrooms to Airtable partner base."""
-    result = await sync_all_active_courtrooms()
-    return result
+    require_admin(operator)
+    if not airtable_configured():
+        return {"success": False, "queued_count": 0, "message": "Airtable credentials not configured"}
+    rows = [
+        {"kind": "airtable", "dedupe_key": f"airtable:{cr['courtroom_id']}",
+         "payload": airtable_fields(cr["courtroom_id"], cr["state"], cr["verdict"], cr["latency_ms"],
+                                    cr["packet_loss_pct"], bool(cr["can_start_session"]))}
+        for cr in get_latest_courtrooms()
+    ]
+    record_audit(operator.id, "airtable.sync_all", {"queued": len(rows)})
+    queued = enqueue_outbox_rows(rows)
+    return {"success": True, "queued_count": queued, "message": f"Queued {queued} courtroom records for Airtable."}
 
 
 @app.get("/api/v1/health")

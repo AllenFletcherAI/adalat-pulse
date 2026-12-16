@@ -19,11 +19,11 @@ async def test_health_check_endpoint():
 
 
 @pytest.mark.asyncio
-async def test_submit_optimal_telemetry_report(optimal_report: TelemetryReportRequest):
+async def test_submit_optimal_telemetry_report(optimal_report: TelemetryReportRequest, admin_headers):
     """Verifies that submitting an optimal report returns an OPTIMAL verdict."""
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         payload = optimal_report.model_dump(mode="json")
-        response = await client.post("/api/v1/telemetry/report", json=payload)
+        response = await client.post("/api/v1/telemetry/report", json=payload, headers=admin_headers)
         assert response.status_code == 200
         data = response.json()
         assert data["success"] is True
@@ -34,11 +34,11 @@ async def test_submit_optimal_telemetry_report(optimal_report: TelemetryReportRe
 
 
 @pytest.mark.asyncio
-async def test_submit_critical_telemetry_report(critical_packet_loss_report: TelemetryReportRequest):
+async def test_submit_critical_telemetry_report(critical_packet_loss_report: TelemetryReportRequest, admin_headers):
     """Verifies that submitting a critical report generates an incident ID and halts session."""
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         payload = critical_packet_loss_report.model_dump(mode="json")
-        response = await client.post("/api/v1/telemetry/report", json=payload)
+        response = await client.post("/api/v1/telemetry/report", json=payload, headers=admin_headers)
         assert response.status_code == 200
         data = response.json()
         assert data["verdict"] == "CRITICAL"
@@ -48,7 +48,7 @@ async def test_submit_critical_telemetry_report(critical_packet_loss_report: Tel
 
 
 @pytest.mark.asyncio
-async def test_submit_invalid_payload_returns_422():
+async def test_submit_invalid_payload_returns_422(admin_headers):
     """Verifies that schema validation failures return HTTP 422."""
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         invalid_payload = {
@@ -58,17 +58,17 @@ async def test_submit_invalid_payload_returns_422():
             "network": {"latency_ms": -50.0, "jitter_ms": 0, "packet_loss_pct": 150.0, "ws_rtt_ms": 0},
             "hardware": {"mic_sample_rate_hz": 0, "snr_db": 0}
         }
-        response = await client.post("/api/v1/telemetry/report", json=invalid_payload)
+        response = await client.post("/api/v1/telemetry/report", json=invalid_payload, headers=admin_headers)
         assert response.status_code == 422
 
 
 @pytest.mark.asyncio
-async def test_fleet_status_overview(optimal_report: TelemetryReportRequest):
+async def test_fleet_status_overview(optimal_report: TelemetryReportRequest, admin_headers):
     """Verifies that /api/v1/courtrooms/status aggregates stats for all 11 Indian partner states."""
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         # Submit a report first
         payload = optimal_report.model_dump(mode="json")
-        await client.post("/api/v1/telemetry/report", json=payload)
+        await client.post("/api/v1/telemetry/report", json=payload, headers=admin_headers)
 
         response = await client.get("/api/v1/courtrooms/status")
         assert response.status_code == 200

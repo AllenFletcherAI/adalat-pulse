@@ -1,5 +1,79 @@
 
 // ============================================================================
+// SECURITY HELPERS: HTML ESCAPING & OPERATOR TOKEN (PASTE ONCE)
+// ============================================================================
+// WHY: server strings (courtroom IDs, incident details) must never be parsed as HTML.
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+    ));
+}
+
+const OPERATOR_TOKEN_KEY = 'adalat-operator-token';
+
+function requestOperatorToken(reason) {
+    const modal = document.getElementById('operator-token-modal');
+    const form = document.getElementById('operator-token-form');
+    const input = document.getElementById('operator-token-input');
+    const reasonEl = document.getElementById('operator-token-reason');
+    const cancelBtn = document.getElementById('btn-cancel-operator-token');
+    if (!modal || !form || !input) return Promise.resolve(null);
+
+    if (reason && reasonEl) reasonEl.textContent = reason;
+    input.value = '';
+    modal.classList.remove('hidden');
+    input.focus();
+
+    return new Promise(resolve => {
+        const finish = (token) => {
+            modal.classList.add('hidden');
+            form.removeEventListener('submit', onSubmit);
+            cancelBtn.removeEventListener('click', onCancel);
+            modal.removeEventListener('keydown', onKey);
+            resolve(token);
+        };
+        const onSubmit = (e) => {
+            e.preventDefault();
+            const token = input.value.trim();
+            if (!token) return;
+            localStorage.setItem(OPERATOR_TOKEN_KEY, token);
+            finish(token);
+        };
+        const onCancel = () => finish(null);
+        const onKey = (e) => {
+            if (e.key === 'Escape') { e.stopPropagation(); finish(null); }
+            if (e.key === 'Enter') e.stopPropagation(); // keep the global Enter = Verify shortcut out of the form
+        };
+        form.addEventListener('submit', onSubmit);
+        cancelBtn.addEventListener('click', onCancel);
+        modal.addEventListener('keydown', onKey);
+    });
+}
+
+// POSTs JSON with the operator token. Prompts once when the token is missing, invalid or not allowed.
+async function authorizedPost(url, body, extraHeaders = {}) {
+    let token = localStorage.getItem(OPERATOR_TOKEN_KEY)
+        || await requestOperatorToken('Paste the operator token from your administrator. It is saved in this browser only.');
+    if (!token) throw new Error('Operator token required.');
+
+    const send = (t) => fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${t}`, ...extraHeaders },
+        body: body === undefined ? undefined : JSON.stringify(body)
+    });
+
+    let res = await send(token);
+    if (res.status === 401 || res.status === 403) {
+        const detail = (await res.clone().json().catch(() => ({}))).detail || 'Token rejected.';
+        if (res.status === 401) localStorage.removeItem(OPERATOR_TOKEN_KEY);
+        token = await requestOperatorToken(`${detail} Paste a token that covers this courtroom.`);
+        if (!token) throw new Error(detail);
+        res = await send(token);
+    }
+    return res;
+}
+
+// ============================================================================
 // JURISDICTION LANGUAGE MODELS & REAL COURTROOM AUDIO PLAYBACK ENGINE
 // ============================================================================
 const ALL_PARTNER_STATES = ['AP', 'BR', 'DL', 'HR', 'KA', 'KL', 'MP', 'OD', 'PB', 'RJ', 'SK'];
@@ -1044,92 +1118,8 @@ let isOverrideMode = false;
 let currentTargetState = null;
 
 // Initial incident cache reconciled to Adalat AI's 11 verified states
-let incidentsCache = [
-    {
-        id: "INC-RJ-RJ-DC-JPR02-261122-143731",
-        courtroom_id: "RJ-DC-JPR02",
-        state: "RJ",
-        severity: "CRITICAL",
-        verdict: "CRITICAL",
-        title: "[Courtroom P0 Alert] RJ-DC-JPR02 (RJ) - Pre-Flight Diagnostic Failed",
-        details: "Packet loss of 4.2% exceeds critical limit of 2.0%. Koyal ASR WebSocket drops live Indic speech frames.",
-        slack_status: "DELIVERED",
-        linear_status: "CREATED_ALL-7",
-        linear_issue_id: "ALL-7",
-        created_at: new Date(Date.now() - 3600000 * 2.5).toISOString(),
-        isNew: false
-    },
-    {
-        id: "INC-MP-HC-JBP01-261122-131405",
-        courtroom_id: "MP-HC-JBP01",
-        state: "MP",
-        severity: "DEGRADED",
-        verdict: "DEGRADED",
-        title: "[Courtroom Alert] MP-HC-JBP01 (MP) - High Network Jitter Resolved",
-        details: "Network jitter reached 34.0ms on secondary ISP. Auto-routed to dedicated leased line.",
-        slack_status: "DELIVERED",
-        linear_status: "RESOLVED_ALL-6",
-        linear_issue_id: "ALL-6",
-        created_at: new Date(Date.now() - 3600000 * 4.0).toISOString(),
-        isNew: false
-    },
-    {
-        id: "INC-KA-HC-BLR02-261122-114219",
-        courtroom_id: "KA-HC-BLR02",
-        state: "KA",
-        severity: "DEGRADED",
-        verdict: "DEGRADED",
-        title: "[Quality Warning] KA-HC-BLR02 (KA) - High Room Ambient Noise",
-        details: "Acoustic room SNR dropped to 17.5 dB due to ceiling fans. Micro-interview triggered remediation.",
-        slack_status: "DELIVERED",
-        linear_status: "CLOSED_ALL-8",
-        linear_issue_id: "ALL-8",
-        created_at: new Date(Date.now() - 3600000 * 5.2).toISOString(),
-        isNew: false
-    },
-    {
-        id: "INC-DL-DL-HC-CRT04-261122-160512",
-        courtroom_id: "DL-HC-CRT04",
-        state: "DL",
-        severity: "CLEARED",
-        verdict: "OPTIMAL",
-        title: "[Session Cleared] DL-HC-CRT04 (DL) - Pre-Flight Check Passed",
-        details: "All 4 ASR telemetry gates cleared. Verified 28.0 dB SNR, 35.0ms RTT, 0.0% loss. Ready for live Indic Koyal transcription.",
-        slack_status: "DELIVERED",
-        linear_status: "CLEARED_ALL-4",
-        linear_issue_id: "ALL-4",
-        created_at: new Date(Date.now() - 3600000 * 1.5).toISOString(),
-        isNew: false
-    },
-    {
-        id: "INC-DL-DL-HC-CRT01-261122-152010",
-        courtroom_id: "DL-HC-CRT01",
-        state: "DL",
-        severity: "CLEARED",
-        verdict: "OPTIMAL",
-        title: "[Session Cleared] DL-HC-CRT01 (DL) - Pre-Flight Check Passed",
-        details: "High-speed leased line verified. 29.2 dB SNR, 31.4ms RTT, 0.0% loss. Ready for live Indic Koyal transcription.",
-        slack_status: "DELIVERED",
-        linear_status: "CLEARED_ALL-1",
-        linear_issue_id: "ALL-1",
-        created_at: new Date(Date.now() - 3600000 * 3.0).toISOString(),
-        isNew: false
-    },
-    {
-        id: "INC-KL-HC-CRT01-261122-101530",
-        courtroom_id: "KL-HC-CRT01",
-        state: "KL",
-        severity: "DEGRADED",
-        verdict: "DEGRADED",
-        title: "[Telemetry Warning] KL-HC-CRT01 (KL) - Uplink Latency Jitter Spikes",
-        details: "Fiber uplink rerouted via Kochi backup loop; latency increased to 92ms with 18ms jitter.",
-        slack_status: "DELIVERED",
-        linear_status: "RESOLVED_ALL-5",
-        linear_issue_id: "ALL-5",
-        created_at: new Date(Date.now() - 3600000 * 6.5).toISOString(),
-        isNew: false
-    }
-];
+// WHY: start empty; only incidents returned by the API are ever shown (no seeded demo rows).
+let incidentsCache = [];
 
 // Authoritative Adalat AI 11-State Courtroom Benches Registry (46 Benches)
 const STATE_BENCHES = {
@@ -1429,6 +1419,10 @@ async function startMicrophoneTest() {
         updateAcousticBadges();
 
         micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        if (!sessionStorage.getItem('adalat-mic-notice')) {
+            sessionStorage.setItem('adalat-mic-notice', '1');
+            showUndoToast('Audio is analysed on this device only. No audio is recorded or sent.', null, 5000);
+        }
         const source = audioContext.createMediaStreamSource(micStream);
         analyser = audioContext.createAnalyser();
         analyser.fftSize = 512; // 256 fine frequency bins (~94 Hz resolution at 48 kHz)
@@ -3217,10 +3211,20 @@ async function submitDiagnosticReport() {
     const benchName = document.getElementById('input-bench-name').value.trim();
     const goldenProfileId = document.getElementById('select-golden-profile').value;
 
-    const latency = parseFloat(document.getElementById('in-latency').value) || 35.0;
-    const loss = parseFloat(document.getElementById('in-loss').value) || 0.0;
-    const jitter = parseFloat(document.getElementById('in-jitter').value) || 5.0;
-    const wsRtt = parseFloat(document.getElementById('in-ws-rtt').value) || 45.0;
+    // WHY: a missing measurement must block the check, never be replaced by a passing value.
+    const readMetric = (id) => {
+        const raw = document.getElementById(id).value;
+        return String(raw).trim() === '' ? NaN : Number(raw);
+    };
+    const latency = readMetric('in-latency');
+    const loss = readMetric('in-loss');
+    const jitter = readMetric('in-jitter');
+    const wsRtt = readMetric('in-ws-rtt');
+    if (![latency, loss, jitter, wsRtt].every(Number.isFinite)) {
+        isDiagnosticProbing = false;
+        showUndoToast('Network measurements are missing. Run the network probe, then verify again.', null, 4000);
+        return;
+    }
 
     const idempotencyKey = `idem-${courtroomId.toLowerCase()}-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
@@ -3249,14 +3253,7 @@ async function submitDiagnosticReport() {
     lastReportPayload = payload;
 
     try {
-        const res = await fetch('/api/v1/telemetry/report', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Idempotency-Key': idempotencyKey
-            },
-            body: JSON.stringify(payload)
-        });
+        const res = await authorizedPost('/api/v1/telemetry/report', payload, { 'X-Idempotency-Key': idempotencyKey });
 
         if (!res.ok) {
             const err = await res.json();
@@ -3265,41 +3262,130 @@ async function submitDiagnosticReport() {
         }
 
         const data = await res.json();
-
         isDiagnosticProbing = false;
-        latestEvaluationData = data.evaluation || null;
-        if (latestEvaluationData && data.verdict) {
-            latestEvaluationData.verdict = data.verdict;
-        }
-        updateLiveVisualFigures(latestEvaluationData);
-
-        if (data.verdict === 'OPTIMAL') {
-            updateReadinessStepper('check_passed');
-            renderVerdictResult(data);
-        } else {
-            renderVerdictResult(data);
-            recordLiveIncidentFromCheck(data);
-        }
-
-        drawLivingPacketStream(performance.now() / 1000);
-
-        // Track verified benches in live session
-        if (!window.sessionVerifiedBenches) window.sessionVerifiedBenches = new Set();
-        window.sessionVerifiedBenches.add(courtroomId);
-
-        await pollFleetOverview();
-        await pollIncidents();
+        await applyReportResponse(data);
     } catch (e) {
         isDiagnosticProbing = false;
         showUndoToast("Failed to submit telemetry report: " + e.message, null, 4000);
     }
 }
 
+// Shared by a fresh check and an interview answer: both return a TelemetryResponse.
+async function applyReportResponse(data) {
+    latestEvaluationData = data.evaluation || null;
+    if (latestEvaluationData && data.verdict) {
+        latestEvaluationData.verdict = data.verdict;
+    }
+    updateLiveVisualFigures(latestEvaluationData);
+
+    if (data.verdict === 'OPTIMAL') {
+        updateReadinessStepper('check_passed');
+        renderVerdictResult(data);
+    } else {
+        renderVerdictResult(data);
+        recordLiveIncidentFromCheck(data);
+    }
+
+    drawLivingPacketStream(performance.now() / 1000);
+
+    // Track verified benches in live session
+    if (!window.sessionVerifiedBenches) window.sessionVerifiedBenches = new Set();
+    window.sessionVerifiedBenches.add(data.courtroom_id);
+
+    await pollFleetOverview();
+    await pollIncidents();
+}
+
+// -------------------------------------------------------------
+// Technician interview: questions the evaluator asks on a DEGRADED reading
+// -------------------------------------------------------------
+let openInterviewQuestions = [];
+
+function unansweredQuestions(evaluation) {
+    const answered = (lastReportPayload && lastReportPayload.interview_responses) || {};
+    return ((evaluation && evaluation.pending_questions) || []).filter(q => !(q.question_id in answered));
+}
+
+function updateInterviewButton(data) {
+    const btn = document.getElementById('btn-answer-question');
+    if (!btn) return;
+    // WHY: questions only apply to the report this dashboard just sent; the server never clears CRITICAL on an answer.
+    openInterviewQuestions = (lastReportPayload && data.courtroom_id === lastReportPayload.courtroom_id)
+        ? unansweredQuestions(data.evaluation) : [];
+    btn.classList.toggle('hidden', openInterviewQuestions.length === 0);
+    btn.textContent = openInterviewQuestions.length > 1 ? `Answer ${openInterviewQuestions.length} questions` : 'Answer question';
+}
+
+function openInterviewModal() {
+    const q = openInterviewQuestions[0];
+    if (!q) return;
+    document.getElementById('interview-bench').textContent = lastReportPayload.courtroom_id;
+    document.getElementById('interview-prompt').textContent = q.prompt;
+    document.getElementById('interview-advice').textContent = q.remediation_advice ? `Advice: ${q.remediation_advice}` : '';
+    document.getElementById('interview-status').textContent = '';
+    const list = document.getElementById('interview-options');
+    list.replaceChildren(...q.options.map(option => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'text-left px-3 py-2 rounded text-xs font-semibold bg-[var(--bg-sub)] hover:bg-[var(--bg-sub-hover)] text-[var(--text-primary)] border border-[var(--border-alpha)] pressable disabled:opacity-50';
+        b.textContent = option;
+        b.addEventListener('click', () => submitInterviewAnswer(q, option));
+        return b;
+    }));
+    document.getElementById('interview-modal').classList.remove('hidden');
+    list.firstChild?.focus();
+}
+
+function closeInterviewModal() {
+    document.getElementById('interview-modal').classList.add('hidden');
+    const btn = document.getElementById('btn-answer-question');
+    (btn && !btn.classList.contains('hidden') ? btn : document.getElementById('btn-run-diagnostic'))?.focus();
+}
+
+async function submitInterviewAnswer(question, option) {
+    const status = document.getElementById('interview-status');
+    const buttons = document.querySelectorAll('#interview-options button');
+    buttons.forEach(b => { b.disabled = true; });
+    status.textContent = 'Re-evaluating with your answer...';
+    try {
+        const res = await authorizedPost('/api/v1/telemetry/interview', {
+            courtroom_id: lastReportPayload.courtroom_id,
+            question_id: question.question_id,
+            selected_option: option,
+            remediation_applied: true,
+            original_report: lastReportPayload
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(typeof err.detail === 'string' ? err.detail : `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        lastReportPayload = {
+            ...lastReportPayload,
+            interview_responses: { ...(lastReportPayload.interview_responses || {}), [question.question_id]: option }
+        };
+        await applyReportResponse(data);
+        if (openInterviewQuestions.length > 0) {
+            openInterviewModal();
+        } else {
+            closeInterviewModal();
+            showUndoToast(`Answer saved. ${data.courtroom_id} is now ${data.verdict}.`, null, 4000);
+        }
+    } catch (e) {
+        buttons.forEach(b => { b.disabled = false; });
+        status.textContent = `Could not save the answer: ${e.message}`;
+    }
+}
+
+document.getElementById('btn-answer-question')?.addEventListener('click', openInterviewModal);
+document.getElementById('btn-close-interview-modal')?.addEventListener('click', closeInterviewModal);
+document.getElementById('interview-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'interview-modal') closeInterviewModal();
+});
+
 function recordLiveIncidentFromCheck(data) {
     if (data.verdict === 'OPTIMAL') return; // Strict: OPTIMAL is never logged as an incident
     const now = new Date();
-    const benchCode = (data.courtroom_id || 'BENCH').split('-').pop();
-    const issueKey = data.linear_ticket_created ? `ADL-${benchCode}` : 'NONE';
     const newInc = {
         id: data.incident_id || `INC-${data.state}-${data.courtroom_id}-${Date.now().toString().slice(-6)}`,
         courtroom_id: data.courtroom_id,
@@ -3308,9 +3394,10 @@ function recordLiveIncidentFromCheck(data) {
         verdict: data.verdict,
         title: `[Courtroom Alert] ${data.courtroom_id} (${data.state}) - Pre-Flight Diagnostic ${data.verdict}`,
         details: (data.evaluation && data.evaluation.summary) ? data.evaluation.summary : "Quality gate threshold breach detected during pre-flight check.",
-        slack_status: data.slack_alert_sent ? 'DELIVERED' : 'DISPATCHED',
-        linear_status: data.linear_ticket_created ? `CREATED_${issueKey}` : 'NOT_REQUIRED',
-        linear_issue_id: issueKey,
+        // Delivery runs in the background outbox; real receipts arrive with the next incidents poll.
+        slack_status: data.alert_status === 'QUEUED' ? 'QUEUED' : 'NOT_SENT',
+        linear_status: data.alert_status === 'QUEUED' ? 'QUEUED' : 'NOT_SENT',
+        linear_issue_id: null,
         created_at: now.toISOString(),
         isNew: true
     };
@@ -3409,9 +3496,12 @@ function renderVerdictResult(data) {
         summaryText.dataset.fullSummary = `${summaryText.textContent}${extra}`;
     }
 
-    receiptAirtable.textContent = data.airtable_synced ? 'Airtable: Synced' : 'Airtable: Standby';
-    receiptSlack.textContent = data.slack_alert_sent ? 'Slack: Delivered' : 'Slack: Standby';
-    receiptLinear.textContent = data.linear_ticket_created ? 'Linear: Logged' : 'Linear: None';
+    // The response only says what was queued; the incidents feed shows real delivery.
+    receiptAirtable.textContent = data.airtable_queued ? 'Airtable: Queued' : 'Airtable: Not configured';
+    const alertText = { QUEUED: 'Queued', NOT_CONFIGURED: 'Not configured' }[data.alert_status] || 'None';
+    receiptSlack.textContent = `Slack: ${alertText}`;
+    receiptLinear.textContent = `Linear: ${alertText}`;
+    updateInterviewButton(data);
 }
 
 document.getElementById('btn-dismiss-verdict')?.addEventListener('click', () => {
@@ -3508,7 +3598,7 @@ function showUndoToast(message, onUndoAction = null, durationMs = 5000) {
     const toast = document.createElement('div');
     toast.className = 'surface-panel p-2.5 px-3 flex items-center space-x-3 text-xs shadow-2xl border border-[var(--border-alpha-hover)] pointer-events-auto bg-[var(--bg-surface)]';
     toast.innerHTML = `
-        <span class="text-[var(--text-primary)] font-medium">${message}</span>
+        <span class="text-[var(--text-primary)] font-medium">${escapeHtml(message)}</span>
         ${onUndoAction ? '<button type="button" class="btn-undo text-emerald-400 hover:text-emerald-300 font-mono font-bold text-xs uppercase underline hit-slot pressable">Undo</button>' : ''}
         <button type="button" class="btn-close-toast text-[var(--text-muted)] hover:text-[var(--text-primary)] hit-slot pressable" title="Dismiss">
             <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -3584,8 +3674,9 @@ function getTotalBenchesCount() {
 async function pollFleetOverview() {
     try {
         const res = await fetch('/api/v1/courtrooms/status');
-        if (!res.ok) return;
+        if (!res.ok) { setFeedStatus('fleet', false); return; }
         const data = await res.json();
+        setFeedStatus('fleet', true);
         fleetDataCache = data;
 
         localStorage.setItem('adalat_fleet_cache', JSON.stringify(data));
@@ -3625,6 +3716,7 @@ async function pollFleetOverview() {
 
         render11StatesDeployment(data.regions || []);
     } catch (e) {
+        setFeedStatus('fleet', false);
         console.warn("Fleet poll error:", e.message);
     }
 }
@@ -4028,7 +4120,7 @@ async function selectBenchForDiagnostic(courtroomId, stateCode, benchName, autoR
 
     const presidingEl = document.getElementById('bench-presiding-text');
     if (presidingEl) {
-        presidingEl.innerHTML = `Presiding: <strong class="text-[var(--text-primary)]">${benchName}</strong>`;
+        presidingEl.innerHTML = `Presiding: <strong class="text-[var(--text-primary)]">${escapeHtml(benchName)}</strong>`;
     }
     const airtableIdEl = document.getElementById('bench-airtable-id');
     if (airtableIdEl) {
@@ -4094,11 +4186,43 @@ function initIncidentFilterTabs() {
     });
 }
 
+// Marks a live feed (incident | fleet) as offline with the time of its last good update.
+const feedLastOk = { incident: null, fleet: null };
+function setFeedStatus(feed, ok) {
+    const el = document.getElementById(`${feed}-feed-status`);
+    if (ok) {
+        feedLastOk[feed] = new Date();
+        if (el) el.classList.add('hidden');
+        return;
+    }
+    if (!el) return;
+    const last = feedLastOk[feed]
+        ? feedLastOk[feed].toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        : 'never';
+    el.textContent = `Offline, last update ${last}`;
+    el.classList.remove('hidden');
+}
+
+function setAlertHealth(data) {
+    const el = document.getElementById('incident-alert-health');
+    if (!el) return;
+    let msg = '';
+    if (data.critical_alerting_enabled === false) {
+        msg = 'Alerting disabled: no Slack or Linear configured';
+    } else if (data.overdue_critical_alerts > 0) {
+        msg = `${data.overdue_critical_alerts} CRITICAL alert(s) undelivered over 5 min`;
+    }
+    el.textContent = msg;
+    el.classList.toggle('hidden', !msg);
+}
+
 async function pollIncidents() {
     try {
         const res = await fetch('/api/v1/incidents?limit=50');
-        if (!res.ok) return;
+        if (!res.ok) { setFeedStatus('incident', false); return; }
+        setFeedStatus('incident', true);
         const data = await res.json();
+        setAlertHealth(data);
         if (Array.isArray(data.incidents)) {
             const existingNewIds = new Set(incidentsCache.filter(i => i.isNew).map(i => i.id));
             incidentsCache = data.incidents.map(inc => ({
@@ -4108,6 +4232,7 @@ async function pollIncidents() {
         }
         renderIncidentsTable(incidentsCache);
     } catch (e) {
+        setFeedStatus('incident', false);
         console.warn("Incidents poll error:", e.message);
     }
 }
@@ -4158,6 +4283,16 @@ function initIncidentSortListeners() {
     document.getElementById('sort-incident-slack')?.addEventListener('click', () => toggleIncidentSort('slack'));
     document.getElementById('sort-incident-linear')?.addEventListener('click', () => toggleIncidentSort('linear'));
     document.getElementById('sort-incident-time')?.addEventListener('click', () => toggleIncidentSort('time'));
+}
+
+// Maps the stored Slack status (DELIVERED, SKIPPED_*, FAILED_HTTP_*, ERROR: ...) to an honest label.
+function slackStatusLabel(status) {
+    const s = String(status || '').toUpperCase();
+    if (s === 'DELIVERED') return { text: 'Delivered', cls: 'text-emerald-700 dark:text-emerald-400 font-semibold' };
+    if (s.startsWith('RETRYING')) return { text: 'Retrying', cls: 'text-rose-700 dark:text-rose-400 font-semibold' };
+    if (s.startsWith('PENDING') || s.startsWith('QUEUED')) return { text: 'Pending', cls: 'text-amber-700 dark:text-amber-400 font-semibold' };
+    if (s.startsWith('FAILED') || s.startsWith('ERROR')) return { text: 'Failed', cls: 'text-rose-700 dark:text-rose-400 font-semibold' };
+    return { text: 'Not sent', cls: 'text-[var(--text-secondary)] font-semibold' };
 }
 
 function renderIncidentsTable(incidents) {
@@ -4213,6 +4348,21 @@ function renderIncidentsTable(incidents) {
             : `${list.length} Shown (${incidents.length} Total)`;
     }
 
+    if (list.length === 0) {
+        const filtered = incidents.length > 0;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td colspan="5" class="py-4 px-2.5 text-center text-xs text-[var(--text-secondary)]">
+                <span>${filtered ? 'No incidents match these filters.' : 'No incidents logged yet. Failed or degraded checks appear here.'}</span>
+                ${filtered ? '<button type="button" class="btn-empty-clear-filters ml-2 h-6 px-2.5 rounded text-xs font-semibold text-[var(--text-primary)] bg-[var(--bg-sub)] hover:bg-[var(--bg-sub-hover)] border border-[var(--border-alpha)] pressable">Clear filters</button>' : ''}
+            </td>`;
+        tr.querySelector('.btn-empty-clear-filters')?.addEventListener('click', () => {
+            document.getElementById('btn-incident-filters-clear')?.click();
+        });
+        tbody.appendChild(tr);
+        return;
+    }
+
     if (incidentSortConfig.column) {
         list.sort((a, b) => {
             let res = 0;
@@ -4257,24 +4407,16 @@ function renderIncidentsTable(incidents) {
         }
         const severityHtml = `<span class="text-xs ${severityTextClass}">${severityText}</span>`;
 
-        let slackTextClass = 'text-emerald-700 dark:text-emerald-400 font-semibold';
-        let slackText = 'Delivered';
-        if (inc.slack_status === 'FAILED') {
-            slackTextClass = 'text-rose-700 dark:text-rose-400 font-semibold';
-            slackText = 'Failed';
-        } else if (inc.slack_status === 'PENDING' || inc.slack_status === 'QUEUED') {
-            slackTextClass = 'text-amber-700 dark:text-amber-400 font-semibold';
-            slackText = 'Pending';
-        }
+        const { text: slackText, cls: slackTextClass } = slackStatusLabel(inc.slack_status);
 
         tr.innerHTML = `
-            <td class="py-2 px-2.5 font-semibold text-xs text-[var(--text-primary)]">${inc.courtroom_id}</td>
+            <td class="py-2 px-2.5 font-semibold text-xs text-[var(--text-primary)]">${escapeHtml(inc.courtroom_id)}</td>
             <td class="py-2 px-2">${severityHtml}</td>
             <td class="py-2 px-2">
                 <span class="text-xs ${slackTextClass}">${slackText}</span>
             </td>
             <td class="py-2 px-2">
-                <span class="text-xs font-semibold text-slate-800 dark:text-slate-300 hover:underline">${inc.linear_issue_id || '--'}</span>
+                <span class="text-xs font-semibold text-slate-800 dark:text-slate-300 hover:underline">${escapeHtml(inc.linear_issue_id || '--')}</span>
             </td>
             <td class="py-2 px-2.5 text-right text-slate-700 dark:text-slate-300 font-medium tabular-nums text-xs" title="${fullTimeStr}">${relTime}</td>
         `;
@@ -4292,7 +4434,7 @@ function openIncidentInspectorModal(inc) {
     const modal = document.getElementById('incident-detail-modal');
     document.getElementById('inc-modal-bench').textContent = `${inc.courtroom_id} (${inc.state})`;
     document.getElementById('inc-modal-id').textContent = inc.id || '--';
-    document.getElementById('inc-modal-slack').textContent = inc.slack_status ? `${inc.slack_status} (#all-adalat-pulse-alerts)` : '--';
+    document.getElementById('inc-modal-slack').textContent = inc.slack_status ? slackStatusLabel(inc.slack_status).text : '--';
     document.getElementById('inc-modal-linear').textContent = inc.linear_issue_id && inc.linear_issue_id !== 'NONE'
         ? `${inc.linear_status || 'LOGGED'} (${inc.linear_issue_id})`
         : 'Not Required';
@@ -4321,10 +4463,10 @@ function openIncidentInspectorModal(inc) {
         const row = document.createElement('tr');
         const valColor = inc.severity === 'CLEARED' ? 'text-emerald-500 font-bold' : 'text-rose-400 font-bold';
         row.innerHTML = `
-            <td class="py-1.5 px-2.5 font-bold text-[var(--text-primary)]">${b.param}</td>
-            <td class="py-1.5 px-2 ${valColor}">${b.measured}</td>
-            <td class="py-1.5 px-2 text-[var(--text-muted)]">${b.limit}</td>
-            <td class="py-1.5 px-2.5 text-[var(--text-secondary)] font-sans text-xs">${b.impact}</td>
+            <td class="py-1.5 px-2.5 font-bold text-[var(--text-primary)]">${escapeHtml(b.param)}</td>
+            <td class="py-1.5 px-2 ${valColor}">${escapeHtml(b.measured)}</td>
+            <td class="py-1.5 px-2 text-[var(--text-muted)]">${escapeHtml(b.limit)}</td>
+            <td class="py-1.5 px-2.5 text-[var(--text-secondary)] font-sans text-xs">${escapeHtml(b.impact)}</td>
         `;
         breachTbody.appendChild(row);
     });
@@ -4884,12 +5026,14 @@ if (btnSyncAirtable) {
         btnSyncAirtable.classList.add('airtable-flip-active', 'airtable-syncing');
 
         try {
-            const res = await fetch('/api/v1/sync/airtable', { method: 'POST' });
+            const res = await authorizedPost('/api/v1/sync/airtable');
             const data = await res.json();
-            const count = data.synced_count || getTotalBenchesCount();
+            if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+            if (!data.success) throw new Error(data.message || 'Airtable is not configured');
+            const count = data.queued_count;
             btnSyncAirtable.classList.remove('airtable-syncing');
-            if (syncTimeEl) syncTimeEl.textContent = `Synced (${count})`;
-            showUndoToast(`Airtable Sync Complete: Synchronized ${count} active courtroom records.`, null, 3000);
+            if (syncTimeEl) syncTimeEl.textContent = `Queued (${count})`;
+            showUndoToast(`Airtable sync queued: ${count} courtroom records will upload in the background.`, null, 3000);
         } catch (e) {
             btnSyncAirtable.classList.remove('airtable-syncing');
             if (syncTimeEl) {
@@ -5291,5 +5435,12 @@ window.addEventListener('resize', () => {
 });
 pollFleetOverview();
 pollIncidents();
-setInterval(pollFleetOverview, 5000);
-setInterval(pollIncidents, 5000);
+// Poll only while the tab is visible; refresh at once when it comes back.
+setInterval(() => { if (!document.hidden) pollFleetOverview(); }, 5000);
+setInterval(() => { if (!document.hidden) pollIncidents(); }, 5000);
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+        pollFleetOverview();
+        pollIncidents();
+    }
+});

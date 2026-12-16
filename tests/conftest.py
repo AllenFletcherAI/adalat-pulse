@@ -26,6 +26,13 @@ def setup_test_db(tmp_path: Path):
     settings.DATABASE_URL = original_url
 
 
+@pytest.fixture(autouse=True)
+def isolate_external_integrations(monkeypatch):
+    """Blanks live Slack, Linear, and Airtable credentials so tests never write to real services."""
+    for key in ("SLACK_WEBHOOK_URL", "LINEAR_API_KEY", "LINEAR_TEAM_ID", "AIRTABLE_API_KEY", "AIRTABLE_BASE_ID"):
+        monkeypatch.setattr(settings, key, None)
+
+
 @pytest.fixture
 def optimal_report() -> TelemetryReportRequest:
     """Returns a courtroom report that passes all Koyal ASR quality gates."""
@@ -112,3 +119,28 @@ def critical_audio_report() -> TelemetryReportRequest:
         ),
         app_version="1.0.0"
     )
+
+
+@pytest.fixture
+def admin_headers() -> dict:
+    """Creates an admin operator in the isolated test DB and returns its Authorization header."""
+    from src.auth import generate_token, hash_token
+    from src.database import insert_operator
+
+    token = generate_token()
+    insert_operator("Test Admin", "admin", "*", hash_token(token))
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def make_operator_headers():
+    """Factory: creates a state-scoped operator and returns its Authorization header."""
+    from src.auth import generate_token, hash_token
+    from src.database import insert_operator
+
+    def _make(states: str, role: str = "operator") -> dict:
+        token = generate_token()
+        insert_operator(f"Test {states}", role, states, hash_token(token))
+        return {"Authorization": f"Bearer {token}"}
+
+    return _make

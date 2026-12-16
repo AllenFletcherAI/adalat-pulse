@@ -31,26 +31,18 @@ The primary engineering bottleneck in district and taluka courtrooms is **rural 
 
 ## 2. System Architecture
 
-```text
-[Courtroom Audio & Network Terminal]
-               │
-               ▼  1. Level 2: Real Hardware & Network Diagnostic Probe (Web Audio FFT + WS Ping)
-[Adalat-Pulse Gateway (FastAPI / Uvicorn / WebSockets)]
-               │
-               ▼  2. Level 4 & Level 3: Deterministic Quality Gate & Golden Exemplar Evaluation
-        ┌──────┴───────────────────────────────────────┐
-        ▼ (OPTIMAL / DEGRADED)                         ▼ (CRITICAL BREACH)
-[SQLite Store (WAL Mode)]                     [Automated Incident Router]
-        │                                              ├─────────────────────────┐
-        ▼                                              ▼                         ▼
-[Airtable Partner Base Sync]                   [Slack Block Kit]         [Linear P0 Issue]
-(Base: Adalat Telemetry)                       (#all-adalat-pulse-alerts) (Key: ALL)
-        │                                              │                         │
-        └──────────────────────┬───────────────────────┘                         │
-                               ▼                                                 ▼
-               [Operational Control Dashboard]                 [District Field Engineering Action]
-               (Level 1 Outcome & Level 3 Interview)           (Switch to 4G Backup Dongle)
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagram/architecture-dark.png">
+  <img alt="Adalat-Pulse architecture: browser to Cloudflare Tunnel to FastAPI on 127.0.0.1, one SQLite transaction, outbox worker delivering to Slack, Linear and Airtable" src="docs/diagram/architecture.png">
+</picture>
+
+Source: [`docs/diagram/architecture.html`](docs/diagram/architecture.html) (self-contained, open in a browser).
+
+1. The dashboard measures audio (Web Audio FFT) and the network (WebSocket ping) and sends a report with an operator token.
+2. FastAPI checks the token and the operator's state scope, then the deterministic Koyal quality gates decide OPTIMAL, DEGRADED or CRITICAL.
+3. One SQLite transaction (WAL) stores the snapshot, the incident, an append-only audit row and the outbox rows.
+4. The outbox worker delivers in the background: Slack and Linear for CRITICAL (retried until delivered), Airtable upserts in batches of 10.
+5. Public access goes only through a Cloudflare Tunnel; the app listens on `127.0.0.1` (see [`docs/DEPLOY.md`](docs/DEPLOY.md)).
 
 ---
 
@@ -100,6 +92,7 @@ Instead of writing brittle, instruction-heavy procedural checklists, `Adalat-Pul
 
 ## 5. Live Integrations (Zero Mocks / Zero Hardcoded Data)
 
+* **Delivery model:** Slack, Linear and Airtable are called by the background outbox worker, never on the request path. The report response says `alert_status: QUEUED`; the incident feed shows the real delivery result.
 * **Airtable Sync:** Directly connected to live partner base `Adalat Telemetry` (`appviUqZAQGGD2ILo`), mapping live courtroom status, latency, packet loss, and ASR readiness.
 * **Slack Routing:** Automated Block Kit alerts delivered directly to `#all-adalat-pulse-alerts` with field operator remediation instructions.
 * **Linear Issue Tracking:** Automated GraphQL mutations creating P0 issues in Linear under team `ALL` (`Allen Simeon Fletcher`).
@@ -167,7 +160,8 @@ cp .env.example .env
 pytest -v tests/
 
 # 5. Launch the gateway server
-uvicorn src.main:app --host 0.0.0.0 --port 8000
+uvicorn src.main:app --host 127.0.0.1 --port 8000
+# Public access: Cloudflare Tunnel, see docs/DEPLOY.md
 ```
 Visit the Operational Dashboard: **`http://localhost:8000`**
 
@@ -180,50 +174,22 @@ docker compose up --build
 
 ## 8. Verification & Test Receipts
 
-The system includes **30 comprehensive unit and integration tests** covering validation bounds, deterministic threshold evaluation, Golden Baseline alignment, Diagnostic Interviews, and REST endpoints:
+**96 tests** (observed 2026-12-16, `pytest -v tests/`, all passed; `node -c src/static/app.js` exit 0):
 
-```text
-============================= test session starts =============================
-platform win32 -- Python 3.11.7, pytest-9.2.0, pluggy-1.7.0 -- .\.venv\Scripts\python.exe
-cachedir: .pytest_cache
-rootdir: <repo-root>
-plugins: anyio-4.16.0, asyncio-1.5.0
-asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collecting ... collected 30 items
+| File | Tests | Covers |
+| --- | --- | --- |
+| `test_security.py` | 28 | tokens, state RBAC, input cleaning, headers, CORS, WebSocket limits, probe never fakes faults |
+| `test_evaluator.py` | 17 | Koyal quality gates, NaN/Inf rejection, answers cannot clear CRITICAL |
+| `test_outbox.py` | 11 | same-transaction queueing, crash recovery, Linear dedupe, Airtable batches, poison rows |
+| `test_api.py` | 7 | REST endpoints |
+| `test_audit.py` | 7 | append-only audit log, no secrets stored |
+| `test_models.py` | 7 | request validation |
+| `test_observability.py` | 6 | JSON logs and Sentry scrubbing never leak secrets |
+| `test_golden_profiles.py` | 5 | golden baseline alignment |
+| `test_interviews.py` | 5 | diagnostic interview flow |
+| `test_backup.py` | 3 | checked backup and restore |
 
-tests/test_api.py::test_health_check_endpoint PASSED                     [  3%]
-tests/test_api.py::test_submit_optimal_telemetry_report PASSED           [  6%]
-tests/test_api.py::test_submit_critical_telemetry_report PASSED          [ 10%]
-tests/test_api.py::test_submit_invalid_payload_returns_422 PASSED        [ 13%]
-tests/test_api.py::test_fleet_status_overview PASSED                     [ 16%]
-tests/test_api.py::test_courtroom_history_not_found PASSED               [ 20%]
-tests/test_api.py::test_incidents_feed PASSED                            [ 23%]
-tests/test_evaluator.py::test_evaluator_optimal_verdict PASSED           [ 26%]
-tests/test_evaluator.py::test_evaluator_degraded_verdict PASSED          [ 30%]
-tests/test_evaluator.py::test_evaluator_critical_packet_loss PASSED      [ 33%]
-tests/test_evaluator.py::test_evaluator_critical_audio_and_snr PASSED    [ 36%]
-tests/test_evaluator.py::test_evaluator_critical_precedence_over_optimal PASSED [ 40%]
-tests/test_evaluator.py::test_database_persistence_and_retrieval PASSED  [ 43%]
-tests/test_golden_profiles.py::test_get_all_golden_profiles PASSED       [ 46%]
-tests/test_golden_profiles.py::test_golden_alignment_optimal_high_score PASSED [ 50%]
-tests/test_golden_profiles.py::test_golden_alignment_deltas PASSED       [ 53%]
-tests/test_golden_profiles.py::test_golden_alignment_taluka_edge_profile PASSED [ 56%]
-tests/test_golden_profiles.py::test_evaluator_embeds_golden_score PASSED [ 60%]
-tests/test_interviews.py::test_ambient_noise_triggers_fan_question PASSED [ 63%]
-tests/test_interviews.py::test_packet_loss_triggers_uplink_question PASSED [ 66%]
-tests/test_interviews.py::test_critical_failure_bypasses_interview PASSED [ 70%]
-tests/test_interviews.py::test_fan_turned_off_remediation_upgrades_verdict PASSED [ 73%]
-tests/test_interviews.py::test_interview_api_flow PASSED                 [ 76%]
-tests/test_models.py::test_valid_telemetry_request PASSED                [ 80%]
-tests/test_models.py::test_courtroom_id_automatically_uppercased PASSED  [ 83%]
-tests/test_models.py::test_negative_latency_rejected PASSED              [ 86%]
-tests/test_models.py::test_packet_loss_bounds_enforced PASSED            [ 90%]
-tests/test_models.py::test_invalid_state_code_rejected PASSED            [ 93%]
-tests/test_models.py::test_zero_or_negative_mic_sample_rate_rejected PASSED [ 96%]
-tests/test_models.py::test_blank_mic_device_name_fallback PASSED         [100%]
-
-============================= 30 passed in 10.43s =============================
-```
+Every test runs against a temporary database with Slack, Linear and Airtable credentials removed.
 
 ---
 

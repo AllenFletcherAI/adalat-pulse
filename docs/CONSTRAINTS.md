@@ -13,6 +13,10 @@
 5. **ALWAYS** sanitize and uppercase courtroom identification codes (e.g. `DL-HC-CRT04`).
 6. **ONLY** accept state codes registered in the 11 partner state directory (`AP`, `BR`, `DL`, `HR`, `KA`, `KL`, `MP`, `OD`, `PB`, `RJ`, `SK`).
 7. **ONLY** dispatch high-priority Slack and Linear incidents when a deterministic quality gate is breached.
+8. **NEVER** let a typed remediation answer clear a measured `CRITICAL` value. It may only lift `DEGRADED`.
+9. **NEVER** accept NaN or Inf metrics, and **NEVER** substitute a default value for a missing measurement.
+10. **ALWAYS** require an operator token for writes, scoped to the courtroom's state. Bulk Airtable sync is admin-only.
+11. **NEVER** show demo or seeded data as real. Demo rows load only when `SEED_DEMO_DATA=true`.
 
 ---
 

@@ -16,9 +16,23 @@ class Settings(BaseSettings):
     # Server Runtime
     APP_ENV: str = "production"
     DEBUG: bool = False
-    HOST: str = "0.0.0.0"
+    HOST: str = "127.0.0.1"  # informational: the bind address is the uvicorn --host flag
     PORT: int = 8000
     DATABASE_URL: str = "sqlite:///./data/adalat_pulse.db"
+
+    # Security Hardening
+    # Comma-separated extra browser origins allowed by CORS. Empty = same origin only.
+    ALLOWED_ORIGINS: str = ""
+    API_DOCS_ENABLED: bool = False
+    # Demo seed rows (fake courtrooms and incidents) for local demos only.
+    SEED_DEMO_DATA: bool = False
+    # Background delivery of Slack/Linear/Airtable rows (starts only if one integration is set).
+    OUTBOX_WORKER_ENABLED: bool = True
+    WS_MAX_CONNECTIONS: int = 200
+    WS_MAX_MESSAGE_BYTES: int = 1024
+    WS_MAX_MESSAGES_PER_SEC: int = 50
+    # Error reporting is off unless a DSN is set. No PII, headers, cookies or bodies are sent.
+    SENTRY_DSN: Optional[str] = None
 
     # External Integrations
     AIRTABLE_API_KEY: Optional[str] = None
