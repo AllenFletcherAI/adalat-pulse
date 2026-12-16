@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     # Comma-separated extra browser origins allowed by CORS. Empty = same origin only.
     ALLOWED_ORIGINS: str = ""
     API_DOCS_ENABLED: bool = False
+    # Demo seed rows (fake courtrooms and incidents) for local demos only.
+    SEED_DEMO_DATA: bool = False
     WS_MAX_CONNECTIONS: int = 200
     WS_MAX_MESSAGE_BYTES: int = 1024
     WS_MAX_MESSAGES_PER_SEC: int = 50
