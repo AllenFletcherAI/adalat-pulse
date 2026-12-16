@@ -3262,35 +3262,126 @@ async function submitDiagnosticReport() {
         }
 
         const data = await res.json();
-
         isDiagnosticProbing = false;
-        latestEvaluationData = data.evaluation || null;
-        if (latestEvaluationData && data.verdict) {
-            latestEvaluationData.verdict = data.verdict;
-        }
-        updateLiveVisualFigures(latestEvaluationData);
-
-        if (data.verdict === 'OPTIMAL') {
-            updateReadinessStepper('check_passed');
-            renderVerdictResult(data);
-        } else {
-            renderVerdictResult(data);
-            recordLiveIncidentFromCheck(data);
-        }
-
-        drawLivingPacketStream(performance.now() / 1000);
-
-        // Track verified benches in live session
-        if (!window.sessionVerifiedBenches) window.sessionVerifiedBenches = new Set();
-        window.sessionVerifiedBenches.add(courtroomId);
-
-        await pollFleetOverview();
-        await pollIncidents();
+        await applyReportResponse(data);
     } catch (e) {
         isDiagnosticProbing = false;
         showUndoToast("Failed to submit telemetry report: " + e.message, null, 4000);
     }
 }
+
+// Shared by a fresh check and an interview answer: both return a TelemetryResponse.
+async function applyReportResponse(data) {
+    latestEvaluationData = data.evaluation || null;
+    if (latestEvaluationData && data.verdict) {
+        latestEvaluationData.verdict = data.verdict;
+    }
+    updateLiveVisualFigures(latestEvaluationData);
+
+    if (data.verdict === 'OPTIMAL') {
+        updateReadinessStepper('check_passed');
+        renderVerdictResult(data);
+    } else {
+        renderVerdictResult(data);
+        recordLiveIncidentFromCheck(data);
+    }
+
+    drawLivingPacketStream(performance.now() / 1000);
+
+    // Track verified benches in live session
+    if (!window.sessionVerifiedBenches) window.sessionVerifiedBenches = new Set();
+    window.sessionVerifiedBenches.add(data.courtroom_id);
+
+    await pollFleetOverview();
+    await pollIncidents();
+}
+
+// -------------------------------------------------------------
+// Technician interview: questions the evaluator asks on a DEGRADED reading
+// -------------------------------------------------------------
+let openInterviewQuestions = [];
+
+function unansweredQuestions(evaluation) {
+    const answered = (lastReportPayload && lastReportPayload.interview_responses) || {};
+    return ((evaluation && evaluation.pending_questions) || []).filter(q => !(q.question_id in answered));
+}
+
+function updateInterviewButton(data) {
+    const btn = document.getElementById('btn-answer-question');
+    if (!btn) return;
+    // WHY: questions only apply to the report this dashboard just sent; the server never clears CRITICAL on an answer.
+    openInterviewQuestions = (lastReportPayload && data.courtroom_id === lastReportPayload.courtroom_id)
+        ? unansweredQuestions(data.evaluation) : [];
+    btn.classList.toggle('hidden', openInterviewQuestions.length === 0);
+    btn.textContent = openInterviewQuestions.length > 1 ? `Answer ${openInterviewQuestions.length} questions` : 'Answer question';
+}
+
+function openInterviewModal() {
+    const q = openInterviewQuestions[0];
+    if (!q) return;
+    document.getElementById('interview-bench').textContent = lastReportPayload.courtroom_id;
+    document.getElementById('interview-prompt').textContent = q.prompt;
+    document.getElementById('interview-advice').textContent = q.remediation_advice ? `Advice: ${q.remediation_advice}` : '';
+    document.getElementById('interview-status').textContent = '';
+    const list = document.getElementById('interview-options');
+    list.replaceChildren(...q.options.map(option => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'text-left px-3 py-2 rounded text-xs font-semibold bg-[var(--bg-sub)] hover:bg-[var(--bg-sub-hover)] text-[var(--text-primary)] border border-[var(--border-alpha)] pressable disabled:opacity-50';
+        b.textContent = option;
+        b.addEventListener('click', () => submitInterviewAnswer(q, option));
+        return b;
+    }));
+    document.getElementById('interview-modal').classList.remove('hidden');
+    list.firstChild?.focus();
+}
+
+function closeInterviewModal() {
+    document.getElementById('interview-modal').classList.add('hidden');
+    const btn = document.getElementById('btn-answer-question');
+    (btn && !btn.classList.contains('hidden') ? btn : document.getElementById('btn-run-diagnostic'))?.focus();
+}
+
+async function submitInterviewAnswer(question, option) {
+    const status = document.getElementById('interview-status');
+    const buttons = document.querySelectorAll('#interview-options button');
+    buttons.forEach(b => { b.disabled = true; });
+    status.textContent = 'Re-evaluating with your answer...';
+    try {
+        const res = await authorizedPost('/api/v1/telemetry/interview', {
+            courtroom_id: lastReportPayload.courtroom_id,
+            question_id: question.question_id,
+            selected_option: option,
+            remediation_applied: true,
+            original_report: lastReportPayload
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(typeof err.detail === 'string' ? err.detail : `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        lastReportPayload = {
+            ...lastReportPayload,
+            interview_responses: { ...(lastReportPayload.interview_responses || {}), [question.question_id]: option }
+        };
+        await applyReportResponse(data);
+        if (openInterviewQuestions.length > 0) {
+            openInterviewModal();
+        } else {
+            closeInterviewModal();
+            showUndoToast(`Answer saved. ${data.courtroom_id} is now ${data.verdict}.`, null, 4000);
+        }
+    } catch (e) {
+        buttons.forEach(b => { b.disabled = false; });
+        status.textContent = `Could not save the answer: ${e.message}`;
+    }
+}
+
+document.getElementById('btn-answer-question')?.addEventListener('click', openInterviewModal);
+document.getElementById('btn-close-interview-modal')?.addEventListener('click', closeInterviewModal);
+document.getElementById('interview-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'interview-modal') closeInterviewModal();
+});
 
 function recordLiveIncidentFromCheck(data) {
     if (data.verdict === 'OPTIMAL') return; // Strict: OPTIMAL is never logged as an incident
@@ -3410,6 +3501,7 @@ function renderVerdictResult(data) {
     const alertText = { QUEUED: 'Queued', NOT_CONFIGURED: 'Not configured' }[data.alert_status] || 'None';
     receiptSlack.textContent = `Slack: ${alertText}`;
     receiptLinear.textContent = `Linear: ${alertText}`;
+    updateInterviewButton(data);
 }
 
 document.getElementById('btn-dismiss-verdict')?.addEventListener('click', () => {

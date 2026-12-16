@@ -737,6 +737,9 @@
                         <p id="verdict-summary" class="text-xs text-[var(--text-secondary)] truncate flex-1 min-w-0 font-medium cursor-help border-b border-dotted border-transparent hover:border-[var(--text-muted)]" data-verdict-hover="true">Select a courtroom bench to initialize pre-flight telemetry.</p>
                         <div class="flex items-center space-x-2.5 flex-none">
                             <span class="text-xs text-[var(--text-muted)] font-mono font-medium whitespace-nowrap flex-none">Score: <strong id="golden-score-pct" class="text-[var(--text-primary)]">--%</strong></span>
+                            <button id="btn-answer-question" type="button" class="hidden px-2 py-0.5 rounded text-xs font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300 hover:bg-sky-500/25 transition-colors whitespace-nowrap flex-none pressable" aria-haspopup="dialog">
+                                Answer question
+                            </button>
                             <button id="btn-emergency-fallback" type="button" class="hidden px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-300 hover:bg-amber-500/25 transition-colors whitespace-nowrap flex-none pressable" title="Engage offline local recording buffer">
                                 Local Audio Buffer
                             </button>
@@ -1252,6 +1255,23 @@
                     Dismiss
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- Technician interview: one question at a time, answer re-evaluates the bench -->
+    <div id="interview-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="interview-title">
+        <div class="surface-panel max-w-lg w-full p-4 space-y-3 shadow-2xl">
+            <div class="flex justify-between items-start border-b border-[var(--border-alpha)] pb-2.5">
+                <h3 id="interview-title" class="text-sm font-bold text-[var(--text-primary)] tracking-tight">Technician question <span id="interview-bench" class="font-mono font-semibold text-[var(--text-secondary)]"></span></h3>
+                <button id="btn-close-interview-modal" type="button" class="h-6 w-6 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded hit-slot pressable" aria-label="Close">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <p id="interview-prompt" class="text-sm text-[var(--text-primary)] font-medium"></p>
+            <p id="interview-advice" class="text-xs text-[var(--text-secondary)]"></p>
+            <div id="interview-options" class="flex flex-col gap-1.5"></div>
+            <p id="interview-status" class="text-xs text-[var(--text-muted)] min-h-[1rem]" role="status"></p>
+            <p class="text-xs text-[var(--text-muted)] border-t border-[var(--border-alpha)] pt-2">An answer can lift a warning. It never clears a P0 breach: only a new passing measurement does.</p>
         </div>
     </div>
 
