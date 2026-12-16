@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     # Server Runtime
     APP_ENV: str = "production"
     DEBUG: bool = False
-    HOST: str = "0.0.0.0"
+    HOST: str = "127.0.0.1"  # informational: the bind address is the uvicorn --host flag
     PORT: int = 8000
     DATABASE_URL: str = "sqlite:///./data/adalat_pulse.db"
 

@@ -167,7 +167,8 @@ cp .env.example .env
 pytest -v tests/
 
 # 5. Launch the gateway server
-uvicorn src.main:app --host 0.0.0.0 --port 8000
+uvicorn src.main:app --host 127.0.0.1 --port 8000
+# Public access: Cloudflare Tunnel, see docs/DEPLOY.md
 ```
 Visit the Operational Dashboard: **`http://localhost:8000`**
 
