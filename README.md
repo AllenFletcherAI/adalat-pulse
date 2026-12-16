@@ -31,26 +31,18 @@ The primary engineering bottleneck in district and taluka courtrooms is **rural 
 
 ## 2. System Architecture
 
-```text
-[Courtroom Audio & Network Terminal]
-               │
-               ▼  1. Level 2: Real Hardware & Network Diagnostic Probe (Web Audio FFT + WS Ping)
-[Adalat-Pulse Gateway (FastAPI / Uvicorn / WebSockets)]
-               │
-               ▼  2. Level 4 & Level 3: Deterministic Quality Gate & Golden Exemplar Evaluation
-        ┌──────┴───────────────────────────────────────┐
-        ▼ (OPTIMAL / DEGRADED)                         ▼ (CRITICAL BREACH)
-[SQLite Store (WAL Mode)]                     [Automated Incident Router]
-        │                                              ├─────────────────────────┐
-        ▼                                              ▼                         ▼
-[Airtable Partner Base Sync]                   [Slack Block Kit]         [Linear P0 Issue]
-(Base: Adalat Telemetry)                       (#all-adalat-pulse-alerts) (Key: ALL)
-        │                                              │                         │
-        └──────────────────────┬───────────────────────┘                         │
-                               ▼                                                 ▼
-               [Operational Control Dashboard]                 [District Field Engineering Action]
-               (Level 1 Outcome & Level 3 Interview)           (Switch to 4G Backup Dongle)
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagram/architecture-dark.png">
+  <img alt="Adalat-Pulse architecture: browser to Cloudflare Tunnel to FastAPI on 127.0.0.1, one SQLite transaction, outbox worker delivering to Slack, Linear and Airtable" src="docs/diagram/architecture.png">
+</picture>
+
+Source: [`docs/diagram/architecture.html`](docs/diagram/architecture.html) (self-contained, open in a browser).
+
+1. The dashboard measures audio (Web Audio FFT) and the network (WebSocket ping) and sends a report with an operator token.
+2. FastAPI checks the token and the operator's state scope, then the deterministic Koyal quality gates decide OPTIMAL, DEGRADED or CRITICAL.
+3. One SQLite transaction (WAL) stores the snapshot, the incident, an append-only audit row and the outbox rows.
+4. The outbox worker delivers in the background: Slack and Linear for CRITICAL (retried until delivered), Airtable upserts in batches of 10.
+5. Public access goes only through a Cloudflare Tunnel; the app listens on `127.0.0.1` (see [`docs/DEPLOY.md`](docs/DEPLOY.md)).
 
 ---
 
@@ -100,6 +92,7 @@ Instead of writing brittle, instruction-heavy procedural checklists, `Adalat-Pul
 
 ## 5. Live Integrations (Zero Mocks / Zero Hardcoded Data)
 
+* **Delivery model:** Slack, Linear and Airtable are called by the background outbox worker, never on the request path. The report response says `alert_status: QUEUED`; the incident feed shows the real delivery result.
 * **Airtable Sync:** Directly connected to live partner base `Adalat Telemetry` (`appviUqZAQGGD2ILo`), mapping live courtroom status, latency, packet loss, and ASR readiness.
 * **Slack Routing:** Automated Block Kit alerts delivered directly to `#all-adalat-pulse-alerts` with field operator remediation instructions.
 * **Linear Issue Tracking:** Automated GraphQL mutations creating P0 issues in Linear under team `ALL` (`Allen Simeon Fletcher`).
