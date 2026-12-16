@@ -212,3 +212,26 @@ def test_ws_connection_cap_enforced(monkeypatch):
     with TestClient(app) as client, client.websocket_connect("/ws/probe") as again:
         again.send_text('{"seq": 2, "client_ts": 1}')
         assert again.receive_json()["seq"] == 2
+
+
+def test_ws_probe_never_simulates_faults_for_a_critical_bench():
+    # A stored CRITICAL verdict must not make the probe delay or drop packets: it only measures.
+    import time
+    from src.database import save_telemetry_snapshot
+    from src.evaluator import evaluate_telemetry
+
+    bad = _payload()
+    bad["network"].update(packet_loss_pct=9.0, latency_ms=400.0)
+    report = TelemetryReportRequest(**bad)
+    evaluation = evaluate_telemetry(report)
+    assert evaluation.verdict.value == "CRITICAL"
+    with TestClient(app) as client:
+        save_telemetry_snapshot(report, evaluation)
+        with client.websocket_connect("/ws/probe?courtroom_id=DL-HC-CRT04") as ws:
+            start = time.monotonic()
+            for seq in range(1, 21):
+                ws.send_text(f'{{"seq": {seq}, "client_ts": 1}}')
+            seqs = [ws.receive_json()["seq"] for _ in range(20)]
+            elapsed = time.monotonic() - start
+    assert seqs == list(range(1, 21))
+    assert elapsed < 1.0

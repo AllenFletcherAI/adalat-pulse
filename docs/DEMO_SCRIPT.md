@@ -24,11 +24,7 @@ Every number below comes from the code or the clip manifest. Do not change thres
    (Windows PowerShell 5.1 has no `-AsPlainText`. There, paste the token into `$env:ADALAT_TOKEN` with the screen share paused.)
 5. Check the clip loads: bench `DL-HC-CRT04`, sample P1 (`/static/audio/sessions/dl_hc_crt04_p1.mp3`).
    It is a real public court session in English, measured SNR 28.8 dB and clarity 79.0%.
-6. Check that bench `DL-HC-CRT04` was **not** left CRITICAL by a rehearsal on the target server.
-   While a bench's latest stored verdict is CRITICAL, the WebSocket probe replays a router fault
-   (3 to 12 percent dropped packets), so Segment 1 would show NO-GO. Rehearse on the sandbox, or
-   end the rehearsal with a passing check of that bench.
-7. Close every other tab. Turn off notifications.
+6. Close every other tab. Turn off notifications.
 
 ## Segment 1 (0:00 to 0:30): the verdict first
 
@@ -129,7 +125,6 @@ Stop there. Do not add a summary slide after the ask.
 - The dashboard does not yet show interview questions or send answers. The API does both (Segments 3 and 4).
 - Override inputs are a visual preview only; Verify always submits the measured values.
 - Delivery is at-least-once. A Linear retry checks for an existing issue first, but that check depends on Linear's search index (best-effort).
-- The WebSocket probe replays a stored CRITICAL fault for a bench until a passing report replaces it. This is a simulation inside the measurement path; say so if asked how loss was measured.
 - One server process only. Backups are local; copy `data/backups/` off the machine for disaster recovery.
 
 ## Rehearsal checklist
