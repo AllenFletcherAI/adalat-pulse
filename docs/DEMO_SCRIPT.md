@@ -50,27 +50,39 @@ Every number below comes from the code or the clip manifest. Do not change thres
 
 ## Segment 3 (1:40 to 2:50): a degraded uplink
 
-**Screen:** press **Override**. Set packet loss to `1.2`. Press **Lock**, then **Verify Courtroom**.
+The dashboard's **Override** inputs only preview gate colours on screen. **Verify Courtroom** always
+runs a fresh probe and submits what it measured, so typed numbers never reach the server (checked on
+the sandbox: Override 1.2 then Verify submitted 0.0 and stayed CLEARED). The degraded report therefore
+goes through the API, from a terminal shown next to the dashboard.
 
-**Say:**
-> "Now the uplink gets worse: 1.2 percent packet loss. That is above the 0.5 percent comfort line but under the 2 percent hard limit. The verdict is DEGRADED. The hearing can still run, and the system asks the technician one question: which uplink is active? The answer it wants is a physical action, not an opinion."
-
-**Point at:** the DEGRADED verdict and the breached gate row.
-
-## Segment 4 (2:50 to 4:00): the peak, an answer that is not enough
-
-The interview step runs through the API. The dashboard does not show interview questions yet (see "Known gaps"). Show the terminal next to the dashboard.
-
-**Screen:** run the degraded case with the technician's answer:
+**Screen:** run:
 
 ```powershell
 $report = @{ courtroom_id="DL-HC-CRT04"; state="DL"; bench_name="Delhi High Court Bench 04"
   network=@{ latency_ms=40; jitter_ms=5; packet_loss_pct=1.2; ws_rtt_ms=50 }
   hardware=@{ mic_sample_rate_hz=16000; snr_db=28.8 } }
+$h = @{ Authorization = "Bearer $env:ADALAT_TOKEN" }
+$r = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/telemetry/report -Headers $h -ContentType application/json -Body ($report | ConvertTo-Json -Depth 5)
+$r.verdict; $r.evaluation.pending_questions[0].prompt
+```
+
+Expected: `DEGRADED`, then "Elevated packet loss detected (1.2%). Which network uplink is currently active on the courtroom terminal?"
+
+**Say:**
+> "Now the uplink gets worse: 1.2 percent packet loss. That is above the 0.5 percent comfort line but under the 2 percent hard limit. The verdict is DEGRADED. The hearing can still run, and the system asks the technician one question: which uplink is active? The answer it wants is a physical action, not an opinion. Note what the dashboard will not do: you cannot type a better number into it and submit. It only sends what it measures."
+
+**Point at:** the DEGRADED verdict and the question text.
+
+## Segment 4 (2:50 to 4:00): the peak, an answer that is not enough
+
+The dashboard does not show interview questions yet (see "Known gaps"), so the answer also goes through the API.
+
+**Screen:** send the technician's answer for the same report:
+
+```powershell
 $body = @{ courtroom_id="DL-HC-CRT04"; question_id="Q-NET-UPLINK"
   selected_option="Switched to Secondary 4G Backup Dongle"; remediation_applied=$true
   original_report=$report } | ConvertTo-Json -Depth 5
-$h = @{ Authorization = "Bearer $env:ADALAT_TOKEN" }
 (Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/telemetry/interview -Headers $h -ContentType application/json -Body $body).verdict
 ```
 
@@ -79,7 +91,15 @@ Expected: `OPTIMAL`.
 **Say:**
 > "The technician plugs in the 4G backup dongle and says so. Because the measured loss was already under the hard limit, the system credits the fix: OPTIMAL."
 
-**Screen:** change `packet_loss_pct=1.2` to `packet_loss_pct=2.5` in `$report`, rebuild `$body`, and run the last line again.
+**Screen:** set the loss to 2.5 percent and send the same answer:
+
+```powershell
+$report.network.packet_loss_pct = 2.5
+$body = @{ courtroom_id="DL-HC-CRT04"; question_id="Q-NET-UPLINK"
+  selected_option="Switched to Secondary 4G Backup Dongle"; remediation_applied=$true
+  original_report=$report } | ConvertTo-Json -Depth 5
+(Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/telemetry/interview -Headers $h -ContentType application/json -Body $body).verdict
+```
 
 Expected: `CRITICAL`. (On the live server this also queues a real Slack alert and Linear issue.)
 
@@ -106,7 +126,8 @@ Stop there. Do not add a summary slide after the ask.
 
 ## Known gaps (say them if asked; do not hide them)
 
-- The dashboard does not yet show interview questions or send answers. The API does both (Segment 4).
+- The dashboard does not yet show interview questions or send answers. The API does both (Segments 3 and 4).
+- Override inputs are a visual preview only; Verify always submits the measured values.
 - Delivery is at-least-once. A Linear retry checks for an existing issue first, but that check depends on Linear's search index (best-effort).
 - The WebSocket probe replays a stored CRITICAL fault for a bench until a passing report replaces it. This is a simulation inside the measurement path; say so if asked how loss was measured.
 - One server process only. Backups are local; copy `data/backups/` off the machine for disaster recovery.
@@ -114,6 +135,6 @@ Stop there. Do not add a summary slide after the ask.
 ## Rehearsal checklist
 
 - [ ] Each segment timed under 76 s (read the lines aloud with a timer).
-- [ ] Segment 4 run twice on the sandbox: `OPTIMAL`, then `CRITICAL`.
+- [ ] Segments 3 and 4 run on the sandbox: `DEGRADED`, then `OPTIMAL`, then `CRITICAL`.
 - [ ] The token never appears on screen or in the terminal history shown to the audience.
 - [ ] Live run only: the on-call Slack channel was warned about the demo alert.
