@@ -165,8 +165,17 @@ async def websocket_telemetry_probe(websocket: WebSocket):
     if not _ws_origin_allowed(websocket) or _active_ws_connections >= settings.WS_MAX_CONNECTIONS:
         await websocket.close(code=1008)
         return
-    await websocket.accept()
+    # Reserve the slot before any await so concurrent connects cannot overshoot the cap.
     _active_ws_connections += 1
+    try:
+        await websocket.accept()
+        await _serve_probe(websocket)
+    finally:
+        _active_ws_connections -= 1
+
+
+async def _serve_probe(websocket: WebSocket) -> None:
+    """Runs the ping/pong loop for one accepted probe connection."""
     try:
         courtroom_id = normalize_courtroom_id(websocket.query_params.get("courtroom_id") or "")
     except ValueError:
@@ -269,7 +278,6 @@ async def websocket_telemetry_probe(websocket: WebSocket):
         except Exception:
             pass
     finally:
-        _active_ws_connections -= 1
         for t in list(pending_tasks):
             t.cancel()
 

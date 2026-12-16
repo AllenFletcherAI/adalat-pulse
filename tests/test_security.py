@@ -201,3 +201,19 @@ def test_ws_rejects_foreign_origin():
         with pytest.raises(WebSocketDisconnect):
             with client.websocket_connect("/ws/probe", headers={"Origin": "https://evil.example"}) as ws:
                 ws.receive_text()
+
+
+def test_ws_connection_cap_enforced(monkeypatch):
+    from starlette.websockets import WebSocketDisconnect
+    from src.config import settings
+    monkeypatch.setattr(settings, "WS_MAX_CONNECTIONS", 1)
+    with TestClient(app) as client, client.websocket_connect("/ws/probe") as first:
+        first.send_text('{"seq": 1, "client_ts": 1}')
+        assert first.receive_json()["seq"] == 1
+        with pytest.raises(WebSocketDisconnect):
+            with client.websocket_connect("/ws/probe") as second:
+                second.receive_text()
+    # The slot is released after the first socket closes.
+    with TestClient(app) as client, client.websocket_connect("/ws/probe") as again:
+        again.send_text('{"seq": 2, "client_ts": 1}')
+        assert again.receive_json()["seq"] == 2
